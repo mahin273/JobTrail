@@ -7,6 +7,7 @@ import { LoginPage } from "../features/auth/LoginPage.js";
 import { BoardPage } from "../features/board/BoardPage.js";
 import { ApplicationDetailPage } from "../features/detail/ApplicationDetailPage.js";
 import { HomePage } from "../features/home/HomePage.js";
+import { ImportExportPage } from "../features/import/ImportExportPage.js";
 import { SettingsPage } from "../features/settings/SettingsPage.js";
 import { TablePage } from "../features/table/TablePage.js";
 import { AppShell } from "./AppShell.js";
@@ -47,6 +48,7 @@ function ProtectedRoutes() {
         <Route path="/board" element={<BoardPage />} />
         <Route path="/applications" element={<TablePage />} />
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+        <Route path="/import" element={<ImportExportPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

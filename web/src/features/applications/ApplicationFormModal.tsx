@@ -109,7 +109,7 @@ export function ApplicationFormModal({
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => setFocus("company"), 10);
+      setFocus("company");
     }
   }, [open, setFocus]);
 
