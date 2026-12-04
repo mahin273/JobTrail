@@ -13,6 +13,6 @@ export default defineConfig({
   sourcemap: true,
   noExternal: ["@jobtrail/contracts"],
   banner: {
-    js: 'import { createRequire } from "node:module"; const require = createRequire(import.meta.url);',
+    js: 'import { createRequire as __tsupCreateRequire } from "node:module"; const require = __tsupCreateRequire(import.meta.url);',
   },
 });

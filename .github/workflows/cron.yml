@@ -1,0 +1,21 @@
+name: cron
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: cron
+  cancel-in-progress: false
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call tick (absorbs cold start)
+        env:
+          API_ORIGIN: ${{ secrets.API_ORIGIN }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "$API_ORIGIN/api/v1/internal/cron/tick" \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            --retry 5 --retry-delay 20 --retry-all-errors --max-time 150

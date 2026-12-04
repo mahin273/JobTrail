@@ -4,6 +4,7 @@ import { runMigrations } from "./db/migrate.js";
 import { createDb, createPool } from "./db/pool.js";
 import { isBreachedPassword } from "./modules/auth/breached-passwords.js";
 import { hashPassword } from "./modules/auth/password.js";
+import * as applicationsService from "./modules/applications/service.js";
 import * as authRepo from "./modules/auth/repo.js";
 import * as usersRepo from "./modules/users/repo.js";
 
@@ -128,7 +129,93 @@ async function main() {
       if (process.env.APP_ENV === "prod") {
         throw new Error("Refusing to run seed-dev in prod environment");
       }
-      console.log("Dev seeding is ready for domain modules.");
+      const dbUrl = getCliDbUrl();
+      const email = (getArg(args, "--email") ?? "dev@jobtrail.local").trim().toLowerCase();
+      const password = getArg(args, "--password") ?? "DevOnlyPass!2026";
+      const pool = createPool(dbUrl, 2);
+      const db = createDb(pool);
+      try {
+        let user = await authRepo.findUserByEmailForAuth(db, email);
+        if (!user) {
+          const passwordHash = await hashPassword(password, getCliArgon2Params());
+          const created = await authRepo.createUserRow(db, {
+            email,
+            passwordHash,
+            displayName: "Dev User",
+            timezone: "Asia/Dhaka",
+          });
+          user = await authRepo.findUserByIdForAuth(db, created.id);
+        }
+        if (!user) throw new Error("Failed to load seeded dev user");
+
+        const existing = await db
+          .selectFrom("applications")
+          .select("id")
+          .where("user_id", "=", user.id)
+          .limit(1)
+          .executeTakeFirst();
+        if (existing) {
+          console.log(`Dev user ${email} already has applications; skipping sample seed.`);
+          break;
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        const samples = [
+          {
+            company: "Northstar Cloud",
+            title: "Senior Backend Engineer",
+            status: "interviewing" as const,
+            source: "linkedin",
+            priority: 1,
+            applied_on: today,
+            location: "Remote",
+            work_mode: "remote" as const,
+            tags: ["typescript", "postgres"],
+          },
+          {
+            company: "Veloce Systems",
+            title: "Platform Engineer",
+            status: "applied" as const,
+            source: "company_site",
+            priority: 2,
+            applied_on: today,
+            location: "Dhaka",
+            work_mode: "hybrid" as const,
+            tags: ["docker", "node"],
+          },
+          {
+            company: "Meridian Data",
+            title: "Staff API Engineer",
+            status: "wishlist" as const,
+            source: "referral",
+            priority: 1,
+            applied_on: null,
+            location: "Singapore",
+            work_mode: "remote" as const,
+            tags: ["architecture"],
+          },
+        ];
+
+        const ctx = { db, clock: systemClock };
+        for (const s of samples) {
+          await applicationsService.createApplication(ctx, user.id, {
+            company: s.company,
+            title: s.title,
+            status: s.status,
+            source: s.source,
+            job_url: "",
+            location: s.location,
+            work_mode: s.work_mode,
+            priority: s.priority,
+            applied_on: s.applied_on,
+            job_description: "",
+            tags: s.tags,
+          });
+        }
+        console.log(`Seeded ${samples.length} dev applications for ${email}.`);
+      } finally {
+        await db.destroy();
+      }
       break;
     }
 
