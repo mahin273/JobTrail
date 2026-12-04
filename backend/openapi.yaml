@@ -1,0 +1,197 @@
+openapi: 3.1.0
+info:
+  title: JobTrail API
+  version: 0.1.0
+  description: Personal job-application tracking platform API.
+components:
+  schemas: {}
+  parameters: {}
+paths:
+  /healthz:
+    get:
+      tags:
+        - Operational
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - ready
+                      - unavailable
+                  version:
+                    type: string
+                  commit:
+                    type: string
+                required:
+                  - status
+                  - version
+                  - commit
+  /readyz:
+    get:
+      tags:
+        - Operational
+      responses:
+        "200":
+          description: Service and database are ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - ready
+                      - unavailable
+                  version:
+                    type: string
+                  commit:
+                    type: string
+                required:
+                  - status
+                  - version
+                  - commit
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/healthz:
+    get:
+      tags:
+        - Operational
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - ready
+                      - unavailable
+                  version:
+                    type: string
+                  commit:
+                    type: string
+                required:
+                  - status
+                  - version
+                  - commit
+  /api/v1/readyz:
+    get:
+      tags:
+        - Operational
+      responses:
+        "200":
+          description: Service and database are ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                      - ready
+                      - unavailable
+                  version:
+                    type: string
+                  commit:
+                    type: string
+                required:
+                  - status
+                  - version
+                  - commit
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error

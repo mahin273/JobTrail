@@ -1,0 +1,39 @@
+{
+  "name": "@jobtrail/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsup",
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx src/cli.ts migrate",
+    "db:types": "kysely-codegen --dialect postgres --out-file src/db/types.ts --url \"$DATABASE_URL\" --exclude-pattern \"schema_migrations\"",
+    "openapi": "tsx src/openapi.ts",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-openapi": "^1.6.4",
+    "@jobtrail/contracts": "0.1.0",
+    "hash-wasm": "^4.12.0",
+    "hono": "^4.13.23",
+    "jose": "^6.0.10",
+    "kysely": "^0.29.9",
+    "pg": "^8.14.1",
+    "yaml": "^2.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "@vitest/coverage-v8": "^3.0.9",
+    "kysely-codegen": "^0.18.0",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}
