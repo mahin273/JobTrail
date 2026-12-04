@@ -21,6 +21,7 @@ export async function updateUserProfile(
       "id",
       "email",
       "password_hash",
+      "external_auth_id",
       "display_name",
       "timezone",
       "followup_after_days",

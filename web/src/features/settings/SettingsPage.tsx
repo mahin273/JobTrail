@@ -248,28 +248,35 @@ export function SettingsPage() {
               </Button>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handlePasswordChange} className="space-y-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Input
-                    type="password"
-                    required
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    placeholder="Current password"
-                  />
-                  <Input
-                    type="password"
-                    required
-                    minLength={10}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="New password (min 10 chars)"
-                  />
-                </div>
-                <Button type="submit" variant="outline">
-                  Change password
-                </Button>
-              </form>
+              {user?.auth_provider === "neon" ? (
+                <p className="text-xs text-zinc-400">
+                  Account sign-in and verification are managed via Neon Auth. Extension tokens,
+                  calendar feeds, and sessions can still be managed here.
+                </p>
+              ) : (
+                <form onSubmit={handlePasswordChange} className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Input
+                      type="password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      placeholder="Current password"
+                    />
+                    <Input
+                      type="password"
+                      required
+                      minLength={10}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="New password (min 10 chars)"
+                    />
+                  </div>
+                  <Button type="submit" variant="outline">
+                    Change password
+                  </Button>
+                </form>
+              )}
             </CardContent>
           </Card>
         </div>

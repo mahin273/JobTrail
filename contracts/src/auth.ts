@@ -30,8 +30,17 @@ export const UserProfileSchema = z.object({
   digest_hour: z.number().int(),
   digest_enabled: z.boolean(),
   telegram_linked: z.boolean().optional(),
+  auth_provider: z.enum(["local", "neon"]).optional(),
   created_at: z.string(),
 });
+
+export const AuthConfigResponseSchema = z.object({
+  allow_signup: z.boolean(),
+  neon_auth_enabled: z.boolean(),
+  neon_auth_url: z.string().nullable(),
+});
+
+export type AuthConfigResponse = z.infer<typeof AuthConfigResponseSchema>;
 
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 

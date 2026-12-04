@@ -20,6 +20,8 @@ export const EnvSchema = z.object({
   JWT_SECRET_PREVIOUS: z.string().optional().default(""),
   COOKIE_SECURE: booleanFromEnv,
   ALLOW_SIGNUP: booleanFromEnv.transform((v) => v ?? false),
+  NEON_AUTH_BASE_URL: z.string().optional().default(""),
+  NEON_AUTH_JWKS_URL: z.string().optional().default(""),
 
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
 
@@ -51,8 +53,14 @@ export function parseEnv(raw: Record<string, string | undefined> = process.env):
     throw new Error(`Invalid environment configuration: ${details}`);
   }
   const data = parsed.data;
+  const baseNeonUrl = data.NEON_AUTH_BASE_URL.trim().replace(/\/+$/, "");
+  const jwksUrl =
+    data.NEON_AUTH_JWKS_URL.trim() ||
+    (baseNeonUrl ? `${baseNeonUrl}/.well-known/jwks.json` : "");
   return {
     ...data,
+    NEON_AUTH_BASE_URL: baseNeonUrl,
+    NEON_AUTH_JWKS_URL: jwksUrl,
     MIGRATE_DATABASE_URL: data.MIGRATE_DATABASE_URL || data.DATABASE_URL,
     COOKIE_SECURE: data.COOKIE_SECURE ?? data.APP_ENV === "prod",
     COMMIT_SHA: data.GIT_COMMIT || data.RENDER_GIT_COMMIT || "dev",

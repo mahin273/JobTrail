@@ -64,6 +64,13 @@ export async function changePassword(
 ): Promise<void> {
   const user = await authRepo.findUserByIdForAuth(ctx.db, userId);
   if (!user) throw new AppError(404, "not_found", "User not found.");
+  if (!user.password_hash) {
+    throw new AppError(
+      400,
+      "validation_failed",
+      "Password management is handled by Neon Auth for this account.",
+    );
+  }
 
   const matches = await verifyPassword(input.current_password, user.password_hash);
   if (!matches) {

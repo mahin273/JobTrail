@@ -46,6 +46,7 @@ make e2e           # Playwright E2E suite (requires built backend + web)
 ## Production Deployment ($0/month stack)
 
 - **Database**: Neon Postgres 17 (pooled `DATABASE_URL`, direct `MIGRATE_DATABASE_URL`).
+- **Neon Auth (optional email-verified sign-up)**: Enable Neon Auth in the Neon Console (Sign-up with Email + Verify at Sign-up), then set `NEON_AUTH_BASE_URL` / `NEON_AUTH_JWKS_URL` on the API (and optionally `VITE_NEON_AUTH_URL` in web). Leave blank to keep single-user CLI login (`make create-user`).
 - **Backend API**: Render Web Service using [`render.yaml`](./render.yaml) and [`backend/Dockerfile`](./backend/Dockerfile).
 - **Web Frontend**: Vercel using [`web/vercel.json`](./web/vercel.json) (update `YOUR-API.onrender.com` rewrite destination).
 - **Scheduled Cron & Encrypted Backups**: [`.github/workflows/cron.yml`](./.github/workflows/cron.yml) pings `POST /api/v1/internal/cron/tick` every 30 minutes; [`.github/workflows/backup.yml`](./.github/workflows/backup.yml) creates weekly `age`-encrypted `pg_dump` artifacts.
