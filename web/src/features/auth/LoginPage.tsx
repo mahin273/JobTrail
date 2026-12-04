@@ -4,6 +4,11 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { ApiClientError } from "../../api/client.js";
 import { WakingBanner } from "../../components/WakingBanner.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card.js";
+import { Input } from "../../components/ui/input.js";
+import { Label } from "../../components/ui/label.js";
 import { sanitizeNextPath } from "../../lib/urls.js";
 import { useAuth } from "./AuthProvider.js";
 
@@ -40,7 +45,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="jt-grid-bg relative min-h-screen bg-black text-[#FAFAFA] flex flex-col overflow-hidden">
+    <div className="jt-grid-bg relative min-h-screen bg-black text-zinc-100 flex flex-col overflow-hidden">
       <WakingBanner
         isWaking={isWaking}
         serverUnavailable={serverUnavailable}
@@ -54,100 +59,92 @@ export function LoginPage() {
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           className="w-full max-w-[400px] space-y-5"
         >
-          <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-7 shadow-2xl">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-black text-[#B7F34A]">
-                <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
-                  <path
-                    d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M12.5 6.5H16V10"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <div>
-                <h1 className="text-lg font-semibold tracking-[-0.02em]">JobTrail</h1>
-                <p className="text-xs text-zinc-400">Personal application workspace</p>
-              </div>
-            </div>
-
-            {errorMsg && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                role="alert"
-                className="mt-5 rounded-md border border-red-500/35 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200"
-              >
-                {errorMsg}
-              </motion.div>
-            )}
-
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="login-email" className="block text-xs font-medium text-zinc-300">
-                  Email
-                </label>
-                <input
-                  id="login-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="jt-input mt-1.5 w-full rounded-md px-3.5 py-2 text-sm placeholder:text-zinc-600"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="login-password"
-                  className="block text-xs font-medium text-zinc-300"
-                >
-                  Password
-                </label>
-                <div className="relative mt-1.5">
-                  <input
-                    id="login-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    required
-                    placeholder="••••••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="jt-input w-full rounded-md px-3.5 py-2 pr-10 text-sm placeholder:text-zinc-600"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-2 rounded p-1 text-zinc-500 hover:text-[#FAFAFA]"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+          <Card className="shadow-2xl">
+            <CardHeader className="pb-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-black text-[#B7F34A]">
+                  <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
+                    <path
+                      d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M12.5 6.5H16V10"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+                <div>
+                  <CardTitle className="text-lg tracking-[-0.02em]">JobTrail</CardTitle>
+                  <CardDescription>Personal application workspace</CardDescription>
                 </div>
               </div>
+            </CardHeader>
 
-              <motion.button
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={submitting || booting}
-                className="jt-btn-primary mt-2 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm disabled:opacity-50"
-              >
-                <Lock className="h-3.5 w-3.5" />
-                <span>{booting ? "Connecting…" : submitting ? "Signing in…" : "Sign in"}</span>
-              </motion.button>
-            </form>
-          </div>
+            <CardContent className="space-y-4">
+              {errorMsg && (
+                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}>
+                  <Alert variant="destructive">{errorMsg}</Alert>
+                </motion.div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-email">Email</Label>
+                  <Input
+                    id="login-email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="login-password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="login-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      required
+                      placeholder="••••••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pr-10"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-0.5 top-0.5 h-8 w-8"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                </div>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={submitting || booting}
+                  className="w-full"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>{booting ? "Connecting…" : submitting ? "Signing in…" : "Sign in"}</span>
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
             <ShieldCheck className="h-3.5 w-3.5 text-[#B7F34A]/80" />

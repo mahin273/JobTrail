@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Keyboard, X } from "lucide-react";
+import { Keyboard } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog.js";
 
 const SHORTCUTS = [
   { keys: "n", desc: "New application" },
@@ -14,40 +14,16 @@ const SHORTCUTS = [
 ];
 
 export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.14 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="shortcuts-title"
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-sm rounded-lg border border-zinc-800 bg-zinc-950 p-5 shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-          <div className="flex items-center gap-2">
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader className="border-b border-zinc-800 pb-3">
+          <DialogTitle className="flex items-center gap-2 text-sm">
             <Keyboard className="h-4 w-4 text-[#B7F34A]" />
-            <h2 id="shortcuts-title" className="text-sm font-semibold text-[#FAFAFA]">
-              Keyboard shortcuts
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-900 hover:text-[#FAFAFA]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <dl className="mt-4 space-y-2.5 text-xs">
+            Keyboard shortcuts
+          </DialogTitle>
+        </DialogHeader>
+        <dl className="mt-3 space-y-2.5 text-xs">
           {SHORTCUTS.map((s) => (
             <div key={s.keys} className="flex items-center justify-between py-0.5">
               <dt className="text-zinc-400">{s.desc}</dt>
@@ -64,7 +40,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
             </div>
           ))}
         </dl>
-      </motion.div>
-    </motion.div>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -13,6 +13,16 @@ import {
   YAxis,
 } from "recharts";
 import { apiFetch } from "../../api/client.js";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card.js";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table.js";
+import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs.js";
 import { todayIsoLocal } from "../../lib/dates.js";
 
 type RangePreset = "30d" | "90d" | "6m" | "all";
@@ -97,34 +107,14 @@ export function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="flex rounded-md border border-zinc-800 bg-zinc-950 p-1 text-xs">
-          {(
-            [
-              ["30d", "30 days"],
-              ["90d", "90 days"],
-              ["6m", "6 months"],
-              ["all", "All time"],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setPreset(key)}
-              className={`relative rounded px-3 py-1 font-medium transition-colors ${
-                preset === key ? "text-black" : "text-zinc-400 hover:text-[#FAFAFA]"
-              }`}
-            >
-              {preset === key && (
-                <motion.span
-                  layoutId="analytics-range-pill"
-                  transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                  className="absolute inset-0 rounded bg-[#B7F34A]"
-                />
-              )}
-              <span className="relative z-10">{label}</span>
-            </button>
-          ))}
-        </div>
+        <Tabs value={preset} onValueChange={(v) => setPreset(v as RangePreset)}>
+          <TabsList>
+            <TabsTrigger value="30d">30 days</TabsTrigger>
+            <TabsTrigger value="90d">90 days</TabsTrigger>
+            <TabsTrigger value="6m">6 months</TabsTrigger>
+            <TabsTrigger value="all">All time</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* Summary Cards */}
@@ -167,12 +157,12 @@ export function AnalyticsPage() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="jt-panel rounded-lg p-5">
-          <h2 className="text-sm font-semibold tracking-tight">Stage funnel (ever reached)</h2>
-          <p className="text-[11px] text-zinc-500">
-            Applications that reached or passed each stage
-          </p>
-          <div className="mt-4 h-64 w-full">
+        <Card>
+          <CardHeader>
+            <CardTitle>Stage funnel (ever reached)</CardTitle>
+            <CardDescription>Applications that reached or passed each stage</CardDescription>
+          </CardHeader>
+          <CardContent className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={funnelQuery.data?.items ?? []} layout="vertical" margin={{ left: 20 }}>
                 <CartesianGrid stroke="#1f1f23" strokeDasharray="3 3" />
@@ -191,15 +181,15 @@ export function AnalyticsPage() {
                 <Bar dataKey="reached" fill="#B7F34A" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="jt-panel rounded-lg p-5">
-          <h2 className="text-sm font-semibold tracking-tight">
-            Applications &amp; responses per week
-          </h2>
-          <p className="text-[11px] text-zinc-500">Weekly cadence vs first responses received</p>
-          <div className="mt-4 h-64 w-full">
+        <Card>
+          <CardHeader>
+            <CardTitle>Applications &amp; responses per week</CardTitle>
+            <CardDescription>Weekly cadence vs first responses received</CardDescription>
+          </CardHeader>
+          <CardContent className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timeseriesQuery.data?.items ?? []}>
                 <CartesianGrid stroke="#1f1f23" strokeDasharray="3 3" />
@@ -219,8 +209,8 @@ export function AnalyticsPage() {
                 <Bar dataKey="responses" name="Responses" fill="#B7F34A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Effectiveness tables */}
@@ -258,16 +248,20 @@ export function AnalyticsPage() {
 
 function MetricCard({ label, value, icon }: { label: string; value: string; icon: ReactNode }) {
   return (
-    <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.14 }} className="jt-panel rounded-lg p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-zinc-400">{label}</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-black">
-          {icon}
-        </span>
-      </div>
-      <div className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
-        {value}
-      </div>
+    <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.14 }}>
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-zinc-400">{label}</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-black">
+              {icon}
+            </span>
+          </div>
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
+            {value}
+          </div>
+        </CardContent>
+      </Card>
     </motion.div>
   );
 }
@@ -290,39 +284,45 @@ function EffectivenessTable({
   }>;
 }) {
   return (
-    <div className="jt-panel rounded-lg p-5">
-      <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-      <p className="text-[11px] text-zinc-500">Rows with fewer than 5 applications are dimmed.</p>
-      {rows.length === 0 ? (
-        <p className="mt-4 text-xs text-zinc-400">No applied applications in this range.</p>
-      ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500">
-              <tr>
-                <th className="py-2.5 pr-2">{labelHeader}</th>
-                <th className="py-2.5 px-2">Applied</th>
-                <th className="py-2.5 px-2">Response %</th>
-                <th className="py-2.5 pl-2">Interview %</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/80">
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>Rows with fewer than 5 applications are dimmed.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {rows.length === 0 ? (
+          <p className="text-xs text-zinc-400">No applied applications in this range.</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="px-2">{labelHeader}</TableHead>
+                <TableHead className="px-2">Applied</TableHead>
+                <TableHead className="px-2">Response %</TableHead>
+                <TableHead className="px-2">Interview %</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr key={r.key} className={r.applied < 5 ? "opacity-55" : ""}>
-                  <td className="py-2.5 pr-2 font-medium text-[#FAFAFA]">{r.label}</td>
-                  <td className="py-2.5 px-2 font-mono tabular-nums text-zinc-300">{r.applied}</td>
-                  <td className="py-2.5 px-2 font-mono tabular-nums text-zinc-300">
+                <TableRow key={r.key} className={r.applied < 5 ? "opacity-55" : ""}>
+                  <TableCell className="px-2 py-2 text-xs font-medium text-[#FAFAFA]">
+                    {r.label}
+                  </TableCell>
+                  <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-zinc-300">
+                    {r.applied}
+                  </TableCell>
+                  <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-zinc-300">
                     {formatPct(r.responseRate)}
-                  </td>
-                  <td className="py-2.5 pl-2 font-mono tabular-nums text-[#B7F34A]">
+                  </TableCell>
+                  <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-[#B7F34A]">
                     {formatPct(r.interviewRate)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
   );
 }

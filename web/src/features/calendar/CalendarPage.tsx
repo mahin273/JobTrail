@@ -4,6 +4,8 @@ import { Calendar as CalendarIcon, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client.js";
 import { useApplications } from "../../api/hooks.js";
+import { Badge } from "../../components/ui/badge.js";
+import { Card, CardContent } from "../../components/ui/card.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
@@ -65,63 +67,58 @@ export function CalendarPage() {
   return (
     <div className="w-full space-y-5">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#B7F34A]/25 bg-[#B7F34A]/10 text-[#B7F34A]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-[#B7F34A]">
           <CalendarIcon className="h-4 w-4" />
         </span>
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Calendar &amp; Interviews</h1>
-          <p className="text-xs text-[#71717A]">Upcoming interviews and submission deadlines</p>
+          <p className="text-xs text-zinc-500">Upcoming interviews and submission deadlines</p>
         </div>
       </div>
 
       {interviewsQuery.isLoading ? (
         <div className="jt-panel h-48 animate-pulse rounded-lg" />
       ) : merged.length === 0 ? (
-        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
-          No upcoming interviews or deadlines. Open an application to schedule an interview.
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            No upcoming interviews or deadlines. Open an application to schedule an interview.
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {merged.map((item) => (
-            <div
-              key={item.key}
-              className="jt-card flex flex-wrap items-center justify-between gap-3 rounded-lg p-4"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
-                      item.kind === "interview"
-                        ? "bg-amber-500/15 text-amber-300"
-                        : "bg-sky-500/15 text-sky-300"
-                    }`}
-                  >
-                    {item.kind}
-                  </span>
-                  <Link
-                    to={`/applications/${item.appId}`}
-                    className="text-sm font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
-                  >
-                    {item.title}
-                  </Link>
+            <Card key={item.key}>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={item.kind === "interview" ? "warning" : "default"} className="uppercase">
+                      {item.kind}
+                    </Badge>
+                    <Link
+                      to={`/applications/${item.appId}`}
+                      className="text-sm font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
+                    >
+                      {item.title}
+                    </Link>
+                  </div>
+                  <div className="mt-1 text-xs text-zinc-400">{item.subtitle}</div>
                 </div>
-                <div className="mt-1 text-xs text-[#A1A1AA]">{item.subtitle}</div>
-              </div>
 
-              <div className="flex items-center gap-3 text-xs tabular-nums">
-                <span className="text-[#FAFAFA]">{item.dateLabel}</span>
-                {item.kind === "interview" && item.link && isSafeHttpUrl(item.link) && (
-                  <a
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
-                  >
-                    Join <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            </div>
+                <div className="flex items-center gap-3 text-xs tabular-nums">
+                  <span className="font-mono text-zinc-200">{item.dateLabel}</span>
+                  {item.kind === "interview" && item.link && isSafeHttpUrl(item.link) && (
+                    <a
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
+                    >
+                      Join <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

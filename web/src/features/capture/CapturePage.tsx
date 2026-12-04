@@ -2,6 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiClientError, apiFetch } from "../../api/client.js";
 import { useToast } from "../../components/Toast.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import { Checkbox } from "../../components/ui/checkbox.js";
+import { Input } from "../../components/ui/input.js";
+import { Label } from "../../components/ui/label.js";
+import { Textarea } from "../../components/ui/textarea.js";
 import { todayIsoLocal } from "../../lib/dates.js";
 
 export function CapturePage() {
@@ -64,98 +71,82 @@ export function CapturePage() {
     <div className="w-full max-w-3xl space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Quick Capture</h1>
-        <p className="text-xs text-[#A1A1AA]">
+        <p className="text-xs text-zinc-400">
           Review and save a job posting from your share sheet or bookmarklet.
         </p>
       </div>
 
       {duplicateId && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-200 space-y-2">
-          <p>This job URL is already tracked.</p>
+        <Alert variant="warning">
+          <span>This job URL is already tracked.</span>
           <div className="flex gap-3">
             <Link to={`/applications/${duplicateId}`} className="text-[#B7F34A] underline">
               Open existing
             </Link>
-            <button
-              type="button"
-              onClick={() => void submitCapture(true)}
-              className="text-[#FAFAFA] underline"
-            >
+            <Button variant="link" size="sm" onClick={() => void submitCapture(true)}>
               Save anyway
-            </button>
+            </Button>
           </div>
-        </div>
+        </Alert>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        className="jt-panel rounded-lg p-5 space-y-3"
-      >
-        <div>
-          <label className="block text-xs text-[#A1A1AA]">Company *</label>
-          <input
-            required
-            value={company}
-            onChange={(e) => setCompany(e.target.value)}
-            placeholder="Acme Systems"
-            className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-[#A1A1AA]">Role title *</label>
-          <input
-            required
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Backend Engineer"
-            className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-[#A1A1AA]">Job URL</label>
-          <input
-            type="url"
-            value={jobUrl}
-            onChange={(e) => setJobUrl(e.target.value)}
-            placeholder="https://..."
-            className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-[#A1A1AA]">Location</label>
-          <input
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs text-[#A1A1AA]">Job description</label>
-          <textarea
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-sm"
-          />
-        </div>
+      <Card>
+        <CardContent className="p-5">
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="space-y-1.5">
+              <Label>Company *</Label>
+              <Input
+                required
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Acme Systems"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Role title *</Label>
+              <Input
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Backend Engineer"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Job URL</Label>
+              <Input
+                type="url"
+                value={jobUrl}
+                onChange={(e) => setJobUrl(e.target.value)}
+                placeholder="https://..."
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Location</Label>
+              <Input value={location} onChange={(e) => setLocation(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Job description</Label>
+              <Textarea
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
 
-        <label className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-          <input
-            type="checkbox"
-            checked={alreadyApplied}
-            onChange={(e) => setAlreadyApplied(e.target.checked)}
-          />
-          I already applied (saves as Applied with today&apos;s date)
-        </label>
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
+              <Checkbox
+                checked={alreadyApplied}
+                onCheckedChange={(checked) => setAlreadyApplied(Boolean(checked))}
+              />
+              I already applied (saves as Applied with today&apos;s date)
+            </label>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="jt-btn-primary w-full rounded-xl px-4 py-2 text-sm disabled:opacity-50"
-        >
-          {submitting ? "Saving…" : alreadyApplied ? "Save as Applied" : "Save to Wishlist"}
-        </button>
-      </form>
+            <Button type="submit" size="lg" disabled={submitting} className="w-full">
+              {submitting ? "Saving…" : alreadyApplied ? "Save as Applied" : "Save to Wishlist"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

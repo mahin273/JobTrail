@@ -11,6 +11,26 @@ import { Download, RotateCcw, Upload } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
 import { apiFetch, getAccessToken } from "../../api/client.js";
 import { useToast } from "../../components/Toast.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.js";
+import { Checkbox } from "../../components/ui/checkbox.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
+import { Separator } from "../../components/ui/separator.js";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table.js";
 import { formatShortDate } from "../../lib/dates.js";
 
 export function ImportExportPage() {
@@ -108,7 +128,7 @@ export function ImportExportPage() {
       );
       pushToast({
         variant: "success",
-        message: `Undid import (${res.deleted_applications} removed)`,
+        message: `Undid batch (${res.deleted_applications} removed)`,
       });
       void qc.invalidateQueries({ queryKey: ["applications"] });
       void qc.invalidateQueries({ queryKey: ["import-batches"] });
@@ -142,216 +162,230 @@ export function ImportExportPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Import &amp; Export</h1>
-          <p className="text-xs text-[#A1A1AA]">
+          <p className="text-xs text-zinc-400">
             Import your existing spreadsheet or export a complete JSON/CSV backup.
           </p>
         </div>
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => void handleDownload("json")}
-            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
-          >
+          <Button variant="outline" onClick={() => void handleDownload("json")}>
             <Download className="h-3.5 w-3.5" />
             Export JSON
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleDownload("csv")}
-            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
-          >
+          </Button>
+          <Button variant="outline" onClick={() => void handleDownload("csv")}>
             <Download className="h-3.5 w-3.5" />
             Export CSV
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* CSV Upload */}
-      <div className="jt-panel rounded-lg p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="jt-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs">
-            <Upload className="h-3.5 w-3.5" />
-            <span>Choose CSV file</span>
-            <input type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
-          </label>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="flex items-center gap-1.5 text-[#A1A1AA]">
-              Date format:
-              <select
-                value={dateFormat}
-                onChange={(e) => {
-                  const fmt = e.target.value as DateFormatPref;
-                  setDateFormat(fmt);
-                  if (csvText) void runPreview(csvText, fmt);
-                }}
-                className="rounded border border-[#27272A] bg-[#09090B] px-2 py-1 text-[#FAFAFA]"
-              >
-                <option value="auto">Auto</option>
-                <option value="YYYY-MM-DD">YYYY-MM-DD</option>
-                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
-                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
-              </select>
+      <Card>
+        <CardContent className="p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="jt-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-md px-3.5 py-2 text-xs">
+              <Upload className="h-3.5 w-3.5" />
+              <span>Choose CSV file</span>
+              <input type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
             </label>
 
-            <label className="flex items-center gap-1.5 text-[#A1A1AA]">
-              <input
-                type="checkbox"
-                checked={skipDuplicates}
-                onChange={(e) => setSkipDuplicates(e.target.checked)}
-              />
-              Skip duplicates
-            </label>
-          </div>
-        </div>
-
-        {preview && (
-          <div className="space-y-4 border-t border-[#27272A] pt-4">
-            {preview.warnings.length > 0 && (
-              <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 p-3 text-xs text-amber-200">
-                {preview.warnings.map((w, i) => (
-                  <p key={i}>{w}</p>
-                ))}
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <div className="flex items-center gap-2 text-zinc-400">
+                <span>Date format:</span>
+                <Select
+                  value={dateFormat}
+                  onValueChange={(v) => {
+                    const fmt = v as DateFormatPref;
+                    setDateFormat(fmt);
+                    if (csvText) void runPreview(csvText, fmt);
+                  }}
+                >
+                  <SelectTrigger className="h-8 w-[135px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="auto">Auto</SelectItem>
+                    <SelectItem value="YYYY-MM-DD">YYYY-MM-DD</SelectItem>
+                    <SelectItem value="DD/MM/YYYY">DD/MM/YYYY</SelectItem>
+                    <SelectItem value="MM/DD/YYYY">MM/DD/YYYY</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-            )}
 
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Column mapping ({preview.total_rows} rows)
-              </h2>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {preview.detected_columns.map((col) => (
-                  <div
-                    key={col}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs"
-                  >
-                    <span className="truncate font-medium">{col}</span>
-                    <select
-                      aria-label={`Map column ${col}`}
-                      value={mapping[col] ?? ""}
-                      onChange={(e) =>
-                        setMapping((prev) => ({
-                          ...prev,
-                          [col]: (e.target.value || null) as CsvFieldKey | null,
-                        }))
-                      }
-                      className="rounded border border-[#27272A] bg-[#111114] px-1.5 py-0.5 text-xs"
-                    >
-                      <option value="">Ignore</option>
-                      {CsvFieldKeySchema.options.map((f) => (
-                        <option key={f} value={f}>
-                          {f}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ))}
-              </div>
+              <label className="flex cursor-pointer items-center gap-2 text-zinc-400">
+                <Checkbox
+                  checked={skipDuplicates}
+                  onCheckedChange={(checked) => setSkipDuplicates(Boolean(checked))}
+                />
+                Skip duplicates
+              </label>
             </div>
+          </div>
 
-            {preview.unmapped_statuses.length > 0 && (
+          {preview && (
+            <div className="space-y-4 pt-2">
+              <Separator />
+
+              {preview.warnings.length > 0 && (
+                <Alert variant="warning" className="flex-col items-start">
+                  {preview.warnings.map((w, i) => (
+                    <p key={i}>{w}</p>
+                  ))}
+                </Alert>
+              )}
+
               <div>
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  Map unknown statuses
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Column mapping ({preview.total_rows} rows)
                 </h2>
-                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {preview.unmapped_statuses.map((st) => (
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {preview.detected_columns.map((col) => (
                     <div
-                      key={st}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs"
+                      key={col}
+                      className="flex items-center justify-between gap-2 rounded-md border border-zinc-800 bg-black px-2.5 py-1.5 text-xs"
                     >
-                      <span>{st}</span>
-                      <select
-                        value={statusMap[st] ?? "applied"}
-                        onChange={(e) =>
-                          setStatusMap((prev) => ({
+                      <span className="truncate font-medium">{col}</span>
+                      <Select
+                        value={mapping[col] ?? "__ignore__"}
+                        onValueChange={(v) =>
+                          setMapping((prev) => ({
                             ...prev,
-                            [st]: e.target.value as ApplicationStatus,
+                            [col]: (v === "__ignore__" ? null : v) as CsvFieldKey | null,
                           }))
                         }
-                        className="rounded border border-[#27272A] bg-[#111114] px-1.5 py-0.5 text-xs"
                       >
-                        {ApplicationStatusSchema.options.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger aria-label={`Map column ${col}`} className="h-7 w-[140px]">
+                          <SelectValue placeholder="Ignore" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__ignore__">Ignore</SelectItem>
+                          {CsvFieldKeySchema.options.map((f) => (
+                            <SelectItem key={f} value={f}>
+                              {f}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   ))}
                 </div>
               </div>
-            )}
 
-            <div className="overflow-x-auto rounded-lg border border-[#27272A]">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#27272A] bg-[#18181B] text-[#A1A1AA]">
-                  <tr>
-                    <th className="px-2.5 py-2">#</th>
-                    <th className="px-2.5 py-2">Company</th>
-                    <th className="px-2.5 py-2">Title</th>
-                    <th className="px-2.5 py-2">Status</th>
-                    <th className="px-2.5 py-2">Applied</th>
-                    <th className="px-2.5 py-2">Warnings</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#27272A]">
-                  {preview.sample_rows.map((r) => (
-                    <tr key={r.row_number}>
-                      <td className="px-2.5 py-1.5 tabular-nums text-[#A1A1AA]">{r.row_number}</td>
-                      <td className="px-2.5 py-1.5">{r.mapped.company || "—"}</td>
-                      <td className="px-2.5 py-1.5">{r.mapped.title || "—"}</td>
-                      <td className="px-2.5 py-1.5">{r.mapped.mapped_status ?? "?"}</td>
-                      <td className="px-2.5 py-1.5 tabular-nums">{r.mapped.applied_on ?? "—"}</td>
-                      <td className="px-2.5 py-1.5 text-amber-300">{r.warnings.join("; ")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                disabled={committing}
-                onClick={() => void handleCommit()}
-                className="jt-btn-primary rounded-lg px-4 py-1.5 text-xs disabled:opacity-50"
-              >
-                {committing ? "Importing…" : `Commit ${preview.total_rows} row(s)`}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Recent batches with Undo */}
-      <div className="jt-panel rounded-lg p-5 space-y-3">
-        <h2 className="text-sm font-semibold">Recent import batches</h2>
-        {(batchesQuery.data?.items ?? []).length === 0 ? (
-          <p className="text-xs text-[#A1A1AA]">No imports yet.</p>
-        ) : (
-          <ul className="divide-y divide-[#27272A] text-sm">
-            {(batchesQuery.data?.items ?? []).map((b) => (
-              <li key={b.id} className="flex items-center justify-between py-2">
+              {preview.unmapped_statuses.length > 0 && (
                 <div>
-                  <div className="font-medium">{b.filename}</div>
-                  <div className="text-xs text-[#A1A1AA] tabular-nums">
-                    {b.row_count} imported · {formatShortDate(b.created_at)}
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    Map unknown statuses
+                  </h2>
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {preview.unmapped_statuses.map((st) => (
+                      <div
+                        key={st}
+                        className="flex items-center justify-between gap-2 rounded-md border border-zinc-800 bg-black px-2.5 py-1.5 text-xs"
+                      >
+                        <span>{st}</span>
+                        <Select
+                          value={statusMap[st] ?? "applied"}
+                          onValueChange={(v) =>
+                            setStatusMap((prev) => ({
+                              ...prev,
+                              [st]: v as ApplicationStatus,
+                            }))
+                          }
+                        >
+                          <SelectTrigger className="h-7 w-[140px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ApplicationStatusSchema.options.map((opt) => (
+                              <SelectItem key={opt} value={opt}>
+                                {opt}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    ))}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleUndo(b.id)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1 text-xs text-red-300 hover:bg-red-950/30"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  Undo import
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              )}
+
+              <div className="overflow-hidden rounded-md border border-zinc-800">
+                <Table className="text-xs">
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="px-2.5">#</TableHead>
+                      <TableHead className="px-2.5">Company</TableHead>
+                      <TableHead className="px-2.5">Title</TableHead>
+                      <TableHead className="px-2.5">Status</TableHead>
+                      <TableHead className="px-2.5">Applied</TableHead>
+                      <TableHead className="px-2.5">Warnings</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {preview.sample_rows.map((r) => (
+                      <TableRow key={r.row_number}>
+                        <TableCell className="px-2.5 py-1.5 tabular-nums text-zinc-400">
+                          {r.row_number}
+                        </TableCell>
+                        <TableCell className="px-2.5 py-1.5">{r.mapped.company || "—"}</TableCell>
+                        <TableCell className="px-2.5 py-1.5">{r.mapped.title || "—"}</TableCell>
+                        <TableCell className="px-2.5 py-1.5">
+                          {r.mapped.mapped_status ?? "?"}
+                        </TableCell>
+                        <TableCell className="px-2.5 py-1.5 tabular-nums">
+                          {r.mapped.applied_on ?? "—"}
+                        </TableCell>
+                        <TableCell className="px-2.5 py-1.5 text-amber-300">
+                          {r.warnings.join("; ")}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              <div className="flex justify-end">
+                <Button disabled={committing} onClick={() => void handleCommit()}>
+                  {committing ? "Importing…" : `Commit ${preview.total_rows} row(s)`}
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Recent batches with Undo */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent import batches</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {(batchesQuery.data?.items ?? []).length === 0 ? (
+            <p className="text-xs text-zinc-400">No imports yet.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-800/80 text-sm">
+              {(batchesQuery.data?.items ?? []).map((b) => (
+                <li key={b.id} className="flex items-center justify-between py-2.5">
+                  <div>
+                    <div className="font-medium">{b.filename}</div>
+                    <div className="text-xs text-zinc-400 tabular-nums">
+                      {b.row_count} imported · {formatShortDate(b.created_at)}
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void handleUndo(b.id)}
+                    className="text-red-300 hover:bg-red-950/30"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Undo import
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -22,6 +22,9 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { NotificationBell } from "../components/NotificationBell.js";
 import { ShortcutsDialog } from "../components/ShortcutsDialog.js";
 import { WakingBanner } from "../components/WakingBanner.js";
+import { Button } from "../components/ui/button.js";
+import { Input } from "../components/ui/input.js";
+import { Separator } from "../components/ui/separator.js";
 import { ApplicationFormModal } from "../features/applications/ApplicationFormModal.js";
 import { useAuth } from "../features/auth/AuthProvider.js";
 import { isTypingTarget } from "../lib/keyboard.js";
@@ -173,17 +176,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         onRetry={retryWake}
       />
 
-      {/* Sticky Pure Black shadcn Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-800/80 bg-black/90 px-4 sm:px-6 backdrop-blur-md">
+      {/* Floating Pure Black shadcn Header */}
+      <header className="sticky top-3 z-30 mx-3 mt-3 sm:mx-4 flex h-13 items-center justify-between gap-3 rounded-xl border border-zinc-800/90 bg-zinc-950/85 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.85)] backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Toggle navigation"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="rounded-md p-1.5 text-[#A1A1AA] hover:bg-zinc-900 hover:text-[#FAFAFA] md:hidden"
+            className="md:hidden"
           >
             {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          </Button>
           <NavLink
             to="/"
             className="flex items-center gap-2.5 font-semibold tracking-[-0.02em] text-[#FAFAFA]"
@@ -196,43 +200,39 @@ export function AppShell({ children }: { children: ReactNode }) {
         <form onSubmit={onSearchSubmit} className="hidden sm:block flex-1 max-w-md">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
-            <input
+            <Input
               ref={searchInputRef}
               type="search"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search companies, roles, notes…"
               aria-label="Search applications"
-              className="jt-input w-full rounded-md py-1.5 pl-9 pr-9 text-xs placeholder:text-zinc-500"
+              className="h-8 pl-9 pr-9 text-xs"
             />
             <kbd className="jt-kbd pointer-events-none absolute right-2.5 top-1.5 font-mono">/</kbd>
           </div>
         </form>
 
         <div className="flex items-center gap-2">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            type="button"
-            onClick={() => setQuickAddOpen(true)}
-            className="jt-btn-primary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs"
-          >
+          <Button onClick={() => setQuickAddOpen(true)} size="default">
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Add</span>
             <kbd className="hidden sm:inline rounded bg-black/15 px-1 font-mono text-[10px] font-medium">
               n
             </kbd>
-          </motion.button>
+          </Button>
 
           <NotificationBell />
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Keyboard shortcuts"
             onClick={() => setShortcutsOpen(true)}
-            className="hidden sm:inline-flex rounded-md border border-transparent p-2 text-zinc-400 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-[#FAFAFA]"
+            className="hidden sm:inline-flex"
           >
             <HelpCircle className="h-4 w-4" />
-          </button>
+          </Button>
 
           <div className="hidden md:flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 py-1 pl-1.5 pr-2.5">
             <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-zinc-800 text-[10px] font-semibold text-[#FAFAFA]">
@@ -243,21 +243,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             aria-label="Sign out"
             onClick={() => void logout()}
-            className="rounded-md border border-transparent p-2 text-zinc-400 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-[#FAFAFA]"
             title="Sign out"
           >
             <LogOut className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </header>
 
-      <div className="flex flex-1 min-h-0">
-        {/* Desktop Sidebar (fixed below header) */}
-        <aside className="hidden md:flex sticky top-14 self-start h-[calc(100vh-3.5rem)] w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-zinc-800/80 bg-black px-3 py-4">
+      <div className="flex flex-1 min-h-0 gap-4 px-3 pb-6 pt-3 sm:px-4">
+        {/* Floating Fixed Desktop Sidebar */}
+        <aside className="hidden md:flex sticky top-[4.75rem] self-start h-[calc(100vh-5.75rem)] w-56 shrink-0 flex-col justify-between overflow-y-auto rounded-xl border border-zinc-800/90 bg-zinc-950/90 p-3 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md">
           <nav aria-label="Main navigation" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
@@ -306,7 +306,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {user?.timezone ?? "UTC"}
               </span>
             </div>
-            <div className="mt-1 flex items-center justify-between text-zinc-500">
+            <Separator className="my-2" />
+            <div className="flex items-center justify-between text-zinc-500">
               <span>Shortcuts</span>
               <button
                 type="button"
@@ -336,7 +337,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 animate={{ x: 0 }}
                 exit={{ x: -260 }}
                 transition={{ type: "spring", stiffness: 400, damping: 36 }}
-                className="relative z-10 flex w-64 flex-col justify-between border-r border-zinc-800 bg-black p-3"
+                className="relative z-10 m-3 flex w-64 flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950 p-3 shadow-2xl"
               >
                 <nav aria-label="Mobile navigation" className="space-y-4">
                   {NAV_GROUPS.map((group) => (
@@ -371,7 +372,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </AnimatePresence>
 
         {/* Main Content */}
-        <main className="flex-1 min-w-0 px-4 py-5 sm:px-7 sm:py-6">{children}</main>
+        <main className="flex-1 min-w-0 py-2 sm:px-2">{children}</main>
       </div>
 
       <ApplicationFormModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />

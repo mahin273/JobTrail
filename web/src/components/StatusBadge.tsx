@@ -11,6 +11,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { Badge } from "./ui/badge.js";
 
 const STATUS_META: Record<
   ApplicationStatus,
@@ -96,13 +97,12 @@ export function StatusBadge({
   const meta = STATUS_META[status] ?? STATUS_META.applied;
   const Icon = meta.Icon;
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border font-medium tracking-[-0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ${meta.classes} ${
-        compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-0.5 text-xs"
-      }`}
+    <Badge
+      variant="outline"
+      className={`${meta.classes} ${compact ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-0.5 text-xs"}`}
     >
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span>{meta.label}</span>
-    </span>
+    </Badge>
   );
 }

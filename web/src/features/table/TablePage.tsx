@@ -7,6 +7,26 @@ import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { StatusBadge } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import { Checkbox } from "../../components/ui/checkbox.js";
+import { Input } from "../../components/ui/input.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table.js";
 import { formatShortDate } from "../../lib/dates.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
@@ -113,165 +133,176 @@ export function TablePage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Applications</h1>
-          <p className="text-xs text-[#71717A] tabular-nums">{total} tracked record(s)</p>
+          <p className="text-xs text-zinc-500 tabular-nums">{total} tracked record(s)</p>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
-          className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#D4D4D8]"
         >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-[#A1A1AA]" />
+          <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
           Density: {density}
-        </button>
+        </Button>
       </div>
 
       {/* FilterBar (URL-synced) */}
-      <div className="jt-panel flex flex-wrap items-center gap-2 rounded-lg p-3">
-        <input
-          type="search"
-          aria-label="Filter by keyword"
-          value={q}
-          onChange={(e) => setFilter("q", e.target.value)}
-          placeholder="Search company, role, JD…"
-          className="jt-input w-full sm:w-56 rounded-lg px-3 py-1.5 text-xs placeholder:text-[#71717A]"
-        />
+      <Card>
+        <CardContent className="flex flex-wrap items-center gap-2 p-3">
+          <Input
+            type="search"
+            aria-label="Filter by keyword"
+            value={q}
+            onChange={(e) => setFilter("q", e.target.value)}
+            placeholder="Search company, role, JD…"
+            className="h-8 w-full sm:w-56 text-xs"
+          />
 
-        <select
-          aria-label="Filter by status"
-          value={status}
-          onChange={(e) => setFilter("status", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="">All statuses</option>
-          {ApplicationStatusSchema.options.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+          <Select
+            value={status || "__all__"}
+            onValueChange={(v) => setFilter("status", v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger aria-label="Filter by status" className="h-8 w-[140px]">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All statuses</SelectItem>
+              {ApplicationStatusSchema.options.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <select
-          aria-label="Filter by source"
-          value={source}
-          onChange={(e) => setFilter("source", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="">All sources</option>
-          <option value="linkedin">LinkedIn</option>
-          <option value="company_site">Company site</option>
-          <option value="referral">Referral</option>
-          <option value="indeed">Indeed</option>
-          <option value="bdjobs">BDJobs</option>
-          <option value="other">Other</option>
-        </select>
+          <Select
+            value={source || "__all__"}
+            onValueChange={(v) => setFilter("source", v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger aria-label="Filter by source" className="h-8 w-[135px]">
+              <SelectValue placeholder="All sources" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All sources</SelectItem>
+              <SelectItem value="linkedin">LinkedIn</SelectItem>
+              <SelectItem value="company_site">Company site</SelectItem>
+              <SelectItem value="referral">Referral</SelectItem>
+              <SelectItem value="indeed">Indeed</SelectItem>
+              <SelectItem value="bdjobs">BDJobs</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <select
-          aria-label="Filter by priority"
-          value={priority}
-          onChange={(e) => setFilter("priority", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="">All priorities</option>
-          <option value="1">P1</option>
-          <option value="2">P2</option>
-          <option value="3">P3</option>
-        </select>
+          <Select
+            value={priority || "__all__"}
+            onValueChange={(v) => setFilter("priority", v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger aria-label="Filter by priority" className="h-8 w-[125px]">
+              <SelectValue placeholder="All priorities" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All priorities</SelectItem>
+              <SelectItem value="1">P1</SelectItem>
+              <SelectItem value="2">P2</SelectItem>
+              <SelectItem value="3">P3</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <select
-          aria-label="Filter by tag"
-          value={tag}
-          onChange={(e) => setFilter("tag", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="">All tags</option>
-          {(tagsQuery.data?.items ?? []).map((t) => (
-            <option key={t.id} value={t.name}>
-              {t.name}
-            </option>
-          ))}
-        </select>
+          <Select
+            value={tag || "__all__"}
+            onValueChange={(v) => setFilter("tag", v === "__all__" ? "" : v)}
+          >
+            <SelectTrigger aria-label="Filter by tag" className="h-8 w-[125px]">
+              <SelectValue placeholder="All tags" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">All tags</SelectItem>
+              {(tagsQuery.data?.items ?? []).map((t) => (
+                <SelectItem key={t.id} value={t.name}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <select
-          aria-label="Filter archived"
-          value={archived}
-          onChange={(e) => setFilter("archived", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="exclude">Active only</option>
-          <option value="only">Archived only</option>
-          <option value="include">Include archived</option>
-        </select>
+          <Select
+            value={archived}
+            onValueChange={(v) => setFilter("archived", v)}
+          >
+            <SelectTrigger aria-label="Filter archived" className="h-8 w-[145px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="exclude">Active only</SelectItem>
+              <SelectItem value="only">Archived only</SelectItem>
+              <SelectItem value="include">Include archived</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <select
-          aria-label="Sort by"
-          value={sort}
-          onChange={(e) => setFilter("sort", e.target.value)}
-          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
-        >
-          <option value="-updated_at">Recently updated</option>
-          <option value="-applied_on">Newest applied</option>
-          <option value="applied_on">Oldest applied</option>
-          <option value="company">Company A–Z</option>
-          <option value="priority">Priority P1–P3</option>
-          <option value="deadline_on">Deadline soonest</option>
-        </select>
-      </div>
+          <Select
+            value={sort}
+            onValueChange={(v) => setFilter("sort", v)}
+          >
+            <SelectTrigger aria-label="Sort by" className="h-8 w-[160px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="-updated_at">Recently updated</SelectItem>
+              <SelectItem value="-applied_on">Newest applied</SelectItem>
+              <SelectItem value="applied_on">Oldest applied</SelectItem>
+              <SelectItem value="company">Company A–Z</SelectItem>
+              <SelectItem value="priority">Priority P1–P3</SelectItem>
+              <SelectItem value="deadline_on">Deadline soonest</SelectItem>
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
 
       {activeChips.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           {activeChips.map((c) => (
-            <button
+            <Button
               key={c.key}
-              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => setFilter(c.key, "")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs text-[#FAFAFA] hover:border-white/[0.2]"
+              className="rounded-full"
             >
               <span>{c.label}</span>
-              <X className="h-3 w-3 text-[#A1A1AA]" />
-            </button>
+              <X className="h-3 w-3 text-zinc-400" />
+            </Button>
           ))}
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="text-xs font-medium text-[#B7F34A] hover:underline"
-          >
+          <Button variant="link" size="sm" onClick={clearFilters}>
             Clear filters
-          </button>
+          </Button>
         </div>
       )}
 
       {/* Bulk actions bar */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#B7F34A]/35 bg-[#B7F34A]/[0.07] px-4 py-2.5 text-xs backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#B7F34A]/35 bg-zinc-950 px-4 py-2.5 text-xs">
           <span className="font-semibold text-[#B7F34A]">{selectedIds.length} selected</span>
-          <button
-            type="button"
-            onClick={() => void runBulkArchive()}
-            className="jt-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1"
-          >
+          <Button variant="outline" size="sm" onClick={() => void runBulkArchive()}>
             <Archive className="h-3.5 w-3.5" />
             Archive
-          </button>
+          </Button>
           <div className="flex items-center gap-1.5">
-            <select
-              aria-label="Bulk status target"
+            <Select
               value={bulkStatus}
-              onChange={(e) => setBulkStatus(e.target.value as ApplicationStatus)}
-              className="jt-input rounded-lg px-2 py-1 text-xs"
+              onValueChange={(v) => setBulkStatus(v as ApplicationStatus)}
             >
-              {ApplicationStatusSchema.options.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={() => void runBulkStatus()}
-              className="jt-btn-primary rounded-lg px-3 py-1 text-xs"
-            >
+              <SelectTrigger aria-label="Bulk status target" className="h-7 w-[135px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ApplicationStatusSchema.options.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button size="sm" onClick={() => void runBulkStatus()}>
               Set status
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -279,73 +310,66 @@ export function TablePage() {
       {appsQuery.isLoading ? (
         <div className="jt-panel h-64 animate-pulse rounded-lg" />
       ) : appsQuery.isError ? (
-        <div className="jt-panel rounded-lg border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
+        <Alert variant="destructive">
           <span>Failed to load applications.</span>
-          <button
-            type="button"
-            onClick={() => void appsQuery.refetch()}
-            className="rounded-lg border border-red-500/40 px-3 py-1 text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => void appsQuery.refetch()}>
             Retry
-          </button>
-        </div>
+          </Button>
+        </Alert>
       ) : items.length === 0 ? (
-        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
-          {activeChips.length > 0 ? (
-            <>
-              No applications match these filters.{" "}
-              <button type="button" onClick={clearFilters} className="text-[#B7F34A] underline">
-                Clear filters
-              </button>
-            </>
-          ) : (
-            <>
-              No applications yet — press{" "}
-              <kbd className="jt-kbd font-mono">n</kbd> to add one.
-            </>
-          )}
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            {activeChips.length > 0 ? (
+              <>
+                No applications match these filters.{" "}
+                <Button variant="link" size="sm" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              </>
+            ) : (
+              <>
+                No applications yet — press{" "}
+                <kbd className="jt-kbd font-mono">n</kbd> to add one.
+              </>
+            )}
+          </CardContent>
+        </Card>
       ) : (
         <>
           {/* Desktop table */}
-          <div className="jt-panel hidden md:block overflow-x-auto rounded-lg">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#71717A]">
-                <tr>
-                  <th className="w-10 px-4 py-3">
-                    <input
-                      type="checkbox"
+          <Card className="hidden md:block overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-10 px-4">
+                    <Checkbox
                       aria-label="Select all"
                       checked={selectedIds.length > 0 && selectedIds.length === items.length}
-                      onChange={(e) => toggleAll(e.target.checked)}
+                      onCheckedChange={(checked) => toggleAll(Boolean(checked))}
                     />
-                  </th>
-                  <th className="px-3 py-3">Company</th>
-                  <th className="px-3 py-3">Role</th>
-                  <th className="px-3 py-3">Status</th>
-                  <th className="px-3 py-3">Priority</th>
-                  <th className="px-3 py-3">Source</th>
-                  <th className="px-3 py-3">Applied</th>
-                  <th className="px-4 py-3 text-right">Link</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.05]">
+                  </TableHead>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Role</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Applied</TableHead>
+                  <TableHead className="px-4 text-right">Link</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((app) => {
-                  const pad = density === "compact" ? "py-2" : "py-3";
+                  const pad = density === "compact" ? "py-1.5" : "py-2.5";
                   return (
-                    <tr
-                      key={app.id}
-                      className="transition-colors hover:bg-white/[0.03]"
-                    >
-                      <td className={`px-4 ${pad}`}>
-                        <input
-                          type="checkbox"
+                    <TableRow key={app.id}>
+                      <TableCell className={`px-4 ${pad}`}>
+                        <Checkbox
                           aria-label={`Select ${app.company_name_snapshot} ${app.title}`}
                           checked={selectedIds.includes(app.id)}
-                          onChange={() => toggleOne(app.id)}
+                          onCheckedChange={() => toggleOne(app.id)}
                         />
-                      </td>
-                      <td className={`px-3 ${pad} font-medium`}>
+                      </TableCell>
+                      <TableCell className={`${pad} font-medium`}>
                         <Link
                           to={`/applications/${app.id}`}
                           className="inline-flex items-center gap-2.5 text-[#FAFAFA] hover:text-[#B7F34A]"
@@ -353,45 +377,45 @@ export function TablePage() {
                           <CompanyAvatar name={app.company_name_snapshot} size="sm" />
                           <span>{app.company_name_snapshot}</span>
                         </Link>
-                      </td>
-                      <td className={`px-3 ${pad} text-[#D4D4D8]`}>
+                      </TableCell>
+                      <TableCell className={`${pad} text-zinc-300`}>
                         <Link to={`/applications/${app.id}`} className="hover:underline">
                           {app.title}
                         </Link>
-                      </td>
-                      <td className={`px-3 ${pad}`}>
+                      </TableCell>
+                      <TableCell className={pad}>
                         <StatusBadge status={app.status} compact />
-                      </td>
-                      <td className={`px-3 ${pad}`}>
+                      </TableCell>
+                      <TableCell className={pad}>
                         <PriorityDot priority={app.priority} />
-                      </td>
-                      <td className={`px-3 ${pad} text-xs text-[#A1A1AA]`}>
+                      </TableCell>
+                      <TableCell className={`${pad} text-xs text-zinc-400`}>
                         {app.source.replace(/_/g, " ")}
-                      </td>
-                      <td className={`px-3 ${pad} font-mono text-xs text-[#A1A1AA] tabular-nums`}>
+                      </TableCell>
+                      <TableCell className={`${pad} font-mono text-xs text-zinc-400 tabular-nums`}>
                         {formatShortDate(app.applied_on)}
-                      </td>
-                      <td className={`px-4 ${pad} text-right`}>
+                      </TableCell>
+                      <TableCell className={`px-4 ${pad} text-right`}>
                         {app.job_url && isSafeHttpUrl(app.job_url) ? (
                           <a
                             href={app.job_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open job posting for ${app.title}`}
-                            className="inline-flex rounded-md p-1 text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#B7F34A]"
+                            className="inline-flex rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-[#B7F34A]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         ) : (
-                          <span className="text-xs text-[#52525B]">—</span>
+                          <span className="text-xs text-zinc-600">—</span>
                         )}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
 
           {/* Mobile stacked rows */}
           <div className="space-y-2.5 md:hidden">
@@ -408,12 +432,12 @@ export function TablePage() {
                       <div className="truncate text-sm font-semibold text-[#FAFAFA]">
                         {app.company_name_snapshot}
                       </div>
-                      <div className="truncate text-xs text-[#A1A1AA]">{app.title}</div>
+                      <div className="truncate text-xs text-zinc-400">{app.title}</div>
                     </div>
                   </div>
                   <StatusBadge status={app.status} compact />
                 </div>
-                <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.06] pt-2 text-xs text-[#A1A1AA] tabular-nums">
+                <div className="mt-2.5 flex items-center justify-between border-t border-zinc-800 pt-2 text-xs text-zinc-400 tabular-nums">
                   <PriorityDot priority={app.priority} />
                   <span>Applied {formatShortDate(app.applied_on)}</span>
                 </div>
@@ -423,27 +447,27 @@ export function TablePage() {
 
           {/* Pagination */}
           {total > limit && (
-            <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
+            <div className="flex items-center justify-between text-xs text-zinc-400">
               <span className="tabular-nums">
                 Showing {page * limit + 1}–{Math.min((page + 1) * limit, total)} of {total}
               </span>
               <div className="flex gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={page === 0}
                   onClick={() => setFilter("page", String(page - 1))}
-                  className="jt-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
                 >
                   Previous
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   disabled={(page + 1) * limit >= total}
                   onClick={() => setFilter("page", String(page + 1))}
-                  className="jt-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
                 >
                   Next
-                </button>
+                </Button>
               </div>
             </div>
           )}

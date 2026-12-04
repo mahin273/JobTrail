@@ -5,6 +5,17 @@ import { useState, type FormEvent } from "react";
 import { apiFetch } from "../../api/client.js";
 import { useCompanies } from "../../api/hooks.js";
 import { useToast } from "../../components/Toast.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import { Input } from "../../components/ui/input.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
+import { Textarea } from "../../components/ui/textarea.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
 export function ContactsPage() {
@@ -75,144 +86,132 @@ export function ContactsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Contacts</h1>
-          <p className="text-xs text-[#71717A]">Recruiters, hiring managers, and referrers</p>
+          <p className="text-xs text-zinc-500">Recruiters, hiring managers, and referrers</p>
         </div>
         <div className="flex items-center gap-2">
-          <input
+          <Input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search contacts…"
-            className="jt-input rounded-lg px-3 py-1.5 text-xs"
+            className="h-8 w-52 text-xs"
           />
-          <button
-            type="button"
-            onClick={() => setShowAdd((v) => !v)}
-            className="jt-btn-primary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs"
-          >
+          <Button onClick={() => setShowAdd((v) => !v)}>
             <Plus className="h-3.5 w-3.5" />
             Add contact
-          </button>
+          </Button>
         </div>
       </div>
 
       {showAdd && (
-        <form
-          onSubmit={handleCreate}
-          className="jt-panel rounded-lg p-4 space-y-3"
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Full name *"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <select
-              value={companyId}
-              onChange={(e) => setCompanyId(e.target.value)}
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
-            >
-              <option value="">No company</option>
-              {(companiesQuery.data?.items ?? []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <input
-              value={roleTitle}
-              onChange={(e) => setRoleTitle(e.target.value)}
-              placeholder="Role (e.g. Technical Recruiter)"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <input
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Phone"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <input
-              type="url"
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder="LinkedIn URL"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <textarea
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Notes…"
-            className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowAdd(false)}
-              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-            >
-              Save contact
-            </button>
-          </div>
-        </form>
+        <Card>
+          <CardContent className="p-4">
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Full name *"
+                />
+                <Select
+                  value={companyId || "__none__"}
+                  onValueChange={(v) => setCompanyId(v === "__none__" ? "" : v)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="No company" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">No company</SelectItem>
+                    {(companiesQuery.data?.items ?? []).map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Input
+                  value={roleTitle}
+                  onChange={(e) => setRoleTitle(e.target.value)}
+                  placeholder="Role (e.g. Technical Recruiter)"
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                />
+                <Input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Phone"
+                />
+                <Input
+                  type="url"
+                  value={linkedinUrl}
+                  onChange={(e) => setLinkedinUrl(e.target.value)}
+                  placeholder="LinkedIn URL"
+                />
+              </div>
+              <Textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Notes…"
+              />
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowAdd(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Save contact</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
-          No contacts yet. Add recruiters, hiring managers, or referrers.
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            No contacts yet. Add recruiters, hiring managers, or referrers.
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((ct) => (
-            <div
-              key={ct.id}
-              className="jt-card rounded-lg p-4 flex items-start justify-between gap-3"
-            >
-              <div className="space-y-1 text-sm">
-                <div className="font-semibold text-[#FAFAFA]">{ct.name}</div>
-                <div className="text-xs text-[#A1A1AA]">
-                  {[ct.role_title, ct.company_name].filter(Boolean).join(" · ") || "—"}
+            <Card key={ct.id}>
+              <CardContent className="p-4 flex items-start justify-between gap-3">
+                <div className="space-y-1 text-sm">
+                  <div className="font-semibold text-[#FAFAFA]">{ct.name}</div>
+                  <div className="text-xs text-zinc-400">
+                    {[ct.role_title, ct.company_name].filter(Boolean).join(" · ") || "—"}
+                  </div>
+                  {ct.email && <div className="text-xs text-zinc-400">{ct.email}</div>}
+                  {ct.phone && <div className="text-xs text-zinc-400">{ct.phone}</div>}
+                  {ct.linkedin_url && isSafeHttpUrl(ct.linkedin_url) && (
+                    <a
+                      href={ct.linkedin_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-[#B7F34A] hover:underline"
+                    >
+                      LinkedIn <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
-                {ct.email && <div className="text-xs text-[#A1A1AA]">{ct.email}</div>}
-                {ct.phone && <div className="text-xs text-[#A1A1AA]">{ct.phone}</div>}
-                {ct.linkedin_url && isSafeHttpUrl(ct.linkedin_url) && (
-                  <a
-                    href={ct.linkedin_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[#B7F34A] hover:underline"
-                  >
-                    LinkedIn <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-              <button
-                type="button"
-                aria-label={`Delete ${ct.name}`}
-                onClick={() => void handleDelete(ct.id)}
-                className="text-[#A1A1AA] hover:text-red-400"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Delete ${ct.name}`}
+                  onClick={() => void handleDelete(ct.id)}
+                  className="text-zinc-400 hover:text-red-400"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

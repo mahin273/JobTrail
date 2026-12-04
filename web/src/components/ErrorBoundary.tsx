@@ -1,4 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { Button } from "./ui/button.js";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card.js";
 
 interface State {
   hasError: boolean;
@@ -29,29 +31,24 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     );
 
     return (
-      <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] flex items-center justify-center p-6">
-        <div className="max-w-md w-full rounded-xl border border-[#27272A] bg-[#111114] p-6">
-          <h1 className="text-lg font-semibold">Something went wrong</h1>
-          <p className="mt-2 text-sm text-[#A1A1AA]">
-            An unexpected UI error occurred. Reload the page or copy diagnostics.
-          </p>
-          <div className="mt-4 flex gap-2">
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-sm font-medium text-[#09090B]"
-            >
-              Reload
-            </button>
-            <button
-              type="button"
+      <div className="min-h-screen bg-black text-zinc-100 flex items-center justify-center p-6">
+        <Card className="max-w-md w-full">
+          <CardHeader>
+            <CardTitle className="text-base">Something went wrong</CardTitle>
+            <CardDescription>
+              An unexpected UI error occurred. Reload the page or copy diagnostics.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex gap-2">
+            <Button onClick={() => window.location.reload()}>Reload</Button>
+            <Button
+              variant="outline"
               onClick={() => void navigator.clipboard?.writeText(diagnostic)}
-              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-sm text-[#FAFAFA]"
             >
               Copy diagnostic
-            </button>
-          </div>
-        </div>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }

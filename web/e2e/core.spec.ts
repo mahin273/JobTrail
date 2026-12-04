@@ -48,7 +48,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
     await page.getByRole("button", { name: /^Add/ }).click();
     await page.locator("#qa-company").fill("Acme Cloud");
     await page.locator("#qa-title").fill("Senior Backend Engineer");
-    await page.locator("#qa-status").selectOption("applied");
+    await page.locator("#qa-status").click();
+    await page.getByRole("option", { name: "applied" }).click();
     await page.getByRole("button", { name: "Save application" }).click();
 
     await page.getByRole("link", { name: "Board", exact: true }).click();
@@ -66,7 +67,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page
         .getByRole("button", { name: "Move Acme Cloud Senior Backend Engineer", exact: true })
         .click();
-      await page.getByRole("button", { name: "Interviewing", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Interviewing", exact: true }).click();
 
       // Open detail page
       await page.getByRole("link", { name: "Acme Cloud" }).click();
@@ -95,7 +96,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("link", { name: "Table", exact: true }).click();
 
       await page.getByLabel("Filter by keyword").fill("Acme");
-      await page.getByLabel("Filter by status").selectOption("interviewing");
+      await page.getByLabel("Filter by status").click();
+      await page.getByRole("option", { name: "interviewing" }).click();
       await expect(page).toHaveURL(/q=Acme/);
       await expect(page).toHaveURL(/status=interviewing/);
 
@@ -166,7 +168,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("button", { name: /^Add/ }).click();
       await page.locator("#qa-company").fill("Zephyr Bio");
       await page.locator("#qa-title").fill("Platform Engineer");
-      await page.locator("#qa-status").selectOption("applied");
+      await page.locator("#qa-status").click();
+    await page.getByRole("option", { name: "applied" }).click();
       await page.getByRole("button", { name: "Save application" }).click();
 
       await page.getByRole("link", { name: "Board", exact: true }).click();
