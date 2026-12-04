@@ -81,7 +81,8 @@ export async function verifyNeonAccessJwt(
       return { ok: false, expired: false, unverified: false };
     }
 
-    if (payload.email_verified !== true) {
+    const emailVerified = payload.emailVerified === true || payload.email_verified === true;
+    if (!emailVerified) {
       return { ok: false, expired: false, unverified: true };
     }
 
