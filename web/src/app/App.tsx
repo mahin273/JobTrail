@@ -15,6 +15,7 @@ import { ApplicationDetailPage } from "../features/detail/ApplicationDetailPage.
 import { DocumentsPage } from "../features/documents/DocumentsPage.js";
 import { HomePage } from "../features/home/HomePage.js";
 import { ImportExportPage } from "../features/import/ImportExportPage.js";
+import { LandingPage } from "../features/landing/LandingPage.js";
 import { SettingsPage } from "../features/settings/SettingsPage.js";
 import { TablePage } from "../features/table/TablePage.js";
 import { AppShell } from "./AppShell.js";
@@ -44,6 +45,9 @@ function ProtectedRoutes() {
   }
 
   if (!user) {
+    if (location.pathname === "/") {
+      return <LandingPage />;
+    }
     const next = `${location.pathname}${location.search}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
@@ -98,6 +102,7 @@ export function App() {
               <AuthProvider>
                 <Routes>
                   <Route path="/login" element={<LoginPage />} />
+                  <Route path="/welcome" element={<LandingPage />} />
                   <Route path="/*" element={<ProtectedRoutes />} />
                 </Routes>
               </AuthProvider>

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { ApiClientError } from "../../api/client.js";
 import { WakingBanner } from "../../components/WakingBanner.js";
 import { Alert } from "../../components/ui/alert.js";
@@ -146,9 +146,18 @@ export function LoginPage() {
             </CardContent>
           </Card>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
-            <span>Self-hosted · Argon2id + Rotating Session Cookies</span>
+          <div className="flex flex-col items-center gap-2 text-[11px] text-zinc-500">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
+              <span>Self-hosted · Argon2id + Rotating Session Cookies</span>
+            </div>
+            <Link
+              to="/welcome"
+              className="inline-flex items-center gap-1 text-zinc-400 hover:text-zinc-100 hover:underline"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              Back to landing page
+            </Link>
           </div>
         </motion.div>
       </div>

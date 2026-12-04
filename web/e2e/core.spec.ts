@@ -258,4 +258,16 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await closeAuthedContext(context);
     }
   });
+
+  test("11. Unauthenticated root renders Landing page and navigates to Sign in", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /Track every application\. Miss zero follow-ups\./i }),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: /Sign in to workspace/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  });
 });
