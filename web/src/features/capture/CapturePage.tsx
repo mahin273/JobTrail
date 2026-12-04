@@ -63,7 +63,7 @@ export function CapturePage() {
   return (
     <div className="max-w-lg space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Quick Capture</h1>
+        <h1 className="text-xl font-semibold tracking-[-0.02em]">Quick Capture</h1>
         <p className="text-xs text-[#A1A1AA]">
           Review and save a job posting from your share sheet or bookmarklet.
         </p>
@@ -89,7 +89,7 @@ export function CapturePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3"
+        className="jt-panel rounded-2xl p-5 space-y-3"
       >
         <div>
           <label className="block text-xs text-[#A1A1AA]">Company *</label>
@@ -151,7 +151,7 @@ export function CapturePage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-[#B7F34A] px-4 py-2 text-sm font-semibold text-[#09090B] disabled:opacity-50"
+          className="jt-btn-primary w-full rounded-xl px-4 py-2 text-sm disabled:opacity-50"
         >
           {submitting ? "Saving…" : alreadyApplied ? "Save as Applied" : "Save to Wishlist"}
         </button>

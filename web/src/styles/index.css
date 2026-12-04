@@ -2,9 +2,10 @@
 
 :root {
   --bg: #09090b;
-  --surface: #111114;
-  --elevated: #18181b;
-  --border: #27272a;
+  --surface: #101014;
+  --elevated: #17171c;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
   --text: #fafafa;
   --text-2: #a1a1aa;
   --muted: #71717a;
@@ -13,6 +14,7 @@
   --warning: #fbbf24;
   --danger: #f87171;
   --success: #4ade80;
+  color-scheme: dark;
 }
 
 * {
@@ -26,12 +28,162 @@ body,
   background-color: var(--bg);
   color: var(--text);
   font-family:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code,
+kbd,
+pre,
+.font-mono {
+  font-family:
+    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Premium surface layers */
+.jt-canvas-glow {
+  background-image:
+    radial-gradient(ellipse 75% 40% at 50% -10%, rgba(183, 243, 74, 0.055), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 85% 0%, rgba(96, 165, 250, 0.035), transparent 65%);
+}
+
+.jt-panel {
+  background: linear-gradient(180deg, rgba(20, 20, 25, 0.92) 0%, rgba(14, 14, 18, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 10px 30px -15px rgba(0, 0, 0, 0.65);
+}
+
+.jt-card {
+  background: linear-gradient(180deg, rgba(25, 25, 31, 0.9) 0%, rgba(19, 19, 24, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 6px 18px -10px rgba(0, 0, 0, 0.6);
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.jt-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 12px 26px -12px rgba(0, 0, 0, 0.8);
+}
+
+.jt-input {
+  background-color: rgba(9, 9, 12, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.jt-input:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.jt-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(183, 243, 74, 0.14);
+}
+
+.jt-btn-primary {
+  background: linear-gradient(180deg, #c6f863 0%, #b7f34a 100%);
+  color: #09090b;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 22px -6px rgba(183, 243, 74, 0.55);
+  transition:
+    filter 150ms ease,
+    transform 120ms ease,
+    box-shadow 150ms ease;
+}
+
+.jt-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 28px -4px rgba(183, 243, 74, 0.7);
+}
+
+.jt-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.jt-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--text);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.jt-btn-secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.jt-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
+  color: #a1a1aa;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.jt-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+*:focus-visible {
+  outline: 2px solid rgba(183, 243, 74, 0.65);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

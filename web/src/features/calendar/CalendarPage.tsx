@@ -64,15 +64,20 @@ export function CalendarPage() {
 
   return (
     <div className="max-w-3xl space-y-5">
-      <div className="flex items-center gap-2">
-        <CalendarIcon className="h-5 w-5 text-[#B7F34A]" />
-        <h1 className="text-lg font-semibold">Calendar &amp; Interviews</h1>
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#B7F34A]/25 bg-[#B7F34A]/10 text-[#B7F34A]">
+          <CalendarIcon className="h-4 w-4" />
+        </span>
+        <div>
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Calendar &amp; Interviews</h1>
+          <p className="text-xs text-[#71717A]">Upcoming interviews and submission deadlines</p>
+        </div>
       </div>
 
       {interviewsQuery.isLoading ? (
-        <div className="h-48 animate-pulse rounded-xl border border-[#27272A] bg-[#111114]" />
+        <div className="jt-panel h-48 animate-pulse rounded-2xl" />
       ) : merged.length === 0 ? (
-        <div className="rounded-xl border border-[#27272A] bg-[#111114] p-8 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
           No upcoming interviews or deadlines. Open an application to schedule an interview.
         </div>
       ) : (
@@ -80,7 +85,7 @@ export function CalendarPage() {
           {merged.map((item) => (
             <div
               key={item.key}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#27272A] bg-[#111114] p-4"
+              className="jt-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
             >
               <div>
                 <div className="flex items-center gap-2">

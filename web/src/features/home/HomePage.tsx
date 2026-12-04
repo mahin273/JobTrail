@@ -1,17 +1,41 @@
 import { ACTIVE_STATUSES, type AnalyticsSummary, type Interview, type Reminder } from "@jobtrail/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Check, Clock, Plus, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  Activity,
+  ArrowRight,
+  BellRing,
+  Briefcase,
+  CalendarClock,
+  Check,
+  Clock,
+  Plus,
+  Send,
+  Sparkles,
+  TrendingUp,
+  Trophy,
+  X,
+} from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client.js";
 import { useApplications } from "../../api/hooks.js";
+import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
-import { StatusBadge } from "../../components/StatusBadge.js";
+import { getStatusDotClass, getStatusLabel, StatusBadge } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
 import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 
 const ACTIVE_SET = new Set<string>(ACTIVE_STATUSES);
+
+function parseMonthDay(iso: string): { month: string; day: string } {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return { month: "---", day: "--" };
+  return {
+    month: dt.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
+    day: String(dt.getDate()).padStart(2, "0"),
+  };
+}
 
 export function HomePage() {
   const { user } = useAuth();
@@ -119,54 +143,160 @@ export function HomePage() {
     );
   });
 
+  const stageCounts = ACTIVE_STATUSES.map((st) => ({
+    status: st,
+    count: activeApps.filter((a) => a.status === st).length,
+  }));
+  const totalActive = Math.max(activeApps.length, 1);
+
   const overdue = overdueQuery.data?.items ?? [];
   const today = todayQuery.data?.items ?? [];
   const upcoming = upcomingQuery.data?.items ?? [];
   const recentDone = recentDoneQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">
-          Welcome{user?.display_name ? `, ${user.display_name}` : ""}
-        </h1>
-        <p className="mt-1 text-sm text-[#A1A1AA]">
-          What needs your attention today. Press{" "}
-          <kbd className="rounded border border-[#27272A] bg-[#18181B] px-1.5 py-0.5 text-xs">
-            n
-          </kbd>{" "}
-          to add an application.
-        </p>
+    <div className="max-w-7xl space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[11px] font-medium text-[#A1A1AA]">
+            <Sparkles className="h-3 w-3 text-[#B7F34A]" />
+            <span>Daily briefing</span>
+          </div>
+          <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-[#FAFAFA]">
+            Welcome{user?.display_name ? `, ${user.display_name}` : ""}
+          </h1>
+          <p className="mt-1 text-sm text-[#A1A1AA]">
+            Focus on high-signal follow-ups and upcoming interviews. Press{" "}
+            <kbd className="jt-kbd font-mono text-[#FAFAFA]">n</kbd> to capture a role.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            to="/analytics"
+            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
+          >
+            <TrendingUp className="h-3.5 w-3.5 text-[#A1A1AA]" />
+            Analytics
+          </Link>
+          <Link
+            to="/board"
+            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#B7F34A]"
+          >
+            Open board
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {staleCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-950/20 px-4 py-2.5 text-xs text-amber-200">
-          <span>
-            {staleCount} active application(s) have had no activity for {user?.stale_after_days ?? 21}+ days.
-          </span>
-          <Link to="/applications?stale=true" className="font-semibold text-[#B7F34A] hover:underline">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-gradient-to-r from-amber-500/[0.09] to-transparent px-4 py-3 text-xs text-amber-100">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]" />
+            <span>
+              <strong>{staleCount}</strong> active application(s) untouched for{" "}
+              {user?.stale_after_days ?? 21}+ days.
+            </span>
+          </div>
+          <Link
+            to="/applications?stale=true"
+            className="rounded-md border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-semibold text-[#B7F34A] hover:bg-amber-400/20"
+          >
             Review stale →
           </Link>
         </div>
       )}
 
+      {/* KPI Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <StatCard label="Active" value={activeApps.length} />
-        <StatCard label="Applied (90d)" value={applied90d} />
-        <StatCard label="Response" value={responsePct} />
-        <StatCard label="Interview" value={interviewPct} />
-        <StatCard label="Offers" value={offerCount} accent={offerCount > 0} />
+        <StatCard
+          label="Active pipeline"
+          value={activeApps.length}
+          hint="In progress"
+          icon={<Briefcase className="h-4 w-4 text-sky-400" />}
+        />
+        <StatCard
+          label="Applied (90d)"
+          value={applied90d}
+          hint="Submitted roles"
+          icon={<Send className="h-4 w-4 text-indigo-400" />}
+        />
+        <StatCard
+          label="Response rate"
+          value={responsePct}
+          hint="First reply share"
+          icon={<Activity className="h-4 w-4 text-cyan-400" />}
+        />
+        <StatCard
+          label="Interview rate"
+          value={interviewPct}
+          hint="Reached interviews"
+          icon={<CalendarClock className="h-4 w-4 text-amber-400" />}
+        />
+        <StatCard
+          label="Offers"
+          value={offerCount}
+          hint={offerCount > 0 ? "Active offers" : "Keep pushing"}
+          accent={offerCount > 0}
+          icon={<Trophy className="h-4 w-4 text-[#B7F34A]" />}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Pipeline Distribution Strip */}
+      {activeApps.length > 0 && (
+        <section className="jt-panel rounded-2xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
+              Active pipeline breakdown
+            </h2>
+            <span className="text-xs text-[#71717A] tabular-nums">
+              {activeApps.length} total active
+            </span>
+          </div>
+          <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.04] p-0.5 gap-0.5">
+            {stageCounts.map(({ status, count }) =>
+              count > 0 ? (
+                <Link
+                  key={status}
+                  to={`/applications?status=${status}`}
+                  title={`${getStatusLabel(status)}: ${count}`}
+                  style={{ width: `${(count / totalActive) * 100}%` }}
+                  className={`h-full rounded-full transition-opacity hover:opacity-85 ${getStatusDotClass(status)}`}
+                />
+              ) : null,
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {stageCounts.map(({ status, count }) => (
+              <Link
+                key={status}
+                to={`/applications?status=${status}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.02] px-2.5 py-1 text-[11px] text-[#A1A1AA] transition-colors hover:border-white/[0.15] hover:text-[#FAFAFA]"
+              >
+                <span className={`h-2 w-2 rounded-full ${getStatusDotClass(status)}`} />
+                <span>{getStatusLabel(status)}</span>
+                <span className="font-mono font-semibold text-[#FAFAFA] tabular-nums">{count}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Next Actions */}
-        <section className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+        <section className="jt-panel rounded-2xl p-5 space-y-4 lg:col-span-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Next actions</h2>
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B7F34A]/10 text-[#B7F34A]">
+                <BellRing className="h-3.5 w-3.5" />
+              </span>
+              <h2 className="text-sm font-semibold tracking-tight">Next actions</h2>
+            </div>
             <button
               type="button"
               onClick={() => setShowNewReminder((v) => !v)}
-              className="inline-flex items-center gap-1 text-xs text-[#B7F34A] hover:underline"
+              className="jt-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[#B7F34A]"
             >
               <Plus className="h-3.5 w-3.5" />
               Reminder
@@ -174,34 +304,36 @@ export function HomePage() {
           </div>
 
           {showNewReminder && (
-            <form onSubmit={handleCreateReminder} className="flex flex-wrap gap-2 border-b border-[#27272A] pb-3">
+            <form
+              onSubmit={handleCreateReminder}
+              className="flex flex-wrap gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-2.5"
+            >
               <input
                 required
                 value={remTitle}
                 onChange={(e) => setRemTitle(e.target.value)}
                 placeholder="Reminder title…"
-                className="flex-1 min-w-[160px] rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+                className="jt-input flex-1 min-w-[160px] rounded-lg px-2.5 py-1.5 text-xs"
               />
               <input
                 type="datetime-local"
                 required
                 value={remDue}
                 onChange={(e) => setRemDue(e.target.value)}
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+                className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
               />
-              <button
-                type="submit"
-                className="rounded-lg bg-[#B7F34A] px-2.5 py-1 text-xs font-semibold text-[#09090B]"
-              >
+              <button type="submit" className="jt-btn-primary rounded-lg px-3 py-1.5 text-xs">
                 Add
               </button>
             </form>
           )}
 
           {overdue.length === 0 && today.length === 0 && upcoming.length === 0 ? (
-            <p className="text-xs text-[#A1A1AA]">All caught up — no pending reminders.</p>
+            <div className="rounded-xl border border-dashed border-white/[0.08] py-8 text-center text-xs text-[#A1A1AA]">
+              All caught up — no pending reminders.
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               <ReminderGroup
                 label="Overdue"
                 items={overdue}
@@ -229,14 +361,15 @@ export function HomePage() {
           )}
 
           {recentDone.length > 0 && (
-            <div className="border-t border-[#27272A] pt-2">
+            <div className="border-t border-white/[0.07] pt-3">
               <div className="text-[11px] font-medium text-[#71717A]">
                 Recently completed ({recentDone.length})
               </div>
-              <ul className="mt-1 space-y-1 text-xs text-[#A1A1AA]">
+              <ul className="mt-1.5 space-y-1 text-xs text-[#71717A]">
                 {recentDone.slice(0, 3).map((r) => (
-                  <li key={r.id} className="line-through">
-                    {r.title}
+                  <li key={r.id} className="flex items-center gap-2 line-through">
+                    <Check className="h-3 w-3 text-emerald-500/70" />
+                    <span className="truncate">{r.title}</span>
                   </li>
                 ))}
               </ul>
@@ -244,71 +377,101 @@ export function HomePage() {
           )}
         </section>
 
-        {/* Upcoming interviews & Recent apps */}
-        <div className="space-y-4">
-          <section className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-2">
+        {/* Right column: Upcoming interviews & Recent apps */}
+        <div className="space-y-6 lg:col-span-6">
+          <section className="jt-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Upcoming interviews (7d)</h2>
-              <Link to="/calendar" className="text-xs text-[#B7F34A] hover:underline">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-400/10 text-amber-300">
+                  <CalendarClock className="h-3.5 w-3.5" />
+                </span>
+                <h2 className="text-sm font-semibold tracking-tight">Upcoming interviews (7d)</h2>
+              </div>
+              <Link to="/calendar" className="text-xs font-medium text-[#B7F34A] hover:underline">
                 Calendar →
               </Link>
             </div>
             {upcomingInterviews.length === 0 ? (
-              <p className="text-xs text-[#A1A1AA]">No interviews in the next 7 days.</p>
+              <div className="rounded-xl border border-dashed border-white/[0.08] py-5 text-center text-xs text-[#A1A1AA]">
+                No interviews scheduled in the next 7 days.
+              </div>
             ) : (
-              <ul className="divide-y divide-[#27272A] text-xs">
-                {upcomingInterviews.map((iv) => (
-                  <li key={iv.id} className="flex items-center justify-between py-2">
-                    <Link
-                      to={`/applications/${iv.application_id}`}
-                      className="font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
-                    >
-                      {iv.company_name} — {iv.kind.replace(/_/g, " ")}
-                    </Link>
-                    <span className="text-[#A1A1AA] tabular-nums">
-                      {formatDateTime(iv.scheduled_at, iv.timezone)}
-                    </span>
-                  </li>
-                ))}
+              <ul className="space-y-2 text-xs">
+                {upcomingInterviews.map((iv) => {
+                  const md = parseMonthDay(iv.scheduled_at);
+                  return (
+                    <li key={iv.id}>
+                      <Link
+                        to={`/applications/${iv.application_id}`}
+                        className="jt-card flex items-center justify-between gap-3 rounded-xl p-2.5"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] leading-none">
+                            <span className="text-[9px] font-semibold text-amber-300">
+                              {md.month}
+                            </span>
+                            <span className="mt-0.5 font-mono text-sm font-bold text-[#FAFAFA]">
+                              {md.day}
+                            </span>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-[#FAFAFA]">
+                              {iv.company_name}
+                            </div>
+                            <div className="truncate text-[11px] text-[#A1A1AA]">
+                              Round {iv.round_no} · {iv.kind.replace(/_/g, " ")}
+                              {iv.mode ? ` · ${iv.mode}` : ""}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[11px] text-[#A1A1AA] tabular-nums">
+                          {formatDateTime(iv.scheduled_at, iv.timezone)}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
 
-          <section className="rounded-xl border border-[#27272A] bg-[#111114] p-4">
+          <section className="jt-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold">Recent applications</h2>
+              <h2 className="text-sm font-semibold tracking-tight">Recent applications</h2>
               <Link
-                to="/board"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#B7F34A] hover:underline"
+                to="/applications"
+                className="text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
               >
-                Open board <ArrowRight className="h-3.5 w-3.5" />
+                View all →
               </Link>
             </div>
             {items.length === 0 ? (
-              <p className="mt-3 text-xs text-[#A1A1AA]">
-                No applications yet — press <kbd className="rounded bg-[#18181B] px-1">n</kbd> to
-                add one.
-              </p>
+              <div className="rounded-xl border border-dashed border-white/[0.08] py-8 text-center text-xs text-[#A1A1AA]">
+                No applications yet — press <kbd className="jt-kbd font-mono">n</kbd> to add one.
+              </div>
             ) : (
-              <ul className="mt-2 divide-y divide-[#27272A]">
+              <ul className="space-y-2">
                 {items.slice(0, 6).map((app) => (
-                  <li
-                    key={app.id}
-                    className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <Link
-                        to={`/applications/${app.id}`}
-                        className="font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
-                      >
-                        {app.company_name_snapshot} — {app.title}
-                      </Link>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-[#A1A1AA] tabular-nums">
-                        <PriorityDot priority={app.priority} />
-                        <span>Applied {formatShortDate(app.applied_on)}</span>
+                  <li key={app.id}>
+                    <Link
+                      to={`/applications/${app.id}`}
+                      className="jt-card flex flex-wrap items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <CompanyAvatar name={app.company_name_snapshot} size="md" />
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-[#FAFAFA]">
+                            {app.company_name_snapshot}{" "}
+                            <span className="font-normal text-[#A1A1AA]">— {app.title}</span>
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-2 text-xs text-[#71717A] tabular-nums">
+                            <PriorityDot priority={app.priority} />
+                            <span>Applied {formatShortDate(app.applied_on)}</span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <StatusBadge status={app.status} compact />
+                      <StatusBadge status={app.status} compact />
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -339,7 +502,7 @@ function ReminderGroup({
   return (
     <div className="space-y-1.5">
       <div
-        className={`text-[11px] font-semibold uppercase tracking-wider ${
+        className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.07em] ${
           highlight === "danger"
             ? "text-red-400"
             : highlight === "accent"
@@ -347,13 +510,22 @@ function ReminderGroup({
               : "text-[#A1A1AA]"
         }`}
       >
+        <span
+          className={`h-1.5 w-1.5 rounded-full ${
+            highlight === "danger"
+              ? "bg-red-400"
+              : highlight === "accent"
+                ? "bg-[#B7F34A]"
+                : "bg-sky-400"
+          }`}
+        />
         {label} ({items.length})
       </div>
       <ul className="space-y-1.5">
         {items.map((r) => (
           <li
             key={r.id}
-            className="flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#18181B] px-2.5 py-2 text-xs"
+            className="jt-card flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs"
           >
             <div className="min-w-0">
               {r.application_id ? (
@@ -366,7 +538,7 @@ function ReminderGroup({
               ) : (
                 <span className="font-medium text-[#FAFAFA]">{r.title}</span>
               )}
-              <div className="text-[11px] text-[#A1A1AA] tabular-nums">
+              <div className="mt-0.5 font-mono text-[11px] text-[#A1A1AA] tabular-nums">
                 {formatDateTime(r.due_at)}
               </div>
             </div>
@@ -377,7 +549,7 @@ function ReminderGroup({
                 title="Mark done"
                 aria-label={`Complete ${r.title}`}
                 onClick={() => void onDone(r.id)}
-                className="rounded p-1 text-emerald-400 hover:bg-[#27272A]"
+                className="rounded-lg border border-transparent p-1.5 text-emerald-400 transition-colors hover:border-emerald-400/30 hover:bg-emerald-400/10"
               >
                 <Check className="h-3.5 w-3.5" />
               </button>
@@ -386,7 +558,7 @@ function ReminderGroup({
                 title="Snooze 1 day"
                 aria-label={`Snooze ${r.title}`}
                 onClick={() => void onSnooze(r.id, "1d")}
-                className="rounded p-1 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+                className="rounded-lg border border-transparent p-1.5 text-[#A1A1AA] transition-colors hover:border-white/[0.1] hover:bg-white/[0.06] hover:text-[#FAFAFA]"
               >
                 <Clock className="h-3.5 w-3.5" />
               </button>
@@ -395,7 +567,7 @@ function ReminderGroup({
                 title="Dismiss"
                 aria-label={`Dismiss ${r.title}`}
                 onClick={() => void onDismiss(r.id)}
-                className="rounded p-1 text-[#A1A1AA] hover:bg-[#27272A] hover:text-red-400"
+                className="rounded-lg border border-transparent p-1.5 text-[#A1A1AA] transition-colors hover:border-red-400/30 hover:bg-red-400/10 hover:text-red-400"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -410,22 +582,36 @@ function ReminderGroup({
 function StatCard({
   label,
   value,
+  hint,
+  icon,
   accent = false,
 }: {
   label: string;
   value: number | string;
+  hint: string;
+  icon: ReactNode;
   accent?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4">
-      <div className="text-xs font-medium text-[#A1A1AA]">{label}</div>
+    <div
+      className={`jt-panel relative overflow-hidden rounded-2xl p-4 ${
+        accent ? "border-[#B7F34A]/35 shadow-[0_0_24px_-12px_rgba(183,243,74,0.45)]" : ""
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[#A1A1AA]">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03]">
+          {icon}
+        </span>
+      </div>
       <div
-        className={`mt-1 text-2xl font-semibold tabular-nums ${
+        className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${
           accent ? "text-[#B7F34A]" : "text-[#FAFAFA]"
         }`}
       >
         {value}
       </div>
+      <div className="mt-1 text-[11px] text-[#71717A]">{hint}</div>
     </div>
   );
 }

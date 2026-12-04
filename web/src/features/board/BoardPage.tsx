@@ -18,12 +18,13 @@ import {
   type ApplicationStatus,
   type ApplicationSummary,
 } from "@jobtrail/contracts";
-import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import { Bell, ChevronDown, ChevronRight, MapPin, MoreHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApplications, useChangeApplicationStatus } from "../../api/hooks.js";
+import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
-import { getStatusLabel, StatusBadge } from "../../components/StatusBadge.js";
+import { getStatusDotClass, getStatusLabel } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
 import { daysSince } from "../../lib/dates.js";
 
@@ -39,6 +40,17 @@ const STAGE_ORDER: Record<ApplicationStatus, number> = {
   withdrawn: 6,
   ghosted: 6,
 };
+
+function formatCompactSalary(app: ApplicationSummary): string | null {
+  if (app.salary_min == null && app.salary_max == null) return null;
+  const cur = app.salary_currency ?? "";
+  const fmt = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
+  if (app.salary_min != null && app.salary_max != null) {
+    return `${cur} ${fmt(app.salary_min)}–${fmt(app.salary_max)}`.trim();
+  }
+  const single = app.salary_max ?? app.salary_min!;
+  return `${cur} ${fmt(single)}`.trim();
+}
 
 export function BoardPage() {
   const [sourceFilter, setSourceFilter] = useState("");
@@ -119,48 +131,58 @@ export function BoardPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div aria-live="polite" className="sr-only">
         {liveAnnouncement}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-lg font-semibold">Board</h1>
-          <select
-            aria-label="Filter by source"
-            value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
-            className="rounded-lg border border-[#27272A] bg-[#111114] px-2.5 py-1 text-xs text-[#FAFAFA]"
-          >
-            <option value="">All sources</option>
-            <option value="linkedin">LinkedIn</option>
-            <option value="company_site">Company site</option>
-            <option value="referral">Referral</option>
-            <option value="indeed">Indeed</option>
-            <option value="bdjobs">BDJobs</option>
-            <option value="other">Other</option>
-          </select>
+        <div className="flex flex-wrap items-center gap-3">
+          <div>
+            <h1 className="text-xl font-semibold tracking-[-0.02em]">Pipeline Board</h1>
+            <p className="text-xs text-[#71717A]">Drag cards across stages or use card menu</p>
+          </div>
 
-          <select
-            aria-label="Filter by priority"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-lg border border-[#27272A] bg-[#111114] px-2.5 py-1 text-xs text-[#FAFAFA]"
-          >
-            <option value="">All priorities</option>
-            <option value="1">P1 High</option>
-            <option value="2">P2 Normal</option>
-            <option value="3">P3 Low</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter by source"
+              value={sourceFilter}
+              onChange={(e) => setSourceFilter(e.target.value)}
+              className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
+            >
+              <option value="">All sources</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="company_site">Company site</option>
+              <option value="referral">Referral</option>
+              <option value="indeed">Indeed</option>
+              <option value="bdjobs">BDJobs</option>
+              <option value="other">Other</option>
+            </select>
+
+            <select
+              aria-label="Filter by priority"
+              value={priorityFilter}
+              onChange={(e) => setPriorityFilter(e.target.value)}
+              className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
+            >
+              <option value="">All priorities</option>
+              <option value="1">P1 High</option>
+              <option value="2">P2 Normal</option>
+              <option value="3">P3 Low</option>
+            </select>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={() => setShowClosed((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1 text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
+          className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#D4D4D8]"
         >
-          {showClosed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+          {showClosed ? (
+            <ChevronDown className="h-3.5 w-3.5" />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5" />
+          )}
           Closed ({closedCount})
         </button>
       </div>
@@ -170,12 +192,12 @@ export function BoardPage() {
           {ACTIVE_STATUSES.map((s) => (
             <div
               key={s}
-              className="h-64 animate-pulse rounded-xl border border-[#27272A] bg-[#111114]"
+              className="jt-panel h-72 animate-pulse rounded-2xl"
             />
           ))}
         </div>
       ) : appsQuery.isError ? (
-        <div className="rounded-xl border border-red-500/30 bg-[#111114] p-4 text-sm text-red-200 flex items-center justify-between">
+        <div className="jt-panel rounded-2xl border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
           <span>Could not load board.</span>
           <button
             type="button"
@@ -186,9 +208,8 @@ export function BoardPage() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-[#27272A] bg-[#111114] p-8 text-center text-sm text-[#A1A1AA]">
-          No applications yet — press <kbd className="rounded bg-[#18181B] px-1.5 py-0.5">n</kbd> to
-          add one.
+        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+          No applications yet — press <kbd className="jt-kbd font-mono">n</kbd> to add one.
         </div>
       ) : (
         <DndContext
@@ -196,7 +217,7 @@ export function BoardPage() {
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
         >
-          <div className="flex gap-3 overflow-x-auto pb-4">
+          <div className="flex gap-3.5 overflow-x-auto pb-4">
             {ACTIVE_STATUSES.map((status) => (
               <KanbanColumn
                 key={status}
@@ -208,11 +229,11 @@ export function BoardPage() {
           </div>
 
           {showClosed && (
-            <div className="mt-2 border-t border-[#27272A] pt-4">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+            <div className="mt-3 border-t border-white/[0.07] pt-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
                 Closed stages
               </h2>
-              <div className="flex gap-3 overflow-x-auto pb-4">
+              <div className="flex gap-3.5 overflow-x-auto pb-4">
                 {CLOSED_STATUSES.map((status) => (
                   <KanbanColumn
                     key={status}
@@ -249,21 +270,32 @@ function KanbanColumn({
     <section
       ref={setNodeRef}
       aria-label={`${getStatusLabel(status)} column`}
-      className={`flex w-64 shrink-0 flex-col rounded-xl border p-2.5 transition-colors ${
+      className={`flex w-[272px] shrink-0 flex-col rounded-2xl border p-2.5 transition-all ${
         isOver
-          ? "border-[#B7F34A] bg-[#18181B]"
-          : "border-[#27272A] bg-[#111114]"
+          ? "border-[#B7F34A]/60 bg-[#B7F34A]/[0.05] shadow-[inset_0_0_0_1px_rgba(183,243,74,0.2)]"
+          : "border-white/[0.06] bg-white/[0.02]"
       }`}
     >
-      <div className="mb-2.5 flex items-center justify-between px-1">
-        <StatusBadge status={status} compact />
-        <span className="text-xs font-medium text-[#A1A1AA] tabular-nums">{cards.length}</span>
+      <div className="flex items-center justify-between px-1.5 py-1.5">
+        <div className="flex items-center gap-2">
+          <span className={`h-2 w-2 rounded-full ${getStatusDotClass(status)}`} />
+          <span className="text-xs font-semibold tracking-tight text-[#FAFAFA]">
+            {getStatusLabel(status)}
+          </span>
+        </div>
+        <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] font-medium text-[#A1A1AA] tabular-nums">
+          {cards.length}
+        </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 min-h-[120px]">
-        {cards.map((app) => (
-          <DraggableCard key={app.id} app={app} onMove={onMove} />
-        ))}
+      <div className="mt-1.5 flex-1 space-y-2.5 min-h-[120px]">
+        {cards.length === 0 ? (
+          <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-white/[0.06] text-[11px] text-[#52525B]">
+            Drop here
+          </div>
+        ) : (
+          cards.map((app) => <DraggableCard key={app.id} app={app} onMove={onMove} />)
+        )}
       </div>
     </section>
   );
@@ -288,7 +320,7 @@ function DraggableCard({
     <div
       ref={setNodeRef}
       style={style}
-      className={isDragging ? "opacity-40" : ""}
+      className={isDragging ? "opacity-35" : ""}
       {...attributes}
       {...listeners}
     >
@@ -308,21 +340,27 @@ function CardContent({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const ageDays = daysSince(app.last_activity_at);
+  const salaryLabel = formatCompactSalary(app);
 
   return (
     <div
-      className={`relative rounded-lg border border-[#27272A] bg-[#18181B] p-2.5 text-left ${
-        isOverlay ? "shadow-2xl ring-1 ring-[#B7F34A]" : "hover:border-[#3F3F46]"
+      className={`jt-card relative rounded-xl p-3 text-left ${
+        isOverlay
+          ? "border-[#B7F34A]/60 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.9)] ring-1 ring-[#B7F34A]/50"
+          : ""
       }`}
     >
       <div className="flex items-start justify-between gap-2">
-        <Link
-          to={`/applications/${app.id}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="text-xs font-semibold text-[#FAFAFA] hover:text-[#B7F34A] line-clamp-1"
-        >
-          {app.company_name_snapshot}
-        </Link>
+        <div className="flex items-center gap-2 min-w-0">
+          <CompanyAvatar name={app.company_name_snapshot} size="sm" />
+          <Link
+            to={`/applications/${app.id}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="truncate text-xs font-semibold text-[#FAFAFA] hover:text-[#B7F34A]"
+          >
+            {app.company_name_snapshot}
+          </Link>
+        </div>
         {!isOverlay && (
           <button
             type="button"
@@ -332,32 +370,70 @@ function CardContent({
               e.stopPropagation();
               setMenuOpen((v) => !v);
             }}
-            className="rounded p-0.5 text-[#A1A1AA] hover:bg-[#27272A] hover:text-[#FAFAFA]"
+            className="rounded-md p-1 text-[#71717A] transition-colors hover:bg-white/[0.08] hover:text-[#FAFAFA]"
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <div className="mt-0.5 text-xs text-[#A1A1AA] line-clamp-2">{app.title}</div>
+      <Link
+        to={`/applications/${app.id}`}
+        onPointerDown={(e) => e.stopPropagation()}
+        className="mt-2 block text-[13px] font-medium leading-snug text-[#D4D4D8] hover:text-[#FAFAFA] line-clamp-2"
+      >
+        {app.title}
+      </Link>
 
-      <div className="mt-2 flex items-center justify-between text-[11px] text-[#A1A1AA] tabular-nums">
+      {(app.work_mode || app.location || salaryLabel) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-[#A1A1AA]">
+          {(app.location || app.work_mode) && (
+            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] bg-white/[0.03] px-1.5 py-0.5">
+              <MapPin className="h-2.5 w-2.5 text-[#71717A]" />
+              <span className="truncate max-w-[130px]">
+                {[app.location, app.work_mode].filter(Boolean).join(" · ")}
+              </span>
+            </span>
+          )}
+          {salaryLabel && (
+            <span className="rounded-md border border-emerald-400/20 bg-emerald-400/[0.08] px-1.5 py-0.5 font-mono text-emerald-300">
+              {salaryLabel}
+            </span>
+          )}
+        </div>
+      )}
+
+      {app.tags.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {app.tags.slice(0, 2).map((t) => (
+            <span
+              key={t.id}
+              className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-[#A1A1AA]"
+            >
+              #{t.name}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.06] pt-2 text-[11px] text-[#71717A] tabular-nums">
         <PriorityDot priority={app.priority} />
-        <span>{ageDays}d</span>
+        <span className="font-mono">{ageDays}d ago</span>
       </div>
 
       {app.next_reminder && (
-        <div className="mt-1.5 truncate rounded bg-[#09090B] px-1.5 py-0.5 text-[10px] text-amber-300">
-          {app.next_reminder.title}
+        <div className="mt-2 flex items-center gap-1.5 truncate rounded-lg border border-amber-400/20 bg-amber-400/[0.08] px-2 py-1 text-[10px] font-medium text-amber-200">
+          <Bell className="h-3 w-3 shrink-0 text-amber-300" />
+          <span className="truncate">{app.next_reminder.title}</span>
         </div>
       )}
 
       {menuOpen && (
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-1 top-7 z-20 w-40 rounded-lg border border-[#27272A] bg-[#09090B] p-1 shadow-xl"
+          className="absolute right-2 top-8 z-20 w-44 rounded-xl border border-white/[0.12] bg-[#141418]/95 p-1.5 backdrop-blur-xl shadow-2xl"
         >
-          <div className="px-2 py-1 text-[10px] font-semibold uppercase text-[#71717A]">
+          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
             Move to…
           </div>
           {ApplicationStatusSchema.options
@@ -370,8 +446,9 @@ function CardContent({
                   setMenuOpen(false);
                   onMove(app, s);
                 }}
-                className="block w-full rounded px-2 py-1 text-left text-xs text-[#FAFAFA] hover:bg-[#18181B]"
+                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-[#FAFAFA] hover:bg-white/[0.08]"
               >
+                <span className={`h-1.5 w-1.5 rounded-full ${getStatusDotClass(s)}`} />
                 {getStatusLabel(s)}
               </button>
             ))}

@@ -156,12 +156,17 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <h1 className="text-lg font-semibold">Settings</h1>
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-xl font-semibold tracking-[-0.02em]">Settings</h1>
+        <p className="text-xs text-[#71717A]">
+          Profile preferences, notification channels, extension tokens, and privacy controls
+        </p>
+      </div>
 
       <form
         onSubmit={handleProfileSave}
-        className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-4"
+        className="jt-panel rounded-2xl p-5 space-y-4"
       >
         <h2 className="text-sm font-semibold">Profile &amp; reminder preferences</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -225,14 +230,14 @@ export function SettingsPage() {
         </div>
         <button
           type="submit"
-          className="rounded-lg bg-[#B7F34A] px-4 py-1.5 text-xs font-semibold text-[#09090B]"
+          className="jt-btn-primary rounded-lg px-4 py-1.5 text-xs"
         >
           Save preferences
         </button>
       </form>
 
       {/* Calendar ICS & Telegram */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-4">
+      <div className="jt-panel rounded-2xl p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
           <p className="mt-0.5 text-xs text-[#A1A1AA]">
@@ -291,7 +296,7 @@ export function SettingsPage() {
       </div>
 
       {/* Personal Access Tokens */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+      <div className="jt-panel rounded-2xl p-5 space-y-3">
         <h2 className="text-sm font-semibold">Extension personal access tokens</h2>
         <p className="text-xs text-[#A1A1AA]">
           Or use the <a href="/capture" className="text-[#B7F34A] underline">/capture</a> page
@@ -306,7 +311,7 @@ export function SettingsPage() {
           />
           <button
             type="submit"
-            className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
+            className="jt-btn-primary rounded-lg px-3.5 py-1.5 text-xs"
           >
             Generate token
           </button>
@@ -348,7 +353,7 @@ export function SettingsPage() {
       {/* Security & Password */}
       <form
         onSubmit={handlePasswordChange}
-        className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3"
+        className="jt-panel rounded-2xl p-5 space-y-3"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Security</h2>
@@ -388,7 +393,7 @@ export function SettingsPage() {
       </form>
 
       {/* Usage & Privacy */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-2 text-xs text-[#A1A1AA]">
+      <div className="jt-panel rounded-2xl p-5 space-y-2 text-xs text-[#A1A1AA]">
         <h2 className="text-sm font-semibold text-[#FAFAFA]">Storage &amp; Privacy</h2>
         {usageQuery.data && (
           <p className="tabular-nums">
@@ -407,7 +412,7 @@ export function SettingsPage() {
       {/* Danger zone */}
       <form
         onSubmit={handleDeleteAccount}
-        className="rounded-xl border border-red-500/30 bg-[#111114] p-4 space-y-3"
+        className="jt-panel rounded-2xl border-red-500/30 p-5 space-y-3"
       >
         <h2 className="text-sm font-semibold text-red-300">Danger zone — Delete account</h2>
         <p className="text-xs text-[#A1A1AA]">

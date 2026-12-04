@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
 interface ToastItem {
@@ -41,15 +41,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-lg border px-3.5 py-2.5 text-sm shadow-lg ${
+            className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm backdrop-blur-xl shadow-2xl ${
               t.variant === "error"
-                ? "border-red-500/40 bg-[#18181B] text-red-200"
+                ? "border-red-500/35 bg-[#191114]/95 text-red-100"
                 : t.variant === "success"
-                  ? "border-emerald-500/40 bg-[#18181B] text-emerald-200"
-                  : "border-[#27272A] bg-[#18181B] text-[#FAFAFA]"
+                  ? "border-[#B7F34A]/35 bg-[#121712]/95 text-[#FAFAFA]"
+                  : "border-white/[0.12] bg-[#16161B]/95 text-[#FAFAFA]"
             }`}
           >
-            <span>{t.message}</span>
+            <div className="flex items-center gap-2.5 min-w-0">
+              {t.variant === "error" ? (
+                <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
+              ) : t.variant === "success" ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B7F34A]" />
+              ) : (
+                <Info className="h-4 w-4 shrink-0 text-sky-400" />
+              )}
+              <span className="truncate">{t.message}</span>
+            </div>
             <div className="flex items-center gap-2 shrink-0">
               {t.actionLabel && t.onAction && (
                 <button
@@ -58,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     t.onAction?.();
                     dismiss(t.id);
                   }}
-                  className="text-xs font-semibold text-[#B7F34A] hover:underline"
+                  className="rounded-md bg-[#B7F34A]/15 px-2 py-0.5 text-xs font-semibold text-[#B7F34A] hover:bg-[#B7F34A]/25"
                 >
                   {t.actionLabel}
                 </button>
@@ -67,9 +76,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => dismiss(t.id)}
-                className="text-[#A1A1AA] hover:text-[#FAFAFA]"
+                className="rounded p-0.5 text-[#A1A1AA] hover:bg-white/[0.08] hover:text-[#FAFAFA]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
