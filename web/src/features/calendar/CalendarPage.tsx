@@ -63,7 +63,7 @@ export function CalendarPage() {
   ].sort((a, b) => a.ts - b.ts);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="flex items-center gap-2.5">
         <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#B7F34A]/25 bg-[#B7F34A]/10 text-[#B7F34A]">
           <CalendarIcon className="h-4 w-4" />
@@ -81,7 +81,7 @@ export function CalendarPage() {
           No upcoming interviews or deadlines. Open an application to schedule an interview.
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {merged.map((item) => (
             <div
               key={item.key}

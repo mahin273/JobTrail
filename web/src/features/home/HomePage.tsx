@@ -155,7 +155,7 @@ export function HomePage() {
   const recentDone = recentDoneQuery.data?.items ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

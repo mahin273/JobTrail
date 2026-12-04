@@ -65,7 +65,7 @@ export function DocumentsPage() {
   const items = docsQuery.data?.items ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Documents (Links Registry)</h1>
         <p className="text-xs text-[#A1A1AA]">

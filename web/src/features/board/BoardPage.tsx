@@ -131,7 +131,7 @@ export function BoardPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-[1680px] space-y-5">
+    <div className="w-full space-y-5">
       <div aria-live="polite" className="sr-only">
         {liveAnnouncement}
       </div>
@@ -270,7 +270,7 @@ function KanbanColumn({
     <section
       ref={setNodeRef}
       aria-label={`${getStatusLabel(status)} column`}
-      className={`flex w-[272px] shrink-0 flex-col rounded-2xl border p-2.5 transition-all ${
+      className={`flex min-w-[250px] flex-1 shrink-0 flex-col rounded-2xl border p-2.5 transition-all ${
         isOver
           ? "border-[#B7F34A]/60 bg-[#B7F34A]/[0.05] shadow-[inset_0_0_0_1px_rgba(183,243,74,0.2)]"
           : "border-white/[0.06] bg-white/[0.02]"

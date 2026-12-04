@@ -156,7 +156,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Settings</h1>
         <p className="text-xs text-[#71717A]">
@@ -164,10 +164,12 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleProfileSave}
-        className="jt-panel rounded-2xl p-5 space-y-4"
-      >
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-6">
+          <form
+            onSubmit={handleProfileSave}
+            className="jt-panel rounded-2xl p-5 space-y-4"
+          >
         <h2 className="text-sm font-semibold">Profile &amp; reminder preferences</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -236,8 +238,52 @@ export function SettingsPage() {
         </button>
       </form>
 
-      {/* Calendar ICS & Telegram */}
-      <div className="jt-panel rounded-2xl p-5 space-y-4">
+      {/* Security & Password */}
+      <form
+        onSubmit={handlePasswordChange}
+        className="jt-panel rounded-2xl p-5 space-y-3"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Security</h2>
+          <button
+            type="button"
+            onClick={() => void logoutAll()}
+            className="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] underline"
+          >
+            Sign out all devices
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Current password"
+            className="jt-input rounded-lg px-3 py-1.5 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={10}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password (min 10 chars)"
+            className="jt-input rounded-lg px-3 py-1.5 text-sm"
+          />
+        </div>
+        <button
+          type="submit"
+          className="jt-btn-secondary rounded-lg px-3.5 py-1.5 text-xs"
+        >
+          Change password
+        </button>
+      </form>
+        </div>
+
+        <div className="space-y-6">
+          {/* Calendar ICS & Telegram */}
+          <div className="jt-panel rounded-2xl p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
           <p className="mt-0.5 text-xs text-[#A1A1AA]">
@@ -350,48 +396,6 @@ export function SettingsPage() {
         </ul>
       </div>
 
-      {/* Security & Password */}
-      <form
-        onSubmit={handlePasswordChange}
-        className="jt-panel rounded-2xl p-5 space-y-3"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Security</h2>
-          <button
-            type="button"
-            onClick={() => void logoutAll()}
-            className="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] underline"
-          >
-            Sign out all devices
-          </button>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input
-            type="password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="Current password"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <input
-            type="password"
-            required
-            minLength={10}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="New password (min 10 chars)"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <button
-          type="submit"
-          className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
-        >
-          Change password
-        </button>
-      </form>
-
       {/* Usage & Privacy */}
       <div className="jt-panel rounded-2xl p-5 space-y-2 text-xs text-[#A1A1AA]">
         <h2 className="text-sm font-semibold text-[#FAFAFA]">Storage &amp; Privacy</h2>
@@ -435,6 +439,8 @@ export function SettingsPage() {
           </button>
         </div>
       </form>
+        </div>
+      </div>
     </div>
   );
 }

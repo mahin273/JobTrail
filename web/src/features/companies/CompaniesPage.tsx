@@ -54,7 +54,7 @@ export function CompaniesPage() {
   const items = companiesQuery.data?.items ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Companies</h1>
@@ -84,7 +84,7 @@ export function CompaniesPage() {
           onSubmit={handleCreate}
           className="jt-panel rounded-2xl p-4 space-y-3"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <input
               required
               value={name}
@@ -143,7 +143,7 @@ export function CompaniesPage() {
           No companies yet. Companies are created automatically when you log applications.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((c) => (
             <div
               key={c.id}

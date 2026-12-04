@@ -71,7 +71,7 @@ export function ContactsPage() {
   const items = contactsQuery.data?.items ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Contacts</h1>
@@ -180,7 +180,7 @@ export function ContactsPage() {
           No contacts yet. Add recruiters, hiring managers, or referrers.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((ct) => (
             <div
               key={ct.id}
