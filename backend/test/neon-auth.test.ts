@@ -57,7 +57,8 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     sub: string;
     email: string;
     name?: string;
-    email_verified: boolean;
+    emailVerified?: boolean;
+    email_verified?: boolean;
     iss?: string;
     expOffsetSec?: number;
   }) {
@@ -65,7 +66,8 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     return new SignJWT({
       email: claims.email,
       name: claims.name ?? "Neon User",
-      email_verified: claims.email_verified,
+      ...(claims.emailVerified !== undefined ? { emailVerified: claims.emailVerified } : {}),
+      ...(claims.email_verified !== undefined ? { email_verified: claims.email_verified } : {}),
     })
       .setProtectedHeader({ alg: "EdDSA", kid: "neon-test-key-1" })
       .setSubject(claims.sub)
@@ -86,12 +88,12 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     });
   });
 
-  it("auto-provisions verified Neon user on /me and isolates subsequent requests", async () => {
+  it("auto-provisions verified Neon user (camelCase emailVerified) on /me and isolates subsequent requests", async () => {
     const token = await signNeonJwt({
       sub: "neon_usr_001",
       email: "verified@example.com",
       name: "Mahin Khan",
-      email_verified: true,
+      emailVerified: true,
     });
 
     const first = await h.app.request("/api/v1/me", {
@@ -139,7 +141,7 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     const token = await signNeonJwt({
       sub: "neon_usr_unverified",
       email: "unverified@example.com",
-      email_verified: false,
+      emailVerified: false,
     });
 
     const res = await h.app.request("/api/v1/me", {
@@ -161,7 +163,7 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     const expired = await signNeonJwt({
       sub: "neon_usr_exp",
       email: "exp@example.com",
-      email_verified: true,
+      emailVerified: true,
       expOffsetSec: -60,
     });
     const expRes = await h.app.request("/api/v1/me", {
@@ -172,7 +174,7 @@ describe("Neon Auth JWKS verification and auto-provisioning", () => {
     const wrongIss = await signNeonJwt({
       sub: "neon_usr_iss",
       email: "iss@example.com",
-      email_verified: true,
+      emailVerified: true,
       iss: "https://evil.example.com/auth",
     });
     const issRes = await h.app.request("/api/v1/me", {
