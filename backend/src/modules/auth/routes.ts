@@ -1,6 +1,7 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   ApiTokenListResponseSchema,
+  AuthConfigResponseSchema,
   AuthTokenResponseSchema,
   CreateApiTokenRequestSchema,
   CreateApiTokenResponseSchema,
@@ -59,6 +60,29 @@ export function registerAuthRoutes(
   const ctx: service.AuthContext = { db: deps.db, env: deps.env, clock: deps.clock };
   const authMiddleware = createAuthMiddleware(deps);
   const jwtOnly = requireJwtOnly();
+
+  const configRoute = createRoute({
+    method: "get",
+    path: "/api/v1/auth/config",
+    tags: ["Auth"],
+    responses: {
+      200: {
+        description: "Public authentication capabilities",
+        content: { "application/json": { schema: AuthConfigResponseSchema } },
+      },
+    },
+  });
+
+  app.openapi(configRoute, async (c) => {
+    return c.json(
+      {
+        allow_signup: deps.env.ALLOW_SIGNUP,
+        neon_auth_enabled: Boolean(deps.env.NEON_AUTH_JWKS_URL),
+        neon_auth_url: deps.env.NEON_AUTH_BASE_URL || null,
+      },
+      200,
+    );
+  });
 
   const registerRoute = createRoute({
     method: "post",

@@ -249,12 +249,13 @@ export interface Users {
   digest_hour: Generated<number>;
   display_name: Generated<string>;
   email: string;
+  external_auth_id: string | null;
   failed_logins: Generated<number>;
   followup_after_days: Generated<number>;
   id: Generated<string>;
   last_digest_on: Timestamp | null;
   locked_until: Timestamp | null;
-  password_hash: string;
+  password_hash: string | null;
   stale_after_days: Generated<number>;
   timezone: Generated<string>;
   updated_at: Generated<Timestamp>;

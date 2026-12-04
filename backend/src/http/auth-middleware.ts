@@ -4,6 +4,7 @@ import type { Clock } from "../clock/clock.js";
 import type { Env } from "../config/env.js";
 import type { DB } from "../db/types.js";
 import { verifyAccessJwt } from "../modules/auth/jwt.js";
+import { tryDecodeJwtAlg, verifyNeonAccessJwt } from "../modules/auth/neon-jwt.js";
 import { sha256Buffer } from "../modules/auth/password.js";
 import * as authRepo from "../modules/auth/repo.js";
 import type { InMemoryRateLimiter } from "../ratelimit/limiter.js";
@@ -57,6 +58,33 @@ export function createAuthMiddleware(deps: {
       c.set("authType", "pat");
       c.set("tokenScopes", pat.scopes);
       c.set("tokenId", pat.id);
+      await next();
+      return;
+    }
+
+    const alg = tryDecodeJwtAlg(token);
+    if (deps.env.NEON_AUTH_JWKS_URL && alg && alg !== "HS256") {
+      const neonVerified = await verifyNeonAccessJwt(token, deps.env, deps.clock);
+      if (!neonVerified.ok) {
+        if (neonVerified.unverified) {
+          throw new AppError(403, "forbidden", "Please verify your email address before continuing.");
+        }
+        throw new AppError(
+          401,
+          neonVerified.expired ? "token_expired" : "unauthorized",
+          neonVerified.expired ? "Access token expired." : "Invalid access token.",
+        );
+      }
+
+      const user = await authRepo.findOrProvisionNeonUser(deps.db, {
+        externalAuthId: neonVerified.externalAuthId,
+        email: neonVerified.email,
+        displayName: neonVerified.displayName,
+      });
+      deps.limiter.enforce(`user:${user.id}`, 300, 60_000);
+      c.set("userId", user.id);
+      c.set("authType", "jwt");
+      c.set("tokenScopes", ["*"]);
       await next();
       return;
     }

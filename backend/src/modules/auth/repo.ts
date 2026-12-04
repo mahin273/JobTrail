@@ -1,10 +1,27 @@
 import { sql } from "kysely";
 import type { DbClient } from "../../db/pool.js";
 
+const USER_AUTH_COLUMNS = [
+  "id",
+  "email",
+  "password_hash",
+  "external_auth_id",
+  "display_name",
+  "timezone",
+  "followup_after_days",
+  "stale_after_days",
+  "digest_hour",
+  "digest_enabled",
+  "failed_logins",
+  "locked_until",
+  "created_at",
+] as const;
+
 export interface UserAuthRow {
   id: string;
   email: string;
-  password_hash: string;
+  password_hash: string | null;
+  external_auth_id: string | null;
   display_name: string;
   timezone: string;
   followup_after_days: number;
@@ -22,20 +39,7 @@ export async function findUserByEmailForAuth(
 ): Promise<UserAuthRow | undefined> {
   return db
     .selectFrom("users")
-    .select([
-      "id",
-      "email",
-      "password_hash",
-      "display_name",
-      "timezone",
-      "followup_after_days",
-      "stale_after_days",
-      "digest_hour",
-      "digest_enabled",
-      "failed_logins",
-      "locked_until",
-      "created_at",
-    ])
+    .select(USER_AUTH_COLUMNS)
     .where("email", "=", email)
     .executeTakeFirst();
 }
@@ -46,22 +50,57 @@ export async function findUserByIdForAuth(
 ): Promise<UserAuthRow | undefined> {
   return db
     .selectFrom("users")
-    .select([
-      "id",
-      "email",
-      "password_hash",
-      "display_name",
-      "timezone",
-      "followup_after_days",
-      "stale_after_days",
-      "digest_hour",
-      "digest_enabled",
-      "failed_logins",
-      "locked_until",
-      "created_at",
-    ])
+    .select(USER_AUTH_COLUMNS)
     .where("id", "=", userId)
     .executeTakeFirst();
+}
+
+export async function findOrProvisionNeonUser(
+  db: DbClient,
+  input: {
+    externalAuthId: string;
+    email: string;
+    displayName: string;
+  },
+): Promise<UserAuthRow> {
+  const byExternalId = await db
+    .selectFrom("users")
+    .select(USER_AUTH_COLUMNS)
+    .where("external_auth_id", "=", input.externalAuthId)
+    .executeTakeFirst();
+  if (byExternalId) return byExternalId;
+
+  // Caller verified email_verified === true before invoking this lookup.
+  const byEmail = await findUserByEmailForAuth(db, input.email);
+  if (byEmail) {
+    return db
+      .updateTable("users")
+      .set({
+        external_auth_id: input.externalAuthId,
+        ...(byEmail.display_name === "" && input.displayName
+          ? { display_name: input.displayName }
+          : {}),
+      })
+      .where("id", "=", byEmail.id)
+      .returning(USER_AUTH_COLUMNS)
+      .executeTakeFirstOrThrow();
+  }
+
+  return db
+    .insertInto("users")
+    .values({
+      email: input.email,
+      password_hash: null,
+      external_auth_id: input.externalAuthId,
+      display_name: input.displayName,
+    })
+    .onConflict((oc) =>
+      oc.column("email").doUpdateSet({
+        external_auth_id: input.externalAuthId,
+      }),
+    )
+    .returning(USER_AUTH_COLUMNS)
+    .executeTakeFirstOrThrow();
 }
 
 export async function createUserRow(
@@ -81,20 +120,7 @@ export async function createUserRow(
       display_name: input.displayName,
       timezone: input.timezone,
     })
-    .returning([
-      "id",
-      "email",
-      "password_hash",
-      "display_name",
-      "timezone",
-      "followup_after_days",
-      "stale_after_days",
-      "digest_hour",
-      "digest_enabled",
-      "failed_logins",
-      "locked_until",
-      "created_at",
-    ])
+    .returning(USER_AUTH_COLUMNS)
     .executeTakeFirstOrThrow();
 }
 

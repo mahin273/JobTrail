@@ -11,6 +11,9 @@ const BASE = "http://localhost:5173";
 
 const server = setupServer(
   http.get(`${BASE}/api/v1/healthz`, () => HttpResponse.json({ status: "ok" })),
+  http.get(`${BASE}/api/v1/auth/config`, () =>
+    HttpResponse.json({ allow_signup: false, neon_auth_enabled: false, neon_auth_url: null }),
+  ),
   http.post(`${BASE}/api/v1/auth/refresh`, () =>
     HttpResponse.json(
       { error: { code: "unauthorized", message: "No session", request_id: "r1" } },

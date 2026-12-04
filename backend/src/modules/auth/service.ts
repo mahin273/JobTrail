@@ -47,6 +47,7 @@ export function toUserProfile(
     digest_hour: row.digest_hour,
     digest_enabled: row.digest_enabled,
     telegram_linked: telegramLinked,
+    auth_provider: row.external_auth_id && !row.password_hash ? "neon" : "local",
     created_at: row.created_at.toISOString(),
   };
 }
@@ -107,7 +108,7 @@ export async function loginUser(
   const now = ctx.clock.now();
   const user = await repo.findUserByEmailForAuth(ctx.db, input.email);
 
-  if (!user) {
+  if (!user || !user.password_hash) {
     await verifyPassword(input.password, DUMMY_ARGON2_HASH);
     throw new AppError(401, "unauthorized", "Invalid email or password.");
   }

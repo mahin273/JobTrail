@@ -136,7 +136,8 @@ const SHORTCUTS = [
 ] as const;
 
 export function LandingPage() {
-  const { user, isWaking, serverUnavailable, retryWake } = useAuth();
+  const { user, isWaking, serverUnavailable, authMode, allowSignup, retryWake } = useAuth();
+  const canSignUp = !user && (authMode === "neon" || allowSignup);
   const [previewTab, setPreviewTab] = useState<"board" | "calendar" | "reminders" | "analytics">(
     "board",
   );
@@ -202,6 +203,11 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {canSignUp && (
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/login?mode=signup">Sign up</Link>
+              </Button>
+            )}
             <Button size="sm" asChild>
               <Link to={user ? "/" : "/login"}>
                 {user ? (
@@ -249,8 +255,8 @@ export function LandingPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Button size="lg" asChild>
-                <Link to={user ? "/" : "/login"}>
-                  {user ? "Open workspace" : "Sign in to workspace"}
+                <Link to={user ? "/" : canSignUp ? "/login?mode=signup" : "/login"}>
+                  {user ? "Open workspace" : canSignUp ? "Create verified account" : "Sign in to workspace"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>

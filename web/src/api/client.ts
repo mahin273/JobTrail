@@ -25,6 +25,7 @@ export class ApiClientError extends Error {
 let inMemoryAccessToken: string | null = null;
 let refreshPromise: Promise<string | null> | null = null;
 let authFailureHandler: (() => void) | null = null;
+let customTokenRefresher: (() => Promise<string | null>) | null = null;
 
 export function setAccessToken(token: string | null) {
   inMemoryAccessToken = token;
@@ -36,6 +37,10 @@ export function getAccessToken(): string | null {
 
 export function onAuthFailure(handler: () => void) {
   authFailureHandler = handler;
+}
+
+export function registerTokenRefresher(refresher: (() => Promise<string | null>) | null) {
+  customTokenRefresher = refresher;
 }
 
 const TRANSIENT_STATUSES = new Set([502, 503, 504]);
@@ -57,6 +62,11 @@ export async function refreshAccessToken(): Promise<string | null> {
 
   refreshPromise = (async () => {
     try {
+      if (customTokenRefresher) {
+        const nextToken = await customTokenRefresher();
+        setAccessToken(nextToken);
+        return nextToken;
+      }
       const res = await fetch(resolveApiUrl("/api/v1/auth/refresh"), {
         method: "POST",
         credentials: "include",
