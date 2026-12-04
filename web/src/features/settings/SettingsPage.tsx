@@ -1,0 +1,342 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { apiFetch } from "../../api/client.js";
+import { useApiTokens, useUpdateMe, useUsage } from "../../api/hooks.js";
+import { useToast } from "../../components/Toast.js";
+import { useAuth } from "../../features/auth/AuthProvider.js";
+import { formatShortDate } from "../../lib/dates.js";
+
+export function SettingsPage() {
+  const { user, setUser, logoutAll } = useAuth();
+  const { pushToast } = useToast();
+  const qc = useQueryClient();
+
+  const updateMe = useUpdateMe();
+  const usageQuery = useUsage();
+  const tokensQuery = useApiTokens();
+
+  const [displayName, setDisplayName] = useState(user?.display_name ?? "");
+  const [timezone, setTimezone] = useState(user?.timezone ?? "Asia/Dhaka");
+  const [followupDays, setFollowupDays] = useState(user?.followup_after_days ?? 7);
+  const [staleDays, setStaleDays] = useState(user?.stale_after_days ?? 21);
+  const [digestHour, setDigestHour] = useState(user?.digest_hour ?? 8);
+  const [digestEnabled, setDigestEnabled] = useState(user?.digest_enabled ?? true);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+
+  const [tokenName, setTokenName] = useState("");
+  const [createdTokenSecret, setCreatedTokenSecret] = useState<string | null>(null);
+
+  const [confirmDeleteEmail, setConfirmDeleteEmail] = useState("");
+
+  useEffect(() => {
+    if (user) {
+      setDisplayName(user.display_name);
+      setTimezone(user.timezone);
+      setFollowupDays(user.followup_after_days);
+      setStaleDays(user.stale_after_days);
+      setDigestHour(user.digest_hour);
+      setDigestEnabled(user.digest_enabled);
+    }
+  }, [user]);
+
+  const handleProfileSave = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      const updated = await updateMe.mutateAsync({
+        display_name: displayName,
+        timezone,
+        followup_after_days: Number(followupDays),
+        stale_after_days: Number(staleDays),
+        digest_hour: Number(digestHour),
+        digest_enabled: digestEnabled,
+      });
+      setUser(updated);
+      pushToast({ variant: "success", message: "Settings saved" });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Failed to save settings",
+      });
+    }
+  };
+
+  const handlePasswordChange = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/v1/me/password", {
+        method: "POST",
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      pushToast({ variant: "success", message: "Password updated; other sessions signed out" });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Failed to change password",
+      });
+    }
+  };
+
+  const handleCreateToken = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!tokenName.trim()) return;
+    try {
+      const created = await apiFetch<{ token: string }>("/api/v1/tokens", {
+        method: "POST",
+        body: JSON.stringify({ name: tokenName.trim(), scopes: ["capture"] }),
+      });
+      setCreatedTokenSecret(created.token);
+      setTokenName("");
+      void qc.invalidateQueries({ queryKey: ["api-tokens"] });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Failed to create token",
+      });
+    }
+  };
+
+  const handleRevokeToken = async (id: string) => {
+    await apiFetch(`/api/v1/tokens/${id}`, { method: "DELETE" });
+    void qc.invalidateQueries({ queryKey: ["api-tokens"] });
+    pushToast({ variant: "success", message: "Token revoked" });
+  };
+
+  const handleDeleteAccount = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch("/api/v1/me", {
+        method: "DELETE",
+        body: JSON.stringify({ confirm_email: confirmDeleteEmail.trim() }),
+      });
+      window.location.href = "/login";
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Could not delete account",
+      });
+    }
+  };
+
+  return (
+    <div className="max-w-2xl space-y-6">
+      <h1 className="text-lg font-semibold">Settings</h1>
+
+      <form
+        onSubmit={handleProfileSave}
+        className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-4"
+      >
+        <h2 className="text-sm font-semibold">Profile &amp; reminder preferences</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs text-[#A1A1AA]">Display name</label>
+            <input
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-[#A1A1AA]">IANA Timezone</label>
+            <input
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-[#A1A1AA]">Follow-up after (days)</label>
+            <input
+              type="number"
+              min={1}
+              max={60}
+              value={followupDays}
+              onChange={(e) => setFollowupDays(Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-[#A1A1AA]">Stale threshold (days)</label>
+            <input
+              type="number"
+              min={7}
+              max={180}
+              value={staleDays}
+              onChange={(e) => setStaleDays(Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-[#A1A1AA]">Daily digest hour (0–23)</label>
+            <input
+              type="number"
+              min={0}
+              max={23}
+              value={digestHour}
+              onChange={(e) => setDigestHour(Number(e.target.value))}
+              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+          </div>
+          <label className="flex items-center gap-2 pt-5 text-sm">
+            <input
+              type="checkbox"
+              checked={digestEnabled}
+              onChange={(e) => setDigestEnabled(e.target.checked)}
+            />
+            Enable daily digest
+          </label>
+        </div>
+        <button
+          type="submit"
+          className="rounded-lg bg-[#B7F34A] px-4 py-1.5 text-xs font-semibold text-[#09090B]"
+        >
+          Save preferences
+        </button>
+      </form>
+
+      {/* Personal Access Tokens */}
+      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+        <h2 className="text-sm font-semibold">Extension personal access tokens</h2>
+        <form onSubmit={handleCreateToken} className="flex gap-2">
+          <input
+            value={tokenName}
+            onChange={(e) => setTokenName(e.target.value)}
+            placeholder="Token name (e.g. Chrome Laptop)"
+            className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
+          >
+            Generate token
+          </button>
+        </form>
+
+        {createdTokenSecret && (
+          <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs">
+            <p className="font-semibold text-emerald-200">
+              Copy this token now — it will not be shown again:
+            </p>
+            <code className="mt-1 block break-all font-mono text-[#FAFAFA]">
+              {createdTokenSecret}
+            </code>
+          </div>
+        )}
+
+        <ul className="divide-y divide-[#27272A] text-sm">
+          {(tokensQuery.data?.items ?? []).map((t) => (
+            <li key={t.id} className="flex items-center justify-between py-2">
+              <div>
+                <div className="font-medium">{t.name}</div>
+                <div className="text-xs text-[#A1A1AA]">
+                  Scopes: {t.scopes.join(", ")} · Created {formatShortDate(t.created_at)}
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label={`Revoke ${t.name}`}
+                onClick={() => void handleRevokeToken(t.id)}
+                className="text-[#A1A1AA] hover:text-red-400"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Security & Password */}
+      <form
+        onSubmit={handlePasswordChange}
+        className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3"
+      >
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold">Security</h2>
+          <button
+            type="button"
+            onClick={() => void logoutAll()}
+            className="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] underline"
+          >
+            Sign out all devices
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Current password"
+            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={10}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password (min 10 chars)"
+            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+          />
+        </div>
+        <button
+          type="submit"
+          className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
+        >
+          Change password
+        </button>
+      </form>
+
+      {/* Usage & Privacy */}
+      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-2 text-xs text-[#A1A1AA]">
+        <h2 className="text-sm font-semibold text-[#FAFAFA]">Storage &amp; Privacy</h2>
+        {usageQuery.data && (
+          <p className="tabular-nums">
+            Applications: {usageQuery.data.applications} · Estimated storage:{" "}
+            {(usageQuery.data.estimated_bytes / (1024 * 1024)).toFixed(2)} MB / 1024 MB (
+            {(usageQuery.data.usage_ratio * 100).toFixed(1)}%)
+          </p>
+        )}
+        <p>
+          Data is hosted on Vercel, Render, Neon Postgres, and GitHub (encrypted weekly backups
+          retained up to 90 days; Telegram only if linked). Job descriptions and notes are never
+          sent to third-party AI services.
+        </p>
+      </div>
+
+      {/* Danger zone */}
+      <form
+        onSubmit={handleDeleteAccount}
+        className="rounded-xl border border-red-500/30 bg-[#111114] p-4 space-y-3"
+      >
+        <h2 className="text-sm font-semibold text-red-300">Danger zone — Delete account</h2>
+        <p className="text-xs text-[#A1A1AA]">
+          Type <strong>{user?.email}</strong> to permanently delete your account and all owned data.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            type="email"
+            required
+            value={confirmDeleteEmail}
+            onChange={(e) => setConfirmDeleteEmail(e.target.value)}
+            placeholder={user?.email}
+            className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+          >
+            Delete account
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
