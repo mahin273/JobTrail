@@ -1,4 +1,4 @@
-import { ACTIVE_STATUSES, type Interview, type Reminder } from "@jobtrail/contracts";
+import { ACTIVE_STATUSES, type AnalyticsSummary, type Interview, type Reminder } from "@jobtrail/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, Clock, Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -42,6 +42,10 @@ export function HomePage() {
   const interviewsQuery = useQuery({
     queryKey: ["interviews"],
     queryFn: () => apiFetch<{ items: Interview[] }>("/api/v1/interviews"),
+  });
+  const summaryQuery = useQuery({
+    queryKey: ["analytics", "summary", "home-90d"],
+    queryFn: () => apiFetch<AnalyticsSummary>("/api/v1/analytics/summary"),
   });
 
   const invalidateReminders = () => {
@@ -90,9 +94,13 @@ export function HomePage() {
 
   const items = appsQuery.data?.items ?? [];
   const activeApps = items.filter((a) => ACTIVE_SET.has(a.status));
-  const appliedCount = items.filter((a) => a.status === "applied").length;
-  const interviewingCount = items.filter((a) => a.status === "interviewing").length;
   const offerCount = items.filter((a) => a.status === "offer").length;
+  const summary = summaryQuery.data;
+  const applied90d = summary?.applied ?? items.filter((a) => a.status !== "wishlist").length;
+  const responsePct =
+    summary?.response_rate != null ? `${Math.round(summary.response_rate * 100)}%` : "—";
+  const interviewPct =
+    summary?.interview_rate != null ? `${Math.round(summary.interview_rate * 100)}%` : "—";
 
   const staleThresholdMs = (user?.stale_after_days ?? 21) * 24 * 60 * 60 * 1000;
   const staleCount = items.filter(
@@ -142,10 +150,11 @@ export function HomePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatCard label="Active" value={activeApps.length} />
-        <StatCard label="Applied" value={appliedCount} />
-        <StatCard label="Interviewing" value={interviewingCount} />
+        <StatCard label="Applied (90d)" value={applied90d} />
+        <StatCard label="Response" value={responsePct} />
+        <StatCard label="Interview" value={interviewPct} />
         <StatCard label="Offers" value={offerCount} accent={offerCount > 0} />
       </div>
 
@@ -404,7 +413,7 @@ function StatCard({
   accent = false,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   accent?: boolean;
 }) {
   return (
