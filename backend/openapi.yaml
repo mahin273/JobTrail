@@ -7920,6 +7920,1305 @@ paths:
                       - request_id
                 required:
                   - error
+  /api/v1/reminders:
+    get:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - open
+              - overdue
+              - today
+              - upcoming
+              - done
+              - dismissed
+              - recent_done
+          required: false
+          name: state
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: from
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: to
+          in: query
+      responses:
+        "200":
+          description: List reminders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        interview_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        company_name:
+                          type: string
+                          nullable: true
+                        application_title:
+                          type: string
+                          nullable: true
+                        kind:
+                          type: string
+                          enum:
+                            - follow_up
+                            - interview_prep
+                            - interview_upcoming
+                            - deadline
+                            - custom
+                        title:
+                          type: string
+                        due_at:
+                          type: string
+                        done_at:
+                          type: string
+                          nullable: true
+                        resolution:
+                          type: string
+                          nullable: true
+                          enum:
+                            - completed
+                            - dismissed
+                            - null
+                        dispatched_at:
+                          type: string
+                          nullable: true
+                        telegram_sent_at:
+                          type: string
+                          nullable: true
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - interview_id
+                        - kind
+                        - title
+                        - due_at
+                        - done_at
+                        - resolution
+                        - dispatched_at
+                        - telegram_sent_at
+                        - created_at
+                        - updated_at
+                required:
+                  - items
+    post:
+      tags:
+        - Reminders
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                application_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                kind:
+                  type: string
+                  enum:
+                    - follow_up
+                    - interview_prep
+                    - interview_upcoming
+                    - deadline
+                    - custom
+                  default: custom
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                due_at:
+                  type: string
+                  format: date-time
+              required:
+                - title
+                - due_at
+              additionalProperties: false
+      responses:
+        "201":
+          description: Reminder created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  interview_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  application_title:
+                    type: string
+                    nullable: true
+                  kind:
+                    type: string
+                    enum:
+                      - follow_up
+                      - interview_prep
+                      - interview_upcoming
+                      - deadline
+                      - custom
+                  title:
+                    type: string
+                  due_at:
+                    type: string
+                  done_at:
+                    type: string
+                    nullable: true
+                  resolution:
+                    type: string
+                    nullable: true
+                    enum:
+                      - completed
+                      - dismissed
+                      - null
+                  dispatched_at:
+                    type: string
+                    nullable: true
+                  telegram_sent_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - interview_id
+                  - kind
+                  - title
+                  - due_at
+                  - done_at
+                  - resolution
+                  - dispatched_at
+                  - telegram_sent_at
+                  - created_at
+                  - updated_at
+        "404":
+          description: Application not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/reminders/{id}:
+    patch:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                due_at:
+                  type: string
+                  format: date-time
+              additionalProperties: false
+      responses:
+        "200":
+          description: Reminder updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  interview_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  application_title:
+                    type: string
+                    nullable: true
+                  kind:
+                    type: string
+                    enum:
+                      - follow_up
+                      - interview_prep
+                      - interview_upcoming
+                      - deadline
+                      - custom
+                  title:
+                    type: string
+                  due_at:
+                    type: string
+                  done_at:
+                    type: string
+                    nullable: true
+                  resolution:
+                    type: string
+                    nullable: true
+                    enum:
+                      - completed
+                      - dismissed
+                      - null
+                  dispatched_at:
+                    type: string
+                    nullable: true
+                  telegram_sent_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - interview_id
+                  - kind
+                  - title
+                  - due_at
+                  - done_at
+                  - resolution
+                  - dispatched_at
+                  - telegram_sent_at
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Reminder deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/reminders/{id}/done:
+    post:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Reminder completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  interview_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  application_title:
+                    type: string
+                    nullable: true
+                  kind:
+                    type: string
+                    enum:
+                      - follow_up
+                      - interview_prep
+                      - interview_upcoming
+                      - deadline
+                      - custom
+                  title:
+                    type: string
+                  due_at:
+                    type: string
+                  done_at:
+                    type: string
+                    nullable: true
+                  resolution:
+                    type: string
+                    nullable: true
+                    enum:
+                      - completed
+                      - dismissed
+                      - null
+                  dispatched_at:
+                    type: string
+                    nullable: true
+                  telegram_sent_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - interview_id
+                  - kind
+                  - title
+                  - due_at
+                  - done_at
+                  - resolution
+                  - dispatched_at
+                  - telegram_sent_at
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/reminders/{id}/dismiss:
+    post:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Reminder dismissed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  interview_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  application_title:
+                    type: string
+                    nullable: true
+                  kind:
+                    type: string
+                    enum:
+                      - follow_up
+                      - interview_prep
+                      - interview_upcoming
+                      - deadline
+                      - custom
+                  title:
+                    type: string
+                  due_at:
+                    type: string
+                  done_at:
+                    type: string
+                    nullable: true
+                  resolution:
+                    type: string
+                    nullable: true
+                    enum:
+                      - completed
+                      - dismissed
+                      - null
+                  dispatched_at:
+                    type: string
+                    nullable: true
+                  telegram_sent_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - interview_id
+                  - kind
+                  - title
+                  - due_at
+                  - done_at
+                  - resolution
+                  - dispatched_at
+                  - telegram_sent_at
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/reminders/{id}/snooze:
+    post:
+      tags:
+        - Reminders
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                until:
+                  type: string
+                  format: date-time
+                preset:
+                  type: string
+                  enum:
+                    - 1d
+                    - 3d
+                    - 1w
+              additionalProperties: false
+      responses:
+        "200":
+          description: Reminder snoozed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  interview_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  application_title:
+                    type: string
+                    nullable: true
+                  kind:
+                    type: string
+                    enum:
+                      - follow_up
+                      - interview_prep
+                      - interview_upcoming
+                      - deadline
+                      - custom
+                  title:
+                    type: string
+                  due_at:
+                    type: string
+                  done_at:
+                    type: string
+                    nullable: true
+                  resolution:
+                    type: string
+                    nullable: true
+                    enum:
+                      - completed
+                      - dismissed
+                      - null
+                  dispatched_at:
+                    type: string
+                    nullable: true
+                  telegram_sent_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - interview_id
+                  - kind
+                  - title
+                  - due_at
+                  - done_at
+                  - resolution
+                  - dispatched_at
+                  - telegram_sent_at
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/notifications:
+    get:
+      tags:
+        - Notifications
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: unread
+          in: query
+      responses:
+        "200":
+          description: List notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        kind:
+                          type: string
+                          enum:
+                            - reminder
+                            - digest
+                            - stale
+                            - system
+                        title:
+                          type: string
+                        body:
+                          type: string
+                        application_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        reminder_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        created_at:
+                          type: string
+                        read_at:
+                          type: string
+                          nullable: true
+                      required:
+                        - id
+                        - kind
+                        - title
+                        - body
+                        - application_id
+                        - reminder_id
+                        - created_at
+                        - read_at
+                  unread_count:
+                    type: integer
+                required:
+                  - items
+                  - unread_count
+  /api/v1/notifications/read-all:
+    post:
+      tags:
+        - Notifications
+      responses:
+        "200":
+          description: All notifications marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+  /api/v1/notifications/{id}/read:
+    post:
+      tags:
+        - Notifications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/calendar/{tokenFile}:
+    get:
+      tags:
+        - Calendar
+      parameters:
+        - schema:
+            type: string
+            pattern: ^[A-Za-z0-9_-]{16,128}\.ics$
+          required: true
+          name: tokenFile
+          in: path
+      responses:
+        "200":
+          description: ICS calendar feed
+          content:
+            text/calendar:
+              schema:
+                type: string
+        "404":
+          description: Invalid or rotated token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/integrations/telegram/link-code:
+    post:
+      tags:
+        - Integrations
+      responses:
+        "201":
+          description: One-time Telegram link code (valid 15 min)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: string
+                  bot_username:
+                    type: string
+                  expires_at:
+                    type: string
+                required:
+                  - code
+                  - bot_username
+                  - expires_at
+  /api/v1/integrations/telegram:
+    delete:
+      tags:
+        - Integrations
+      responses:
+        "200":
+          description: Telegram unlinked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+  /api/v1/integrations/telegram/webhook/{secret}:
+    post:
+      tags:
+        - Integrations
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: secret
+          in: path
+      responses:
+        "200":
+          description: Webhook processed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/internal/cron/tick:
+    post:
+      tags:
+        - Internal
+      responses:
+        "200":
+          description: Tick completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dispatched:
+                    type: integer
+                  telegram_sent:
+                    type: integer
+                  digests:
+                    type: integer
+                  stale_users:
+                    type: integer
+                  cleaned:
+                    type: integer
+                required:
+                  - dispatched
+                  - telegram_sent
+                  - digests
+                  - stale_users
+                  - cleaned
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/internal/stats:
+    get:
+      tags:
+        - Internal
+      responses:
+        "200":
+          description: Lightweight system metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: integer
+                  applications:
+                    type: integer
+                  open_reminders:
+                    type: integer
+                  pending_dispatch:
+                    type: integer
+                required:
+                  - users
+                  - applications
+                  - open_reminders
+                  - pending_dispatch
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
   /api/v1/import/csv/preview:
     post:
       tags:

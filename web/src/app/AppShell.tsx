@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { NotificationBell } from "../components/NotificationBell.js";
 import { ShortcutsDialog } from "../components/ShortcutsDialog.js";
 import { WakingBanner } from "../components/WakingBanner.js";
 import { ApplicationFormModal } from "../features/applications/ApplicationFormModal.js";
@@ -165,6 +166,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>Add</span>
             <kbd className="hidden sm:inline rounded bg-black/15 px-1 text-[10px]">n</kbd>
           </button>
+
+          <NotificationBell />
 
           <button
             type="button"

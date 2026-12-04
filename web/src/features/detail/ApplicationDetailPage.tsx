@@ -7,19 +7,23 @@ import {
   type Contact,
   type DocumentLink,
   type Interview,
+  type Reminder,
 } from "@jobtrail/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   ArrowLeft,
   CalendarPlus,
+  Check,
   ChevronDown,
   ChevronRight,
+  Clock,
   ExternalLink,
   Hand,
   Pencil,
   Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -73,6 +77,9 @@ export function ApplicationDetailPage() {
   const [jdOpen, setJdOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [showAddInterview, setShowAddInterview] = useState(false);
+  const [showAddReminder, setShowAddReminder] = useState(false);
+  const [remTitle, setRemTitle] = useState("");
+  const [remDue, setRemDue] = useState("");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [noteInput, setNoteInput] = useState("");
   const [tagsInput, setTagsInput] = useState("");
@@ -126,6 +133,9 @@ export function ApplicationDetailPage() {
       } else if (e.key === "i") {
         e.preventDefault();
         setShowAddInterview((v) => !v);
+      } else if (e.key === "r") {
+        e.preventDefault();
+        setShowAddReminder((v) => !v);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -293,6 +303,43 @@ export function ApplicationDetailPage() {
   const resumes = (docsQuery.data?.items ?? []).filter((d) => d.kind === "resume");
   const coverLetters = (docsQuery.data?.items ?? []).filter((d) => d.kind === "cover_letter");
   const interviews = (app.interviews ?? []) as unknown as Interview[];
+  const reminders = ((app.reminders ?? []) as unknown as Reminder[]).filter((r) => !r.done_at);
+
+  const handleAddAppReminder = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!remTitle.trim() || !remDue) return;
+    await apiFetch("/api/v1/reminders", {
+      method: "POST",
+      body: JSON.stringify({
+        application_id: app.id,
+        title: remTitle.trim(),
+        due_at: new Date(remDue).toISOString(),
+        kind: "custom",
+      }),
+    });
+    setRemTitle("");
+    setRemDue("");
+    setShowAddReminder(false);
+    void qc.invalidateQueries({ queryKey: ["application", app.id] });
+    void qc.invalidateQueries({ queryKey: ["reminders"] });
+    pushToast({ variant: "success", message: "Reminder added" });
+  };
+
+  const handleReminderAction = async (
+    reminderId: string,
+    action: "done" | "dismiss" | "snooze",
+  ) => {
+    if (action === "snooze") {
+      await apiFetch(`/api/v1/reminders/${reminderId}/snooze`, {
+        method: "POST",
+        body: JSON.stringify({ preset: "1d" }),
+      });
+    } else {
+      await apiFetch(`/api/v1/reminders/${reminderId}/${action}`, { method: "POST" });
+    }
+    void qc.invalidateQueries({ queryKey: ["application", app.id] });
+    void qc.invalidateQueries({ queryKey: ["reminders"] });
+  };
 
   return (
     <div className="space-y-6">
@@ -806,6 +853,90 @@ export function ApplicationDetailPage() {
                     {iv.prep_notes && (
                       <p className="whitespace-pre-wrap text-[#FAFAFA]">{iv.prep_notes}</p>
                     )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Reminders
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAddReminder((v) => !v)}
+                className="text-xs text-[#B7F34A] hover:underline"
+              >
+                + Add
+              </button>
+            </div>
+            {showAddReminder && (
+              <form onSubmit={handleAddAppReminder} className="flex flex-wrap gap-2">
+                <input
+                  required
+                  value={remTitle}
+                  onChange={(e) => setRemTitle(e.target.value)}
+                  placeholder="Follow up with recruiter"
+                  className="flex-1 min-w-[140px] rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+                />
+                <input
+                  type="datetime-local"
+                  required
+                  value={remDue}
+                  onChange={(e) => setRemDue(e.target.value)}
+                  className="rounded-lg border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+                />
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#B7F34A] px-2.5 py-1 text-xs font-semibold text-[#09090B]"
+                >
+                  Save
+                </button>
+              </form>
+            )}
+            {reminders.length === 0 ? (
+              <p className="text-xs text-[#A1A1AA]">No open reminders.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {reminders.map((r) => (
+                  <li
+                    key={r.id}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#18181B] px-2.5 py-2 text-xs"
+                  >
+                    <div>
+                      <div className="font-medium text-[#FAFAFA]">{r.title}</div>
+                      <div className="text-[11px] text-[#A1A1AA] tabular-nums">
+                        {formatDateTime(r.due_at)}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        title="Done"
+                        onClick={() => void handleReminderAction(r.id, "done")}
+                        className="rounded p-1 text-emerald-400 hover:bg-[#27272A]"
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Snooze 1d"
+                        onClick={() => void handleReminderAction(r.id, "snooze")}
+                        className="rounded p-1 text-[#A1A1AA] hover:bg-[#27272A]"
+                      >
+                        <Clock className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title="Dismiss"
+                        onClick={() => void handleReminderAction(r.id, "dismiss")}
+                        className="rounded p-1 text-[#A1A1AA] hover:bg-[#27272A] hover:text-red-400"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>
