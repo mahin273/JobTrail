@@ -18,6 +18,9 @@ import {
   securityHeadersMiddleware,
 } from "./http/middleware.js";
 import { createLogger, type Logger } from "./logger/logger.js";
+import { registerAuthRoutes } from "./modules/auth/routes.js";
+import { registerUserRoutes } from "./modules/users/routes.js";
+import { InMemoryRateLimiter } from "./ratelimit/limiter.js";
 
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json") as { version: string };
@@ -27,11 +30,13 @@ export interface AppDeps {
   env: Env;
   clock?: Clock;
   logger?: Logger;
+  limiter?: InMemoryRateLimiter;
 }
 
 export function createApp(deps: AppDeps) {
   const logger = deps.logger ?? createLogger(deps.env.LOG_LEVEL);
-  const _clock = deps.clock ?? systemClock;
+  const clock = deps.clock ?? systemClock;
+  const limiter = deps.limiter ?? new InMemoryRateLimiter(clock);
 
   const app = new OpenAPIHono<{ Variables: AppVariables }>({
     defaultHook: (result, c) => {
@@ -144,6 +149,9 @@ export function createApp(deps: AppDeps) {
 
   registerHealthRoutes("");
   registerHealthRoutes("/api/v1");
+
+  registerAuthRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerUserRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
 
   app.doc("/api/v1/openapi.json", {
     openapi: "3.1.0",
