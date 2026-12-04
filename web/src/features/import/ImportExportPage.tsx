@@ -141,7 +141,7 @@ export function ImportExportPage() {
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold">Import &amp; Export</h1>
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Import &amp; Export</h1>
           <p className="text-xs text-[#A1A1AA]">
             Import your existing spreadsheet or export a complete JSON/CSV backup.
           </p>
@@ -150,7 +150,7 @@ export function ImportExportPage() {
           <button
             type="button"
             onClick={() => void handleDownload("json")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs font-medium hover:bg-[#18181B]"
+            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
           >
             <Download className="h-3.5 w-3.5" />
             Export JSON
@@ -158,7 +158,7 @@ export function ImportExportPage() {
           <button
             type="button"
             onClick={() => void handleDownload("csv")}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs font-medium hover:bg-[#18181B]"
+            className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -167,9 +167,9 @@ export function ImportExportPage() {
       </div>
 
       {/* CSV Upload */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-4">
+      <div className="jt-panel rounded-2xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#B7F34A] px-3.5 py-2 text-xs font-semibold text-[#09090B] hover:brightness-95">
+          <label className="jt-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs">
             <Upload className="h-3.5 w-3.5" />
             <span>Choose CSV file</span>
             <input type="file" accept=".csv,text/csv" onChange={handleFileChange} className="hidden" />
@@ -315,7 +315,7 @@ export function ImportExportPage() {
                 type="button"
                 disabled={committing}
                 onClick={() => void handleCommit()}
-                className="rounded-lg bg-[#B7F34A] px-4 py-1.5 text-xs font-semibold text-[#09090B] disabled:opacity-50"
+                className="jt-btn-primary rounded-lg px-4 py-1.5 text-xs disabled:opacity-50"
               >
                 {committing ? "Importing…" : `Commit ${preview.total_rows} row(s)`}
               </button>
@@ -325,7 +325,7 @@ export function ImportExportPage() {
       </div>
 
       {/* Recent batches with Undo */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+      <div className="jt-panel rounded-2xl p-5 space-y-3">
         <h2 className="text-sm font-semibold">Recent import batches</h2>
         {(batchesQuery.data?.items ?? []).length === 0 ? (
           <p className="text-xs text-[#A1A1AA]">No imports yet.</p>

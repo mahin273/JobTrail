@@ -199,21 +199,21 @@ export function ApplicationFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 pt-12"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 pt-12 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-add-title"
     >
-      <div className="w-full max-w-xl rounded-xl border border-[#27272A] bg-[#111114] p-5 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2 id="quick-add-title" className="text-base font-semibold text-[#FAFAFA]">
+      <div className="jt-panel w-full max-w-xl rounded-2xl p-6 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)]">
+        <div className="flex items-center justify-between border-b border-white/[0.07] pb-3.5">
+          <h2 id="quick-add-title" className="text-base font-semibold tracking-tight text-[#FAFAFA]">
             Add application
           </h2>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="text-[#A1A1AA] hover:text-[#FAFAFA]"
+            className="rounded-lg p-1 text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#FAFAFA]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -523,14 +523,14 @@ export function ApplicationFormModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-[#27272A] px-3 py-1.5 text-sm text-[#FAFAFA] hover:bg-[#18181B]"
+                className="jt-btn-secondary rounded-lg px-3.5 py-1.5 text-sm"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-lg bg-[#B7F34A] px-4 py-1.5 text-sm font-semibold text-[#09090B] hover:brightness-95 disabled:opacity-50"
+                className="jt-btn-primary rounded-lg px-4 py-1.5 text-sm disabled:opacity-50"
               >
                 {isSubmitting ? "Saving…" : "Save application"}
               </button>

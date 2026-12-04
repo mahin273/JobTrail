@@ -1,8 +1,9 @@
 import { ApplicationStatusSchema, type ApplicationStatus } from "@jobtrail/contracts";
-import { Archive, ExternalLink, X } from "lucide-react";
+import { Archive, ExternalLink, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApplications, useBulkApplications, useTags } from "../../api/hooks.js";
+import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { StatusBadge } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
@@ -108,36 +109,38 @@ export function TablePage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Applications</h1>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
-            className="rounded-lg border border-[#27272A] bg-[#111114] px-2.5 py-1 text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
-          >
-            Density: {density}
-          </button>
+        <div>
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Applications</h1>
+          <p className="text-xs text-[#71717A] tabular-nums">{total} tracked record(s)</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
+          className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#D4D4D8]"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 text-[#A1A1AA]" />
+          Density: {density}
+        </button>
       </div>
 
       {/* FilterBar (URL-synced) */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#27272A] bg-[#111114] p-3">
+      <div className="jt-panel flex flex-wrap items-center gap-2 rounded-2xl p-3">
         <input
           type="search"
           aria-label="Filter by keyword"
           value={q}
           onChange={(e) => setFilter("q", e.target.value)}
           placeholder="Search company, role, JD…"
-          className="w-full sm:w-52 rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA] focus:border-[#B7F34A] focus:outline-none"
+          className="jt-input w-full sm:w-56 rounded-lg px-3 py-1.5 text-xs placeholder:text-[#71717A]"
         />
 
         <select
           aria-label="Filter by status"
           value={status}
           onChange={(e) => setFilter("status", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="">All statuses</option>
           {ApplicationStatusSchema.options.map((s) => (
@@ -151,7 +154,7 @@ export function TablePage() {
           aria-label="Filter by source"
           value={source}
           onChange={(e) => setFilter("source", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="">All sources</option>
           <option value="linkedin">LinkedIn</option>
@@ -166,7 +169,7 @@ export function TablePage() {
           aria-label="Filter by priority"
           value={priority}
           onChange={(e) => setFilter("priority", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="">All priorities</option>
           <option value="1">P1</option>
@@ -178,7 +181,7 @@ export function TablePage() {
           aria-label="Filter by tag"
           value={tag}
           onChange={(e) => setFilter("tag", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="">All tags</option>
           {(tagsQuery.data?.items ?? []).map((t) => (
@@ -192,7 +195,7 @@ export function TablePage() {
           aria-label="Filter archived"
           value={archived}
           onChange={(e) => setFilter("archived", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="exclude">Active only</option>
           <option value="only">Archived only</option>
@@ -203,7 +206,7 @@ export function TablePage() {
           aria-label="Sort by"
           value={sort}
           onChange={(e) => setFilter("sort", e.target.value)}
-          className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs text-[#FAFAFA]"
+          className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
         >
           <option value="-updated_at">Recently updated</option>
           <option value="-applied_on">Newest applied</option>
@@ -221,7 +224,7 @@ export function TablePage() {
               key={c.key}
               type="button"
               onClick={() => setFilter(c.key, "")}
-              className="inline-flex items-center gap-1 rounded-full border border-[#27272A] bg-[#18181B] px-2.5 py-0.5 text-xs text-[#FAFAFA]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs text-[#FAFAFA] hover:border-white/[0.2]"
             >
               <span>{c.label}</span>
               <X className="h-3 w-3 text-[#A1A1AA]" />
@@ -230,7 +233,7 @@ export function TablePage() {
           <button
             type="button"
             onClick={clearFilters}
-            className="text-xs text-[#B7F34A] hover:underline"
+            className="text-xs font-medium text-[#B7F34A] hover:underline"
           >
             Clear filters
           </button>
@@ -239,12 +242,12 @@ export function TablePage() {
 
       {/* Bulk actions bar */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#B7F34A]/40 bg-[#18181B] px-3 py-2 text-xs">
-          <span className="font-medium">{selectedIds.length} selected</span>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#B7F34A]/35 bg-[#B7F34A]/[0.07] px-4 py-2.5 text-xs backdrop-blur-md">
+          <span className="font-semibold text-[#B7F34A]">{selectedIds.length} selected</span>
           <button
             type="button"
             onClick={() => void runBulkArchive()}
-            className="inline-flex items-center gap-1 rounded border border-[#27272A] bg-[#111114] px-2 py-1 hover:bg-[#27272A]"
+            className="jt-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1"
           >
             <Archive className="h-3.5 w-3.5" />
             Archive
@@ -254,7 +257,7 @@ export function TablePage() {
               aria-label="Bulk status target"
               value={bulkStatus}
               onChange={(e) => setBulkStatus(e.target.value as ApplicationStatus)}
-              className="rounded border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+              className="jt-input rounded-lg px-2 py-1 text-xs"
             >
               {ApplicationStatusSchema.options.map((s) => (
                 <option key={s} value={s}>
@@ -265,7 +268,7 @@ export function TablePage() {
             <button
               type="button"
               onClick={() => void runBulkStatus()}
-              className="rounded bg-[#B7F34A] px-2.5 py-1 font-semibold text-[#09090B]"
+              className="jt-btn-primary rounded-lg px-3 py-1 text-xs"
             >
               Set status
             </button>
@@ -274,9 +277,9 @@ export function TablePage() {
       )}
 
       {appsQuery.isLoading ? (
-        <div className="h-64 animate-pulse rounded-xl border border-[#27272A] bg-[#111114]" />
+        <div className="jt-panel h-64 animate-pulse rounded-2xl" />
       ) : appsQuery.isError ? (
-        <div className="rounded-xl border border-red-500/30 bg-[#111114] p-4 text-sm text-red-200 flex items-center justify-between">
+        <div className="jt-panel rounded-2xl border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
           <span>Failed to load applications.</span>
           <button
             type="button"
@@ -287,7 +290,7 @@ export function TablePage() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-[#27272A] bg-[#111114] p-8 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
           {activeChips.length > 0 ? (
             <>
               No applications match these filters.{" "}
@@ -298,18 +301,18 @@ export function TablePage() {
           ) : (
             <>
               No applications yet — press{" "}
-              <kbd className="rounded bg-[#18181B] px-1.5 py-0.5">n</kbd> to add one.
+              <kbd className="jt-kbd font-mono">n</kbd> to add one.
             </>
           )}
         </div>
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden md:block overflow-x-auto rounded-xl border border-[#27272A] bg-[#111114]">
+          <div className="jt-panel hidden md:block overflow-x-auto rounded-2xl">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#27272A] text-xs text-[#A1A1AA]">
+              <thead className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#71717A]">
                 <tr>
-                  <th className="w-8 px-3 py-2.5">
+                  <th className="w-10 px-4 py-3">
                     <input
                       type="checkbox"
                       aria-label="Select all"
@@ -317,21 +320,24 @@ export function TablePage() {
                       onChange={(e) => toggleAll(e.target.checked)}
                     />
                   </th>
-                  <th className="px-3 py-2.5">Company</th>
-                  <th className="px-3 py-2.5">Role</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5">Priority</th>
-                  <th className="px-3 py-2.5">Source</th>
-                  <th className="px-3 py-2.5">Applied</th>
-                  <th className="px-3 py-2.5">Link</th>
+                  <th className="px-3 py-3">Company</th>
+                  <th className="px-3 py-3">Role</th>
+                  <th className="px-3 py-3">Status</th>
+                  <th className="px-3 py-3">Priority</th>
+                  <th className="px-3 py-3">Source</th>
+                  <th className="px-3 py-3">Applied</th>
+                  <th className="px-4 py-3 text-right">Link</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#27272A]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {items.map((app) => {
-                  const pad = density === "compact" ? "py-1.5" : "py-2.5";
+                  const pad = density === "compact" ? "py-2" : "py-3";
                   return (
-                    <tr key={app.id} className="hover:bg-[#18181B]/60">
-                      <td className={`px-3 ${pad}`}>
+                    <tr
+                      key={app.id}
+                      className="transition-colors hover:bg-white/[0.03]"
+                    >
+                      <td className={`px-4 ${pad}`}>
                         <input
                           type="checkbox"
                           aria-label={`Select ${app.company_name_snapshot} ${app.title}`}
@@ -342,12 +348,13 @@ export function TablePage() {
                       <td className={`px-3 ${pad} font-medium`}>
                         <Link
                           to={`/applications/${app.id}`}
-                          className="text-[#FAFAFA] hover:text-[#B7F34A]"
+                          className="inline-flex items-center gap-2.5 text-[#FAFAFA] hover:text-[#B7F34A]"
                         >
-                          {app.company_name_snapshot}
+                          <CompanyAvatar name={app.company_name_snapshot} size="sm" />
+                          <span>{app.company_name_snapshot}</span>
                         </Link>
                       </td>
-                      <td className={`px-3 ${pad} text-[#FAFAFA]`}>
+                      <td className={`px-3 ${pad} text-[#D4D4D8]`}>
                         <Link to={`/applications/${app.id}`} className="hover:underline">
                           {app.title}
                         </Link>
@@ -358,23 +365,25 @@ export function TablePage() {
                       <td className={`px-3 ${pad}`}>
                         <PriorityDot priority={app.priority} />
                       </td>
-                      <td className={`px-3 ${pad} text-xs text-[#A1A1AA]`}>{app.source}</td>
-                      <td className={`px-3 ${pad} text-xs text-[#A1A1AA] tabular-nums`}>
+                      <td className={`px-3 ${pad} text-xs text-[#A1A1AA]`}>
+                        {app.source.replace(/_/g, " ")}
+                      </td>
+                      <td className={`px-3 ${pad} font-mono text-xs text-[#A1A1AA] tabular-nums`}>
                         {formatShortDate(app.applied_on)}
                       </td>
-                      <td className={`px-3 ${pad}`}>
+                      <td className={`px-4 ${pad} text-right`}>
                         {app.job_url && isSafeHttpUrl(app.job_url) ? (
                           <a
                             href={app.job_url}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open job posting for ${app.title}`}
-                            className="inline-flex text-[#A1A1AA] hover:text-[#B7F34A]"
+                            className="inline-flex rounded-md p-1 text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#B7F34A]"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
                         ) : (
-                          <span className="text-xs text-[#71717A]">—</span>
+                          <span className="text-xs text-[#52525B]">—</span>
                         )}
                       </td>
                     </tr>
@@ -385,23 +394,26 @@ export function TablePage() {
           </div>
 
           {/* Mobile stacked rows */}
-          <div className="space-y-2 md:hidden">
+          <div className="space-y-2.5 md:hidden">
             {items.map((app) => (
               <Link
                 key={app.id}
                 to={`/applications/${app.id}`}
-                className="block rounded-xl border border-[#27272A] bg-[#111114] p-3"
+                className="jt-card block rounded-2xl p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-semibold text-[#FAFAFA]">
-                      {app.company_name_snapshot}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <CompanyAvatar name={app.company_name_snapshot} size="md" />
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-[#FAFAFA]">
+                        {app.company_name_snapshot}
+                      </div>
+                      <div className="truncate text-xs text-[#A1A1AA]">{app.title}</div>
                     </div>
-                    <div className="text-xs text-[#A1A1AA]">{app.title}</div>
                   </div>
                   <StatusBadge status={app.status} compact />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-xs text-[#A1A1AA] tabular-nums">
+                <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.06] pt-2 text-xs text-[#A1A1AA] tabular-nums">
                   <PriorityDot priority={app.priority} />
                   <span>Applied {formatShortDate(app.applied_on)}</span>
                 </div>
@@ -412,7 +424,7 @@ export function TablePage() {
           {/* Pagination */}
           {total > limit && (
             <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
-              <span>
+              <span className="tabular-nums">
                 Showing {page * limit + 1}–{Math.min((page + 1) * limit, total)} of {total}
               </span>
               <div className="flex gap-2">
@@ -420,7 +432,7 @@ export function TablePage() {
                   type="button"
                   disabled={page === 0}
                   onClick={() => setFilter("page", String(page - 1))}
-                  className="rounded border border-[#27272A] px-2.5 py-1 disabled:opacity-40"
+                  className="jt-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -428,7 +440,7 @@ export function TablePage() {
                   type="button"
                   disabled={(page + 1) * limit >= total}
                   onClick={() => setFilter("page", String(page + 1))}
-                  className="rounded border border-[#27272A] px-2.5 py-1 disabled:opacity-40"
+                  className="jt-btn-secondary rounded-lg px-3 py-1 disabled:opacity-40"
                 >
                   Next
                 </button>

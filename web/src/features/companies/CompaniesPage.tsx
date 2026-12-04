@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../../api/client.js";
 import { useCompanies } from "../../api/hooks.js";
+import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { useToast } from "../../components/Toast.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
@@ -55,19 +56,22 @@ export function CompaniesPage() {
   return (
     <div className="max-w-4xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Companies</h1>
+        <div>
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Companies</h1>
+          <p className="text-xs text-[#71717A]">Tracked employers and career portals</p>
+        </div>
         <div className="flex items-center gap-2">
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search companies…"
-            className="rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs text-[#FAFAFA]"
+            className="jt-input rounded-lg px-3 py-1.5 text-xs"
           />
           <button
             type="button"
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
+            className="jt-btn-primary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             Add company
@@ -78,7 +82,7 @@ export function CompaniesPage() {
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3"
+          className="jt-panel rounded-2xl p-4 space-y-3"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <input
@@ -135,7 +139,7 @@ export function CompaniesPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-[#27272A] bg-[#111114] p-8 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
           No companies yet. Companies are created automatically when you log applications.
         </div>
       ) : (
@@ -143,16 +147,19 @@ export function CompaniesPage() {
           {items.map((c) => (
             <div
               key={c.id}
-              className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-2"
+              className="jt-card rounded-2xl p-4 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-semibold text-[#FAFAFA]">{c.name}</div>
-                  {c.location && <div className="text-xs text-[#A1A1AA]">{c.location}</div>}
+                <div className="flex items-center gap-2.5">
+                  <CompanyAvatar name={c.name} size="md" />
+                  <div>
+                    <div className="font-semibold text-[#FAFAFA]">{c.name}</div>
+                    {c.location && <div className="text-xs text-[#A1A1AA]">{c.location}</div>}
+                  </div>
                 </div>
                 <Link
                   to={`/applications?q=${encodeURIComponent(c.name)}`}
-                  className="rounded-md border border-[#27272A] px-2 py-0.5 text-xs text-[#A1A1AA] tabular-nums hover:text-[#B7F34A]"
+                  className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-[#A1A1AA] tabular-nums hover:border-[#B7F34A]/30 hover:text-[#B7F34A]"
                 >
                   {c.application_count ?? 0} apps
                 </Link>

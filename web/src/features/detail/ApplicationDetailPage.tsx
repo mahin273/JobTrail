@@ -39,6 +39,7 @@ import {
   useTouchApplication,
   useUpdateApplication,
 } from "../../api/hooks.js";
+import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { ConfirmDialog } from "../../components/ConfirmDialog.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { StatusBadge } from "../../components/StatusBadge.js";
@@ -342,28 +343,35 @@ export function ApplicationDetailPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-7xl space-y-6">
       {/* Header */}
-      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <Link
-              to="/applications"
-              className="inline-flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back
-            </Link>
-            <h1 className="mt-1 text-xl font-semibold text-[#FAFAFA]">
-              {app.company_name_snapshot} — {app.title}
-            </h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-xs text-[#A1A1AA] tabular-nums">
-              <StatusBadge status={app.status} compact />
-              <PriorityDot priority={app.priority} />
-              {app.work_mode && <span>{app.work_mode}</span>}
-              {app.location && <span>{app.location}</span>}
-              <span>Source: {app.source}</span>
-              <span>Applied: {formatShortDate(app.applied_on)}</span>
+      <div className="jt-panel rounded-2xl p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <CompanyAvatar name={app.company_name_snapshot} size="lg" />
+            <div>
+              <Link
+                to="/applications"
+                className="inline-flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-[#FAFAFA]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </Link>
+              <h1 className="mt-1 text-xl font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                {app.company_name_snapshot} — {app.title}
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#A1A1AA] tabular-nums">
+                <StatusBadge status={app.status} compact />
+                <PriorityDot priority={app.priority} />
+                {app.work_mode && (
+                  <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px]">
+                    {app.work_mode}
+                  </span>
+                )}
+                {app.location && <span>{app.location}</span>}
+                <span>Source: {app.source}</span>
+                <span>Applied: {formatShortDate(app.applied_on)}</span>
+              </div>
             </div>
           </div>
 
@@ -649,8 +657,8 @@ export function ApplicationDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left: Overview, Contacts, JD snapshot, Notes */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+          <div className="jt-panel rounded-2xl p-5 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Overview
             </h2>
             <div className="grid grid-cols-2 gap-2 text-sm">
@@ -693,8 +701,8 @@ export function ApplicationDetailPage() {
             </form>
           </div>
 
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+          <div className="jt-panel rounded-2xl p-5 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Linked contacts
             </h2>
             {(app.contacts ?? []).length > 0 && (
@@ -744,7 +752,7 @@ export function ApplicationDetailPage() {
             </form>
           </div>
 
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4">
+          <div className="jt-panel rounded-2xl p-5">
             <button
               type="button"
               onClick={() => setJdOpen((v) => !v)}
@@ -760,8 +768,8 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+          <div className="jt-panel rounded-2xl p-5 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Notes
             </h2>
             <form onSubmit={handleAddNote} className="flex gap-2">
@@ -811,7 +819,7 @@ export function ApplicationDetailPage() {
 
         {/* Right: Interviews + Timeline */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+          <div className="jt-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Interviews
@@ -859,9 +867,9 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+          <div className="jt-panel rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
                 Reminders
               </h2>
               <button
@@ -943,8 +951,8 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+          <div className="jt-panel rounded-2xl p-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Timeline
             </h2>
             <ol className="mt-3 space-y-3 border-l border-[#27272A] pl-4">

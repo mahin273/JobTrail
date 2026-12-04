@@ -207,7 +207,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("link", { name: "Board", exact: true }).click();
       await expect(page).toHaveURL(/\/board$/);
 
-      const scroller = page.locator("div.flex.gap-3.overflow-x-auto").first();
+      const scroller = page.locator("div.overflow-x-auto").first();
       await expect(scroller).toBeVisible();
       const isScrollable = await scroller.evaluate((el) => el.scrollWidth >= el.clientWidth);
       expect(isScrollable).toBe(true);

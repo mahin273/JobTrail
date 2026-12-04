@@ -73,19 +73,22 @@ export function ContactsPage() {
   return (
     <div className="max-w-4xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">Contacts</h1>
+        <div>
+          <h1 className="text-xl font-semibold tracking-[-0.02em]">Contacts</h1>
+          <p className="text-xs text-[#71717A]">Recruiters, hiring managers, and referrers</p>
+        </div>
         <div className="flex items-center gap-2">
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search contacts…"
-            className="rounded-lg border border-[#27272A] bg-[#111114] px-3 py-1.5 text-xs text-[#FAFAFA]"
+            className="jt-input rounded-lg px-3 py-1.5 text-xs"
           />
           <button
             type="button"
             onClick={() => setShowAdd((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
+            className="jt-btn-primary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             Add contact
@@ -96,7 +99,7 @@ export function ContactsPage() {
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3"
+          className="jt-panel rounded-2xl p-4 space-y-3"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
@@ -173,7 +176,7 @@ export function ContactsPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-[#27272A] bg-[#111114] p-8 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
           No contacts yet. Add recruiters, hiring managers, or referrers.
         </div>
       ) : (
@@ -181,7 +184,7 @@ export function ContactsPage() {
           {items.map((ct) => (
             <div
               key={ct.id}
-              className="rounded-xl border border-[#27272A] bg-[#111114] p-4 flex items-start justify-between gap-3"
+              className="jt-card rounded-2xl p-4 flex items-start justify-between gap-3"
             >
               <div className="space-y-1 text-sm">
                 <div className="font-semibold text-[#FAFAFA]">{ct.name}</div>
