@@ -8,6 +8,7 @@ import {
   Search,
   Settings,
   Table2,
+  Upload,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Home", Icon: Home, end: true },
   { to: "/board", label: "Board", Icon: Kanban },
   { to: "/applications", label: "Table", Icon: Table2 },
+  { to: "/import", label: "Import", Icon: Upload },
   { to: "/settings", label: "Settings", Icon: Settings },
 ];
 

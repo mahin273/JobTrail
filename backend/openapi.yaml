@@ -6352,3 +6352,650 @@ paths:
                       - request_id
                 required:
                   - error
+  /api/v1/import/csv/preview:
+    post:
+      tags:
+        - Import/Export
+      responses:
+        "200":
+          description: CSV preview with auto-mapped columns and warnings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detected_columns:
+                    type: array
+                    items:
+                      type: string
+                  suggested_mapping:
+                    type: object
+                    additionalProperties:
+                      type: string
+                      nullable: true
+                      enum:
+                        - company
+                        - title
+                        - status
+                        - source
+                        - job_url
+                        - applied_on
+                        - location
+                        - notes
+                        - salary
+                        - null
+                  unmapped_statuses:
+                    type: array
+                    items:
+                      type: string
+                  sample_rows:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        row_number:
+                          type: integer
+                        raw:
+                          type: object
+                          additionalProperties:
+                            type: string
+                        mapped:
+                          type: object
+                          properties:
+                            company:
+                              type: string
+                            title:
+                              type: string
+                            status:
+                              type: string
+                            mapped_status:
+                              type: string
+                              nullable: true
+                              enum:
+                                - wishlist
+                                - applied
+                                - screening
+                                - assessment
+                                - interviewing
+                                - offer
+                                - accepted
+                                - rejected
+                                - withdrawn
+                                - ghosted
+                                - null
+                            source:
+                              type: string
+                            job_url:
+                              type: string
+                            applied_on:
+                              type: string
+                              nullable: true
+                            location:
+                              type: string
+                            notes:
+                              type: string
+                            salary_min:
+                              type: number
+                              nullable: true
+                            salary_max:
+                              type: number
+                              nullable: true
+                          required:
+                            - company
+                            - title
+                            - status
+                            - mapped_status
+                            - source
+                            - job_url
+                            - applied_on
+                            - location
+                            - notes
+                            - salary_min
+                            - salary_max
+                        warnings:
+                          type: array
+                          items:
+                            type: string
+                      required:
+                        - row_number
+                        - raw
+                        - mapped
+                        - warnings
+                  total_rows:
+                    type: integer
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - detected_columns
+                  - suggested_mapping
+                  - unmapped_statuses
+                  - sample_rows
+                  - total_rows
+                  - warnings
+        "400":
+          description: Invalid CSV
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/import/csv/commit:
+    post:
+      tags:
+        - Import/Export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                csv_text:
+                  type: string
+                  minLength: 1
+                  maxLength: 5242880
+                filename:
+                  type: string
+                  maxLength: 200
+                  default: import.csv
+                mapping:
+                  type: object
+                  additionalProperties:
+                    type: string
+                    nullable: true
+                    enum:
+                      - company
+                      - title
+                      - status
+                      - source
+                      - job_url
+                      - applied_on
+                      - location
+                      - notes
+                      - salary
+                      - null
+                status_map:
+                  type: object
+                  additionalProperties:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  default: {}
+                date_format:
+                  type: string
+                  enum:
+                    - auto
+                    - YYYY-MM-DD
+                    - DD/MM/YYYY
+                    - MM/DD/YYYY
+                  default: auto
+                skip_duplicates:
+                  type: boolean
+                  default: true
+              required:
+                - csv_text
+                - mapping
+              additionalProperties: false
+      responses:
+        "201":
+          description: CSV committed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batch_id:
+                    type: string
+                    format: uuid
+                  created:
+                    type: integer
+                  skipped:
+                    type: integer
+                required:
+                  - batch_id
+                  - created
+                  - skipped
+        "422":
+          description: Row validation errors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/import/batches:
+    get:
+      tags:
+        - Import/Export
+      responses:
+        "200":
+          description: List recent import batches
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        filename:
+                          type: string
+                        row_count:
+                          type: integer
+                        created_at:
+                          type: string
+                      required:
+                        - id
+                        - filename
+                        - row_count
+                        - created_at
+                required:
+                  - items
+  /api/v1/import/batches/{id}:
+    delete:
+      tags:
+        - Import/Export
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Import batch undone
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted_applications:
+                    type: integer
+                required:
+                  - deleted_applications
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/import/json:
+    post:
+      tags:
+        - Import/Export
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                schema_version:
+                  type: number
+                  enum:
+                    - 1
+                exported_at:
+                  type: string
+                user:
+                  type: object
+                  properties:
+                    timezone:
+                      type: string
+                    followup_after_days:
+                      type: integer
+                    stale_after_days:
+                      type: integer
+                    digest_hour:
+                      type: integer
+                    digest_enabled:
+                      type: boolean
+                  required:
+                    - timezone
+                    - followup_after_days
+                    - stale_after_days
+                    - digest_hour
+                    - digest_enabled
+                companies:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                applications:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                status_events:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                notes:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                interviews:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                reminders:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                contacts:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                application_contacts:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                documents:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                tags:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+                application_tags:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      nullable: true
+              required:
+                - schema_version
+                - exported_at
+                - user
+                - companies
+                - applications
+                - status_events
+                - notes
+                - interviews
+                - reminders
+                - contacts
+                - application_contacts
+                - documents
+                - tags
+                - application_tags
+      responses:
+        "201":
+          description: JSON export imported
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  imported_applications:
+                    type: integer
+                required:
+                  - imported_applications
+  /api/v1/export.json:
+    get:
+      tags:
+        - Import/Export
+      responses:
+        "200":
+          description: Full JSON export
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schema_version:
+                    type: number
+                    enum:
+                      - 1
+                  exported_at:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      timezone:
+                        type: string
+                      followup_after_days:
+                        type: integer
+                      stale_after_days:
+                        type: integer
+                      digest_hour:
+                        type: integer
+                      digest_enabled:
+                        type: boolean
+                    required:
+                      - timezone
+                      - followup_after_days
+                      - stale_after_days
+                      - digest_hour
+                      - digest_enabled
+                  companies:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  applications:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  status_events:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  application_contacts:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  documents:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  application_tags:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - schema_version
+                  - exported_at
+                  - user
+                  - companies
+                  - applications
+                  - status_events
+                  - notes
+                  - interviews
+                  - reminders
+                  - contacts
+                  - application_contacts
+                  - documents
+                  - tags
+                  - application_tags
+  /api/v1/export.csv:
+    get:
+      tags:
+        - Import/Export
+      responses:
+        "200":
+          description: Flat CSV export
+          content:
+            text/csv:
+              schema:
+                type: string
