@@ -169,15 +169,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const userInitial = userLabel.slice(0, 1).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-black text-[#FAFAFA] flex flex-col">
-      <WakingBanner
-        isWaking={isWaking}
-        serverUnavailable={serverUnavailable}
-        onRetry={retryWake}
-      />
+    <div className="min-h-screen bg-black text-[#FAFAFA]">
+      <div className="fixed top-0 left-0 right-0 z-40">
+        <WakingBanner
+          isWaking={isWaking}
+          serverUnavailable={serverUnavailable}
+          onRetry={retryWake}
+        />
+      </div>
 
-      {/* Floating Pure Black shadcn Header */}
-      <header className="sticky top-3 z-30 mx-3 mt-3 sm:mx-4 flex h-13 items-center justify-between gap-3 rounded-xl border border-zinc-800/90 bg-zinc-950/85 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+      {/* Fixed Floating Pure Black shadcn Header */}
+      <header className="fixed top-3 left-3 right-3 sm:left-4 sm:right-4 z-30 flex h-13 items-center justify-between gap-3 rounded-xl border border-zinc-800/90 bg-zinc-950/90 px-4 shadow-[0_8px_32px_rgba(0,0,0,0.85)] backdrop-blur-xl">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -255,9 +257,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="flex flex-1 min-h-0 gap-4 px-3 pb-6 pt-3 sm:px-4">
-        {/* Floating Fixed Desktop Sidebar */}
-        <aside className="hidden md:flex sticky top-[4.75rem] self-start h-[calc(100vh-5.75rem)] w-56 shrink-0 flex-col justify-between overflow-y-auto rounded-xl border border-zinc-800/90 bg-zinc-950/90 p-3 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md">
+      {/* Floating Fixed Desktop Sidebar */}
+      <aside className="hidden md:flex fixed top-[4.75rem] left-3 sm:left-4 bottom-3 z-20 w-56 flex-col justify-between overflow-y-auto rounded-xl border border-zinc-800/90 bg-zinc-950/90 p-3 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md">
           <nav aria-label="Main navigation" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
@@ -372,8 +373,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </AnimatePresence>
 
         {/* Main Content */}
-        <main className="flex-1 min-w-0 py-2 sm:px-2">{children}</main>
-      </div>
+        <main className="min-h-screen min-w-0 px-3 pt-[5rem] pb-8 sm:px-4 md:pl-[16.25rem]">
+          {children}
+        </main>
 
       <ApplicationFormModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
