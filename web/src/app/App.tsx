@@ -7,6 +7,7 @@ import { LoginPage } from "../features/auth/LoginPage.js";
 import { AnalyticsPage } from "../features/analytics/AnalyticsPage.js";
 import { BoardPage } from "../features/board/BoardPage.js";
 import { CalendarPage } from "../features/calendar/CalendarPage.js";
+import { CapturePage } from "../features/capture/CapturePage.js";
 import { CompaniesPage } from "../features/companies/CompaniesPage.js";
 import { ContactsPage } from "../features/contacts/ContactsPage.js";
 import { ApplicationDetailPage } from "../features/detail/ApplicationDetailPage.js";
@@ -59,6 +60,7 @@ function ProtectedRoutes() {
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/import" element={<ImportExportPage />} />
+        <Route path="/capture" element={<CapturePage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

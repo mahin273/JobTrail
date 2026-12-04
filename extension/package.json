@@ -1,12 +1,19 @@
 {
   "name": "@jobtrail/extension",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "echo \"extension lint pending M9\"",
-    "typecheck": "echo \"extension typecheck pending M9\"",
-    "test": "echo \"extension tests pending M9\"",
-    "build": "echo \"extension build pending M9\""
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsup && cp manifest.json src/popup.html dist/"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.305",
+    "jsdom": "^26.1.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
   }
 }

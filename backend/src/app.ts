@@ -22,6 +22,7 @@ import { registerAnalyticsRoutes } from "./modules/analytics/routes.js";
 import { registerApplicationRoutes } from "./modules/applications/routes.js";
 import { registerAuthRoutes } from "./modules/auth/routes.js";
 import { registerCalendarRoutes } from "./modules/calendar/routes.js";
+import { registerCaptureRoutes } from "./modules/capture/routes.js";
 import { registerCompanyRoutes } from "./modules/companies/routes.js";
 import { registerContactRoutes } from "./modules/contacts/routes.js";
 import { registerCronRoutes } from "./modules/cron/routes.js";
@@ -180,6 +181,7 @@ export function createApp(deps: AppDeps) {
   registerTelegramRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram });
   registerCronRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram, logger });
   registerAnalyticsRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerCaptureRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerImportExportRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
 
   app.doc("/api/v1/openapi.json", {

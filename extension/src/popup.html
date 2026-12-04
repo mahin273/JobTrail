@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JobTrail Capture</title>
+    <style>
+      body {
+        width: 340px;
+        margin: 0;
+        padding: 14px;
+        background: #09090b;
+        color: #fafafa;
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+      }
+      h1 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+      label { display: block; margin-top: 8px; font-size: 11px; color: #a1a1aa; }
+      input, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 3px;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #27272a;
+        background: #111114;
+        color: #fafafa;
+        font-size: 12px;
+      }
+      button {
+        margin-top: 12px;
+        width: 100%;
+        padding: 8px;
+        border-radius: 6px;
+        border: none;
+        background: #b7f34a;
+        color: #09090b;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .secondary { background: #18181b; color: #fafafa; border: 1px solid #27272a; }
+      .msg { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 6px; display: none; }
+      .msg.err { display: block; background: #450a0a; color: #fecaca; }
+      .msg.ok { display: block; background: #052e16; color: #bbf7d0; }
+      .row { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: #a1a1aa; }
+      .row input { width: auto; margin: 0; }
+      #settings-panel { display: none; border-bottom: 1px solid #27272a; padding-bottom: 10px; margin-bottom: 10px; }
+    </style>
+  </head>
+  <body>
+    <h1>
+      <span>JobTrail Capture</span>
+      <a href="#" id="toggle-settings" style="color: #a1a1aa; font-size: 11px;">Settings</a>
+    </h1>
+
+    <div id="settings-panel">
+      <label>JobTrail URL</label>
+      <input id="cfg-origin" placeholder="https://your-app.vercel.app" />
+      <label>Personal Access Token (jt_...)</label>
+      <input id="cfg-token" type="password" placeholder="jt_..." />
+      <button type="button" id="save-cfg" class="secondary">Save connection</button>
+    </div>
+
+    <form id="capture-form">
+      <label>Company *</label>
+      <input id="f-company" required />
+      <label>Role title *</label>
+      <input id="f-title" required />
+      <label>Job URL</label>
+      <input id="f-url" type="url" />
+      <label>Location</label>
+      <input id="f-location" />
+      <label>Description</label>
+      <textarea id="f-desc" rows="3"></textarea>
+      <div class="row">
+        <input type="checkbox" id="f-applied" />
+        <span>I already applied today</span>
+      </div>
+      <button type="submit" id="submit-btn">Save to Wishlist</button>
+    </form>
+
+    <div id="status-msg" class="msg"></div>
+    <button type="button" id="force-btn" class="secondary" style="display: none;">Save anyway (duplicate)</button>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

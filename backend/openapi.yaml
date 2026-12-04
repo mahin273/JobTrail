@@ -9494,6 +9494,502 @@ paths:
                         - interview_rate
                 required:
                   - items
+  /api/v1/capture:
+    post:
+      tags:
+        - Capture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                company_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                status:
+                  type: string
+                  enum:
+                    - wishlist
+                    - applied
+                    - screening
+                    - assessment
+                    - interviewing
+                    - offer
+                    - accepted
+                    - rejected
+                    - withdrawn
+                    - ghosted
+                  default: wishlist
+                source:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                  default: other
+                job_url:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                location:
+                  type: string
+                  maxLength: 200
+                  default: ""
+                work_mode:
+                  type: string
+                  nullable: true
+                  enum:
+                    - onsite
+                    - hybrid
+                    - remote
+                    - null
+                employment_type:
+                  type: string
+                  nullable: true
+                  enum:
+                    - full_time
+                    - part_time
+                    - contract
+                    - internship
+                    - other
+                    - null
+                salary_min:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_max:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_currency:
+                  type: string
+                  nullable: true
+                  pattern: ^[A-Za-z]{3}$
+                salary_period:
+                  type: string
+                  nullable: true
+                  enum:
+                    - hour
+                    - month
+                    - year
+                    - null
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 3
+                  default: 2
+                applied_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                deadline_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                job_description:
+                  type: string
+                  maxLength: 60000
+                  default: ""
+                resume_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                cover_letter_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                tags:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                  maxItems: 30
+                force:
+                  type: boolean
+                  default: false
+                html_snippet:
+                  type: string
+                  maxLength: 100000
+              required:
+                - title
+              additionalProperties: false
+      responses:
+        "201":
+          description: Captured application
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "409":
+          description: Duplicate URL already tracked (unless force=true)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                  existing_id:
+                    type: string
+                    format: uuid
+                required:
+                  - error
   /api/v1/import/csv/preview:
     post:
       tags:
