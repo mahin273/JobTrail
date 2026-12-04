@@ -9,7 +9,13 @@ import {
   registerTokenRefresher,
   setAccessToken,
 } from "../../api/client.js";
-import { getEnvNeonAuthUrl, getNeonAuthClient, type NeonAuthClient } from "./neonAuthClient.js";
+import {
+  clearCapturedNeonJwt,
+  fetchNeonJwtToken,
+  getEnvNeonAuthUrl,
+  getNeonAuthClient,
+  type NeonAuthClient,
+} from "./neonAuthClient.js";
 
 export class EmailVerificationRequiredError extends Error {
   readonly email: string;
@@ -34,7 +40,7 @@ interface AuthContextValue {
   allowSignup: boolean;
   login: (email: string, password: string) => Promise<void>;
   signUp: (input: { email: string; password: string; name?: string }) => Promise<SignUpResult>;
-  verifyEmailOtp: (email: string, otp: string) => Promise<void>;
+  verifyEmailOtp: (email: string, otp: string) => Promise<"signed_in" | "needs_signin">;
   resendVerificationOtp: (email: string) => Promise<void>;
   resendVerificationLink: (email: string) => Promise<void>;
   completeVerificationFromLink: () => Promise<boolean>;
@@ -77,15 +83,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return getNeonAuthClient(neonAuthUrl);
   }, [neonAuthUrl]);
 
-  const hydrateNeonUser = useCallback(async (client: NeonAuthClient): Promise<boolean> => {
-    const tokenRes = await client.token();
-    const jwt = tokenRes.data?.token;
-    if (!jwt) return false;
-    setAccessToken(jwt);
-    const me = await apiFetch<UserProfile>("/api/v1/me");
-    setUser(me);
-    return true;
-  }, []);
+  const hydrateNeonUser = useCallback(
+    async (client: NeonAuthClient, urlOverride?: string): Promise<boolean> => {
+      const targetUrl = urlOverride || neonAuthUrl;
+      const jwt = await fetchNeonJwtToken(client, targetUrl);
+      if (!jwt) return false;
+      setAccessToken(jwt);
+      const me = await apiFetch<UserProfile>("/api/v1/me");
+      setUser(me);
+      return true;
+    },
+    [neonAuthUrl],
+  );
 
   useEffect(() => {
     if (!neonAuthUrl) {
@@ -93,14 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     const client = getNeonAuthClient(neonAuthUrl);
-    registerTokenRefresher(async () => {
-      try {
-        const res = await client.token();
-        return res.data?.token ?? null;
-      } catch {
-        return null;
-      }
-    });
+    registerTokenRefresher(() => fetchNeonJwtToken(client, neonAuthUrl));
     return () => {
       registerTokenRefresher(null);
     };
@@ -168,13 +170,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (resolvedNeonUrl) {
         try {
           const client = getNeonAuthClient(resolvedNeonUrl);
-          registerTokenRefresher(async () => {
-            const res = await client.token();
-            return res.data?.token ?? null;
+          registerTokenRefresher(() => fetchNeonJwtToken(client, resolvedNeonUrl));
+          const sessionRes = await client.getSession({
+            fetchOptions: { headers: { "X-Force-Fetch": "1" } },
           });
-          const sessionRes = await client.getSession();
           if (!cancelled && sessionRes.data?.session) {
-            await hydrateNeonUser(client);
+            await hydrateNeonUser(client, resolvedNeonUrl);
           }
         } catch {
           if (!cancelled) {
@@ -289,7 +290,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const verifyEmailOtp = useCallback(
-    async (email: string, otp: string) => {
+    async (email: string, otp: string): Promise<"signed_in" | "needs_signin"> => {
       const client = getActiveNeonClient();
       const res = await client.emailOtp.verifyEmail({
         email: email.trim().toLowerCase(),
@@ -299,9 +300,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error(formatAuthError(res.error, "Invalid or expired verification code."));
       }
       const hydrated = await hydrateNeonUser(client);
-      if (!hydrated) {
-        throw new Error("Email verified! Please sign in with your password.");
-      }
+      return hydrated ? "signed_in" : "needs_signin";
     },
     [getActiveNeonClient, hydrateNeonUser],
   );
@@ -345,6 +344,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       if (neonAuthUrl) {
+        clearCapturedNeonJwt(neonAuthUrl);
         const client = getActiveNeonClient();
         await client.signOut();
       } else {
@@ -364,6 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logoutAll = useCallback(async () => {
     try {
       if (neonAuthUrl) {
+        clearCapturedNeonJwt(neonAuthUrl);
         const client = getActiveNeonClient();
         await client.revokeSessions();
         await client.signOut();

@@ -22,6 +22,11 @@ const mockClient = {
 vi.mock("../features/auth/neonAuthClient.js", () => ({
   getEnvNeonAuthUrl: () => "",
   getNeonAuthClient: () => mockClient,
+  clearCapturedNeonJwt: vi.fn(),
+  fetchNeonJwtToken: async (client: typeof mockClient) => {
+    const res = (await client.token()) as { data?: { token?: string } | null };
+    return res?.data?.token ?? null;
+  },
 }));
 
 const BASE = "http://localhost:5173";
@@ -71,7 +76,7 @@ describe("Neon Auth signup and email verification UI", () => {
       data: { status: true, user: { id: "n1", email: "newuser@example.com", emailVerified: true } },
       error: null,
     });
-    mockClient.token.mockResolvedValue({ data: { token: "eddsa.neon.jwt" }, error: null });
+    mockClient.token.mockResolvedValue({ data: { token: "eyJhbGciOiJFZERTQSJ9.eyJzdWIiOiJuMSJ9.sig" }, error: null });
 
     render(
       <MemoryRouter initialEntries={["/login"]}>

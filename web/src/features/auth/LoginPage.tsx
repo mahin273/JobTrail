@@ -113,7 +113,13 @@ export function LoginPage() {
     setInfoMsg(null);
     setSubmitting(true);
     try {
-      await verifyEmailOtp(verifyEmailAddr, otp);
+      const outcome = await verifyEmailOtp(verifyEmailAddr, otp);
+      if (outcome === "needs_signin") {
+        setEmail(verifyEmailAddr);
+        setVerifyEmailAddr(null);
+        setTab("signin");
+        setInfoMsg("Email verified! Please sign in with your password.");
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Invalid or expired verification code.");
     } finally {
