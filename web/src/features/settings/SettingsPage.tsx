@@ -293,6 +293,10 @@ export function SettingsPage() {
       {/* Personal Access Tokens */}
       <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
         <h2 className="text-sm font-semibold">Extension personal access tokens</h2>
+        <p className="text-xs text-[#A1A1AA]">
+          Or use the <a href="/capture" className="text-[#B7F34A] underline">/capture</a> page
+          directly as a PWA share target or bookmarklet.
+        </p>
         <form onSubmit={handleCreateToken} className="flex gap-2">
           <input
             value={tokenName}

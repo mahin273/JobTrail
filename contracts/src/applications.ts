@@ -281,3 +281,32 @@ export const TimelineResponseSchema = z.object({
 export const BulkResultResponseSchema = z.object({
   updated: z.number().int(),
 });
+
+export const CaptureApplicationRequestSchema = z
+  .object({
+    ...ApplicationBaseFields,
+    status: ApplicationStatusSchema.default("wishlist"),
+    force: z.boolean().default(false),
+    html_snippet: z.string().max(100000).optional(),
+  })
+  .strict()
+  .superRefine((val, ctx) => {
+    if (!val.company && !val.company_id) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["company"],
+        message: "company or company_id is required",
+      });
+    }
+    if (
+      val.salary_min != null &&
+      val.salary_max != null &&
+      val.salary_min > val.salary_max
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["salary_max"],
+        message: "must be >= salary_min",
+      });
+    }
+  });
