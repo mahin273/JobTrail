@@ -109,7 +109,7 @@ export function TablePage() {
   };
 
   return (
-    <div className="max-w-7xl space-y-5">
+    <div className="mx-auto w-full max-w-7xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Applications</h1>

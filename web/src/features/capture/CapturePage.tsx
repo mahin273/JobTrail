@@ -61,7 +61,7 @@ export function CapturePage() {
   };
 
   return (
-    <div className="max-w-lg space-y-4">
+    <div className="mx-auto w-full max-w-2xl space-y-4">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Quick Capture</h1>
         <p className="text-xs text-[#A1A1AA]">

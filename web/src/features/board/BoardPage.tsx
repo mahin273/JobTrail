@@ -131,7 +131,7 @@ export function BoardPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-[1680px] space-y-5">
       <div aria-live="polite" className="sr-only">
         {liveAnnouncement}
       </div>
