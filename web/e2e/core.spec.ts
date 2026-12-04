@@ -224,4 +224,38 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await closeAuthedContext(context);
     }
   });
+
+  test("10. Calendar Month/Week/Agenda shows interviews & reminders and schedules reminder", async ({
+    browser,
+  }) => {
+    const { context, page } = await openAuthedPage(browser);
+    try {
+      await page.getByRole("link", { name: "Calendar", exact: true }).click();
+      await expect(page).toHaveURL(/\/calendar$/);
+
+      // Month view renders weekday headers and switcher tabs
+      await expect(page.getByText("Sun")).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Month" })).toBeVisible();
+
+      // Agenda view lists scheduled interview and open reminders from earlier steps
+      await page.getByRole("tab", { name: "Agenda" }).click();
+      await expect(page).toHaveURL(/view=agenda/);
+      await expect(page.getByText(/Acme Cloud/).first()).toBeVisible();
+
+      // Week view works cleanly
+      await page.getByRole("tab", { name: "Week" }).click();
+      await expect(page).toHaveURL(/view=week/);
+
+      // Schedule a reminder directly from Calendar
+      await page.getByRole("button", { name: "Add reminder" }).click();
+      await page.getByPlaceholder("Follow up with recruiter").fill("Check interview notes");
+      await page.getByRole("button", { name: "Save reminder" }).click();
+      await expect(page.getByText("Reminder scheduled")).toBeVisible();
+
+      await page.getByRole("tab", { name: "Agenda" }).click();
+      await expect(page.getByText("Check interview notes")).toBeVisible();
+    } finally {
+      await closeAuthedContext(context);
+    }
+  });
 });
