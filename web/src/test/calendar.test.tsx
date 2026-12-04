@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MotionConfig } from "framer-motion";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { MemoryRouter } from "react-router-dom";
@@ -225,15 +226,17 @@ describe("CalendarPage", () => {
   it("renders Month, Week, and Agenda views with interviews, deadlines, and reminders", async () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
-      <QueryClientProvider client={qc}>
-        <MemoryRouter initialEntries={["/calendar"]}>
-          <AuthProvider>
-            <ToastProvider>
-              <CalendarPage />
-            </ToastProvider>
-          </AuthProvider>
-        </MemoryRouter>
-      </QueryClientProvider>,
+      <MotionConfig reducedMotion="always">
+        <QueryClientProvider client={qc}>
+          <MemoryRouter initialEntries={["/calendar"]}>
+            <AuthProvider>
+              <ToastProvider>
+                <CalendarPage />
+              </ToastProvider>
+            </AuthProvider>
+          </MemoryRouter>
+        </QueryClientProvider>
+      </MotionConfig>,
     );
 
     await waitFor(() => {
@@ -244,12 +247,13 @@ describe("CalendarPage", () => {
     // Switch to Week view
     const user = userEvent.setup();
     await user.click(screen.getByRole("tab", { name: "Week" }));
-    await waitFor(() => {
-      expect(screen.getAllByText("Follow up — Northstar Cloud").length).toBeGreaterThan(0);
-    });
+    await screen.findAllByText("Free");
 
-    // Switch to Agenda view and mark reminder done
+    // Switch to Agenda view and mark reminder done once transition completes
     await user.click(screen.getByRole("tab", { name: "Agenda" }));
+    await waitFor(() => {
+      expect(screen.queryAllByText("Free")).toHaveLength(0);
+    });
     const doneBtn = await screen.findByRole("button", { name: "Done" });
     await user.click(doneBtn);
     await waitFor(() => expect(doneCalls).toBe(1));

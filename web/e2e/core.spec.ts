@@ -264,7 +264,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Track every application\. Miss zero follow-ups\./i }),
+      page.getByRole("heading", { name: /The operating system for a disciplined job search\./i }),
     ).toBeVisible({ timeout: 15_000 });
     await page.getByRole("link", { name: /Sign in to workspace/i }).click();
     await expect(page).toHaveURL(/\/login$/);

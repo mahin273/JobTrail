@@ -24,7 +24,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 describe("LandingPage", () => {
-  it("renders public hero, interactive preview tabs, workflow steps, and Sign in CTA", async () => {
+  it("renders SaaS landing page sections, interactive preview tabs, workflow steps, and Sign in CTA", async () => {
     render(
       <MemoryRouter initialEntries={["/welcome"]}>
         <AuthProvider>
@@ -34,16 +34,16 @@ describe("LandingPage", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Track every application\. Miss zero follow-ups\./i }),
+      screen.getByRole("heading", { name: /The operating system for a disciplined job search\./i }),
     ).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("tab", { name: /Calendar & ICS/i }));
+    await user.click(screen.getByRole("tab", { name: "Calendar" }));
     await waitFor(() => {
-      expect(screen.getByText("Timezone-aware rounds")).toBeInTheDocument();
+      expect(screen.getByText("Timezone-accurate rounds")).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole("tab", { name: /3\. Prepare/i }));
+    await user.click(screen.getByRole("tab", { name: /03 · Prepare/i }));
     await waitFor(() => {
       expect(
         screen.getByText("Interviews, deadlines, contacts, and resume versions together"),
