@@ -49,10 +49,43 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint -w web && npm run typecheck -w web
-      - run: npm test -w web -- --run
-      - run: npm run build -w web
+      - run: npm run lint -w web -w extension && npm run typecheck -w web -w extension
+      - run: npm test -w contracts -w web -w extension -- --run
+      - run: npm run build -w web -w extension
       - run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    needs: [backend, web]
+    if: github.ref == 'refs/heads/main' || contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: jobtrail_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/jobtrail_test?sslmode=disable
+      MIGRATE_DATABASE_URL: postgres://postgres:postgres@localhost:5432/jobtrail_test?sslmode=disable
+      APP_ENV: local
+      PUBLIC_BASE_URL: http://127.0.0.1:4173
+      API_ORIGIN: http://127.0.0.1:8080
+      JWT_SECRET: ci-test-jwt-secret-must-be-at-least-32-chars-long
+      CRON_SECRET: ci-test-cron-secret-must-be-at-least-32-chars-long
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build -w backend -w web
+      - run: npm run e2e -w web
 
   secrets-scan:
     runs-on: ubuntu-latest

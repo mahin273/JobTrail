@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: jobtrail-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: AUTO_MIGRATE
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOW_SIGNUP
+        value: "false"
+      - key: DB_MAX_CONNS
+        value: "5"
+      - key: DATABASE_URL
+        sync: false
+      - key: MIGRATE_DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: API_ORIGIN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
