@@ -18,7 +18,10 @@ import {
   securityHeadersMiddleware,
 } from "./http/middleware.js";
 import { createLogger, type Logger } from "./logger/logger.js";
+import { registerApplicationRoutes } from "./modules/applications/routes.js";
 import { registerAuthRoutes } from "./modules/auth/routes.js";
+import { registerCompanyRoutes } from "./modules/companies/routes.js";
+import { registerTagRoutes } from "./modules/tags/routes.js";
 import { registerUserRoutes } from "./modules/users/routes.js";
 import { InMemoryRateLimiter } from "./ratelimit/limiter.js";
 
@@ -152,6 +155,9 @@ export function createApp(deps: AppDeps) {
 
   registerAuthRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerUserRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerCompanyRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerTagRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerApplicationRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
 
   app.doc("/api/v1/openapi.json", {
     openapi: "3.1.0",

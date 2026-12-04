@@ -2,7 +2,10 @@ import { Kysely, PostgresDialect, type Transaction } from "kysely";
 import pg from "pg";
 import type { DB } from "./types.js";
 
-const { Pool } = pg;
+const { Pool, types } = pg;
+
+// Return PostgreSQL `date` (OID 1082) as verbatim YYYY-MM-DD strings instead of local-TZ JS Dates
+types.setTypeParser(1082, (val: string) => val);
 
 export function createPool(connectionString: string, maxConns = 5): pg.Pool {
   const pool = new Pool({

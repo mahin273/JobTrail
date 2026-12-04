@@ -1446,3 +1446,4909 @@ paths:
                     format: uri
                 required:
                   - calendar_url
+  /api/v1/companies:
+    get:
+      tags:
+        - Companies
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: integer
+            nullable: true
+            minimum: 0
+            default: 0
+          required: false
+          name: offset
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: q
+          in: query
+      responses:
+        "200":
+          description: List companies
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        website:
+                          type: string
+                        careers_url:
+                          type: string
+                        location:
+                          type: string
+                        notes:
+                          type: string
+                        application_count:
+                          type: integer
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - website
+                        - careers_url
+                        - location
+                        - notes
+                        - created_at
+                        - updated_at
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+                required:
+                  - items
+                  - total
+                  - limit
+                  - offset
+    post:
+      tags:
+        - Companies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                website:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                careers_url:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                location:
+                  type: string
+                  maxLength: 200
+                  default: ""
+                notes:
+                  type: string
+                  maxLength: 10000
+                  default: ""
+              required:
+                - name
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created company
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  website:
+                    type: string
+                  careers_url:
+                    type: string
+                  location:
+                    type: string
+                  notes:
+                    type: string
+                  application_count:
+                    type: integer
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - website
+                  - careers_url
+                  - location
+                  - notes
+                  - created_at
+                  - updated_at
+        "409":
+          description: Duplicate company name
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/companies/{id}:
+    get:
+      tags:
+        - Companies
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Company detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  website:
+                    type: string
+                  careers_url:
+                    type: string
+                  location:
+                    type: string
+                  notes:
+                    type: string
+                  application_count:
+                    type: integer
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - website
+                  - careers_url
+                  - location
+                  - notes
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    patch:
+      tags:
+        - Companies
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                website:
+                  type: string
+                  maxLength: 2048
+                careers_url:
+                  type: string
+                  maxLength: 2048
+                location:
+                  type: string
+                  maxLength: 200
+                notes:
+                  type: string
+                  maxLength: 10000
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated company
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  website:
+                    type: string
+                  careers_url:
+                    type: string
+                  location:
+                    type: string
+                  notes:
+                    type: string
+                  application_count:
+                    type: integer
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - website
+                  - careers_url
+                  - location
+                  - notes
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Companies
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Deleted company
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "409":
+          description: Has applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/tags:
+    get:
+      tags:
+        - Tags
+      responses:
+        "200":
+          description: List tags
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                required:
+                  - items
+    post:
+      tags:
+        - Tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                color:
+                  type: string
+                  enum:
+                    - slate
+                    - blue
+                    - cyan
+                    - violet
+                    - amber
+                    - green
+                    - emerald
+                    - red
+                    - pink
+                    - orange
+                  default: slate
+              required:
+                - name
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created tag
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  color:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - color
+        "409":
+          description: Tag already exists
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/tags/{id}:
+    patch:
+      tags:
+        - Tags
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                color:
+                  type: string
+                  enum:
+                    - slate
+                    - blue
+                    - cyan
+                    - violet
+                    - amber
+                    - green
+                    - emerald
+                    - red
+                    - pink
+                    - orange
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated tag
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  name:
+                    type: string
+                  color:
+                    type: string
+                required:
+                  - id
+                  - name
+                  - color
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Tags
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Deleted tag
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/duplicates:
+    get:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            maxLength: 2048
+          required: false
+          name: job_url
+          in: query
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: company
+          in: query
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: title
+          in: query
+      responses:
+        "200":
+          description: Potential duplicate applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        reason:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - id
+                        - reason
+                        - title
+                        - company
+                        - applied_on
+                required:
+                  - matches
+  /api/v1/applications/bulk:
+    post:
+      tags:
+        - Applications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  minItems: 1
+                  maxItems: 200
+                action:
+                  type: string
+                  enum:
+                    - archive
+                    - unarchive
+                    - status
+                    - add_tag
+                    - remove_tag
+                payload:
+                  type: object
+                  properties:
+                    status:
+                      type: string
+                      enum:
+                        - wishlist
+                        - applied
+                        - screening
+                        - assessment
+                        - interviewing
+                        - offer
+                        - accepted
+                        - rejected
+                        - withdrawn
+                        - ghosted
+                    tag:
+                      type: string
+                      minLength: 1
+                      maxLength: 40
+                    tag_id:
+                      type: string
+                      format: uuid
+                  additionalProperties: false
+              required:
+                - ids
+                - action
+              additionalProperties: false
+      responses:
+        "200":
+          description: Bulk action completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: integer
+                required:
+                  - updated
+        "400":
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications:
+    get:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: integer
+            nullable: true
+            minimum: 0
+            default: 0
+          required: false
+          name: offset
+          in: query
+        - schema:
+            anyOf:
+              - type: string
+                enum:
+                  - wishlist
+                  - applied
+                  - screening
+                  - assessment
+                  - interviewing
+                  - offer
+                  - accepted
+                  - rejected
+                  - withdrawn
+                  - ghosted
+              - type: array
+                items:
+                  type: string
+                  enum:
+                    - wishlist
+                    - applied
+                    - screening
+                    - assessment
+                    - interviewing
+                    - offer
+                    - accepted
+                    - rejected
+                    - withdrawn
+                    - ghosted
+          required: false
+          name: status
+          in: query
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: q
+          in: query
+        - schema:
+            type: string
+            maxLength: 40
+          required: false
+          name: source
+          in: query
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 3
+          required: false
+          name: priority
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: company_id
+          in: query
+        - schema:
+            type: string
+            maxLength: 40
+          required: false
+          name: tag
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+          required: false
+          name: applied_from
+          in: query
+        - schema:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+          required: false
+          name: applied_to
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: has_interview
+          in: query
+        - schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+          required: false
+          name: stale
+          in: query
+        - schema:
+            type: string
+            enum:
+              - exclude
+              - only
+              - include
+            default: exclude
+          required: false
+          name: archived
+          in: query
+        - schema:
+            type: string
+            enum:
+              - updated_at
+              - -updated_at
+              - applied_on
+              - -applied_on
+              - company
+              - -company
+              - priority
+              - -priority
+              - deadline_on
+              - -deadline_on
+            default: -updated_at
+          required: false
+          name: sort
+          in: query
+      responses:
+        "200":
+          description: List applications (summary fields only)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        company:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            name:
+                              type: string
+                          required:
+                            - id
+                            - name
+                        company_name_snapshot:
+                          type: string
+                        title:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                            - wishlist
+                            - applied
+                            - screening
+                            - assessment
+                            - interviewing
+                            - offer
+                            - accepted
+                            - rejected
+                            - withdrawn
+                            - ghosted
+                        source:
+                          type: string
+                        job_url:
+                          type: string
+                        location:
+                          type: string
+                        work_mode:
+                          type: string
+                          nullable: true
+                          enum:
+                            - onsite
+                            - hybrid
+                            - remote
+                            - null
+                        employment_type:
+                          type: string
+                          nullable: true
+                          enum:
+                            - full_time
+                            - part_time
+                            - contract
+                            - internship
+                            - other
+                            - null
+                        salary_min:
+                          type: number
+                          nullable: true
+                        salary_max:
+                          type: number
+                          nullable: true
+                        salary_currency:
+                          type: string
+                          nullable: true
+                        salary_period:
+                          type: string
+                          nullable: true
+                          enum:
+                            - hour
+                            - month
+                            - year
+                            - null
+                        priority:
+                          type: integer
+                        applied_on:
+                          type: string
+                          nullable: true
+                        deadline_on:
+                          type: string
+                          nullable: true
+                        resume_document_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        cover_letter_document_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        outcome_reason:
+                          type: string
+                        closed_at:
+                          type: string
+                          nullable: true
+                        last_activity_at:
+                          type: string
+                        archived_at:
+                          type: string
+                          nullable: true
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: string
+                                format: uuid
+                              name:
+                                type: string
+                              color:
+                                type: string
+                            required:
+                              - id
+                              - name
+                              - color
+                        next_reminder:
+                          type: object
+                          nullable: true
+                          properties:
+                            id:
+                              type: string
+                              format: uuid
+                            kind:
+                              type: string
+                            title:
+                              type: string
+                            due_at:
+                              type: string
+                          required:
+                            - id
+                            - kind
+                            - title
+                            - due_at
+                      required:
+                        - id
+                        - company
+                        - company_name_snapshot
+                        - title
+                        - status
+                        - source
+                        - job_url
+                        - location
+                        - work_mode
+                        - employment_type
+                        - salary_min
+                        - salary_max
+                        - salary_currency
+                        - salary_period
+                        - priority
+                        - applied_on
+                        - deadline_on
+                        - resume_document_id
+                        - cover_letter_document_id
+                        - outcome_reason
+                        - closed_at
+                        - last_activity_at
+                        - archived_at
+                        - created_at
+                        - updated_at
+                        - tags
+                        - next_reminder
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+                required:
+                  - items
+                  - total
+                  - limit
+                  - offset
+    post:
+      tags:
+        - Applications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                company_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                status:
+                  type: string
+                  enum:
+                    - wishlist
+                    - applied
+                    - screening
+                    - assessment
+                    - interviewing
+                    - offer
+                    - accepted
+                    - rejected
+                    - withdrawn
+                    - ghosted
+                  default: applied
+                source:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                  default: other
+                job_url:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                location:
+                  type: string
+                  maxLength: 200
+                  default: ""
+                work_mode:
+                  type: string
+                  nullable: true
+                  enum:
+                    - onsite
+                    - hybrid
+                    - remote
+                    - null
+                employment_type:
+                  type: string
+                  nullable: true
+                  enum:
+                    - full_time
+                    - part_time
+                    - contract
+                    - internship
+                    - other
+                    - null
+                salary_min:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_max:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_currency:
+                  type: string
+                  nullable: true
+                  pattern: ^[A-Za-z]{3}$
+                salary_period:
+                  type: string
+                  nullable: true
+                  enum:
+                    - hour
+                    - month
+                    - year
+                    - null
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 3
+                  default: 2
+                applied_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                deadline_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                job_description:
+                  type: string
+                  maxLength: 60000
+                  default: ""
+                resume_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                cover_letter_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                tags:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                  maxItems: 30
+              required:
+                - title
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created application
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "400":
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Referenced entity not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}:
+    get:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: expand
+          in: query
+      responses:
+        "200":
+          description: Application detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    patch:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company_id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                source:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                job_url:
+                  type: string
+                  maxLength: 2048
+                location:
+                  type: string
+                  maxLength: 200
+                work_mode:
+                  type: string
+                  nullable: true
+                  enum:
+                    - onsite
+                    - hybrid
+                    - remote
+                    - null
+                employment_type:
+                  type: string
+                  nullable: true
+                  enum:
+                    - full_time
+                    - part_time
+                    - contract
+                    - internship
+                    - other
+                    - null
+                salary_min:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_max:
+                  type: number
+                  nullable: true
+                  minimum: 0
+                  maximum: 1000000000
+                salary_currency:
+                  type: string
+                  nullable: true
+                  pattern: ^[A-Za-z]{3}$
+                salary_period:
+                  type: string
+                  nullable: true
+                  enum:
+                    - hour
+                    - month
+                    - year
+                    - null
+                priority:
+                  type: integer
+                  minimum: 1
+                  maximum: 3
+                applied_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                deadline_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+                job_description:
+                  type: string
+                  maxLength: 60000
+                resume_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                cover_letter_document_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                outcome_reason:
+                  type: string
+                  maxLength: 500
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "400":
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+        - schema:
+            type: string
+          required: false
+          name: confirm
+          in: query
+      responses:
+        "200":
+          description: Application permanently deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "400":
+          description: Missing confirm=true
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/status:
+    post:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                to:
+                  type: string
+                  enum:
+                    - wishlist
+                    - applied
+                    - screening
+                    - assessment
+                    - interviewing
+                    - offer
+                    - accepted
+                    - rejected
+                    - withdrawn
+                    - ghosted
+                occurred_at:
+                  type: string
+                  format: date-time
+                note:
+                  type: string
+                  maxLength: 1000
+                  default: ""
+                outcome_reason:
+                  type: string
+                  maxLength: 500
+              required:
+                - to
+              additionalProperties: false
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/archive:
+    post:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Application archived
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/unarchive:
+    post:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Application unarchived
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/touch:
+    post:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Application touched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      name:
+                        type: string
+                    required:
+                      - id
+                      - name
+                  company_name_snapshot:
+                    type: string
+                  title:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                      - wishlist
+                      - applied
+                      - screening
+                      - assessment
+                      - interviewing
+                      - offer
+                      - accepted
+                      - rejected
+                      - withdrawn
+                      - ghosted
+                  source:
+                    type: string
+                  job_url:
+                    type: string
+                  location:
+                    type: string
+                  work_mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - onsite
+                      - hybrid
+                      - remote
+                      - null
+                  employment_type:
+                    type: string
+                    nullable: true
+                    enum:
+                      - full_time
+                      - part_time
+                      - contract
+                      - internship
+                      - other
+                      - null
+                  salary_min:
+                    type: number
+                    nullable: true
+                  salary_max:
+                    type: number
+                    nullable: true
+                  salary_currency:
+                    type: string
+                    nullable: true
+                  salary_period:
+                    type: string
+                    nullable: true
+                    enum:
+                      - hour
+                      - month
+                      - year
+                      - null
+                  priority:
+                    type: integer
+                  applied_on:
+                    type: string
+                    nullable: true
+                  deadline_on:
+                    type: string
+                    nullable: true
+                  resume_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  cover_letter_document_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  outcome_reason:
+                    type: string
+                  closed_at:
+                    type: string
+                    nullable: true
+                  last_activity_at:
+                    type: string
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                  next_reminder:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      kind:
+                        type: string
+                      title:
+                        type: string
+                      due_at:
+                        type: string
+                    required:
+                      - id
+                      - kind
+                      - title
+                      - due_at
+                  job_description:
+                    type: string
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        application_id:
+                          type: string
+                          format: uuid
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - code
+                        - application_id
+                        - title
+                        - company
+                        - applied_on
+                  resume_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  cover_letter_document:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: string
+                        format: uuid
+                      label:
+                        type: string
+                      url:
+                        type: string
+                    required:
+                      - id
+                      - label
+                      - url
+                  contacts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                  events:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                  notes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        body:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - body
+                        - created_at
+                        - updated_at
+                  interviews:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                  reminders:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties:
+                        nullable: true
+                required:
+                  - id
+                  - company
+                  - company_name_snapshot
+                  - title
+                  - status
+                  - source
+                  - job_url
+                  - location
+                  - work_mode
+                  - employment_type
+                  - salary_min
+                  - salary_max
+                  - salary_currency
+                  - salary_period
+                  - priority
+                  - applied_on
+                  - deadline_on
+                  - resume_document_id
+                  - cover_letter_document_id
+                  - outcome_reason
+                  - closed_at
+                  - last_activity_at
+                  - archived_at
+                  - created_at
+                  - updated_at
+                  - tags
+                  - next_reminder
+                  - job_description
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/events:
+    get:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Merged status + activity timeline
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          enum:
+                            - status
+                            - activity
+                        kind:
+                          type: string
+                        from_status:
+                          type: string
+                          nullable: true
+                        to_status:
+                          type: string
+                          nullable: true
+                        summary:
+                          type: string
+                        note:
+                          type: string
+                        occurred_at:
+                          type: string
+                      required:
+                        - id
+                        - type
+                        - kind
+                        - summary
+                        - occurred_at
+                required:
+                  - items
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/tags:
+    put:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tag_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                  maxItems: 30
+                tags:
+                  type: array
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                  maxItems: 30
+              additionalProperties: false
+      responses:
+        "200":
+          description: Tags replaced
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        color:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - color
+                required:
+                  - items
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/notes:
+    post:
+      tags:
+        - Notes
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+              required:
+                - body
+              additionalProperties: false
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    format: uuid
+                  body:
+                    type: string
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - body
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/notes/{noteId}:
+    patch:
+      tags:
+        - Notes
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: noteId
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  minLength: 1
+                  maxLength: 10000
+              required:
+                - body
+              additionalProperties: false
+      responses:
+        "200":
+          description: Note updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    format: uuid
+                  body:
+                    type: string
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - body
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Notes
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: noteId
+          in: path
+      responses:
+        "200":
+          description: Note deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
