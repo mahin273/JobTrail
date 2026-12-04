@@ -1,5 +1,5 @@
 const PALETTE = [
-  "from-lime-400/20 to-emerald-500/10 text-[#B7F34A] border-[#B7F34A]/25",
+  "from-zinc-400/15 to-zinc-700/10 text-zinc-100 border-zinc-700",
   "from-sky-400/20 to-blue-500/10 text-sky-300 border-sky-400/25",
   "from-violet-400/20 to-purple-500/10 text-violet-300 border-violet-400/25",
   "from-amber-400/20 to-orange-500/10 text-amber-300 border-amber-400/25",

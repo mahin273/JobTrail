@@ -30,7 +30,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-300 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-[#B7F34A] data-[state=active]:text-black data-[state=active]:font-semibold",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-300 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-zinc-50 data-[state=active]:text-zinc-950 data-[state=active]:font-semibold",
         className,
       )}
       {...props}

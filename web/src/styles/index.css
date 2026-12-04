@@ -9,7 +9,7 @@
   --text: #fafafa;
   --text-2: #a1a1aa;
   --muted: #71717a;
-  --accent: #b7f34a;
+  --accent: #fafafa;
   --info: #60a5fa;
   --warning: #fbbf24;
   --danger: #f87171;
@@ -93,8 +93,8 @@ pre,
 }
 
 .jt-btn-primary {
-  background-color: #b7f34a;
-  color: #000000;
+  background-color: #fafafa;
+  color: #09090b;
   font-weight: 600;
   transition:
     background-color 150ms ease,
@@ -103,7 +103,7 @@ pre,
 }
 
 .jt-btn-primary:hover:not(:disabled) {
-  background-color: #c7f76c;
+  background-color: #ffffff;
 }
 
 .jt-btn-primary:active:not(:disabled) {

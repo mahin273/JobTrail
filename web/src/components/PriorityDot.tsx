@@ -5,7 +5,7 @@ export function PriorityDot({ priority }: { priority: number }) {
     priority === 1
       ? {
           label: "P1",
-          dot: "bg-[#B7F34A]",
+          dot: "bg-amber-400",
           variant: "accent" as const,
           cls: "",
         }

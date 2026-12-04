@@ -67,7 +67,7 @@ export function CalendarPage() {
   return (
     <div className="w-full space-y-5">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-[#B7F34A]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-zinc-100">
           <CalendarIcon className="h-4 w-4" />
         </span>
         <div>
@@ -96,7 +96,7 @@ export function CalendarPage() {
                     </Badge>
                     <Link
                       to={`/applications/${item.appId}`}
-                      className="text-sm font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
+                      className="text-sm font-medium text-[#FAFAFA] hover:underline"
                     >
                       {item.title}
                     </Link>
@@ -111,7 +111,7 @@ export function CalendarPage() {
                       href={item.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
+                      className="inline-flex items-center gap-1 text-zinc-100 hover:underline"
                     >
                       Join <ExternalLink className="h-3 w-3" />
                     </a>

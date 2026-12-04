@@ -59,7 +59,7 @@ const NAV_GROUPS = [
 
 function BrandMark() {
   return (
-    <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-[#B7F34A]">
+    <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-zinc-100">
       <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
         <path
           d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
@@ -288,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         )}
                         <Icon
                           className={`relative z-10 h-4 w-4 shrink-0 transition-colors ${
-                            isActive ? "text-[#B7F34A]" : "text-zinc-500 group-hover:text-zinc-300"
+                            isActive ? "text-zinc-50" : "text-zinc-500 group-hover:text-zinc-300"
                           }`}
                         />
                         <span className="relative z-10">{label}</span>
@@ -303,7 +303,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="rounded-md border border-zinc-800/90 bg-zinc-950 p-3 text-[11px] text-zinc-400">
             <div className="flex items-center justify-between">
               <span className="font-medium text-zinc-200">Timezone</span>
-              <span className="font-mono text-[10px] text-[#B7F34A]">
+              <span className="font-mono text-[10px] text-zinc-200">
                 {user?.timezone ?? "UTC"}
               </span>
             </div>
@@ -355,7 +355,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           className={({ isActive }) =>
                             `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${
                               isActive
-                                ? "border border-zinc-800 bg-zinc-900 text-[#B7F34A]"
+                                ? "border border-zinc-800 bg-zinc-900 text-zinc-50"
                                 : "text-zinc-400 hover:bg-zinc-950 hover:text-zinc-100"
                             }`
                           }

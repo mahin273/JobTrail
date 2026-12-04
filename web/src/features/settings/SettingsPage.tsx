@@ -288,7 +288,7 @@ export function SettingsPage() {
                   </Button>
                 </div>
                 {calendarUrl && (
-                  <code className="mt-2 block break-all rounded-md border border-zinc-800 bg-black p-2.5 text-xs text-[#B7F34A]">
+                  <code className="mt-2 block break-all rounded-md border border-zinc-800 bg-black p-2.5 text-xs text-zinc-100">
                     {calendarUrl}
                   </code>
                 )}
@@ -322,7 +322,7 @@ export function SettingsPage() {
                       <strong>@{telegramCode.bot_username || "your_jobtrail_bot"}</strong> within 15
                       minutes:
                     </p>
-                    <code className="block font-mono text-[#B7F34A]">/start {telegramCode.code}</code>
+                    <code className="block font-mono text-zinc-100">/start {telegramCode.code}</code>
                   </div>
                 )}
               </div>
@@ -333,7 +333,7 @@ export function SettingsPage() {
             <CardHeader>
               <CardTitle>Extension personal access tokens</CardTitle>
               <p className="text-xs text-zinc-400">
-                Or use the <a href="/capture" className="text-[#B7F34A] underline">/capture</a> page
+                Or use the <a href="/capture" className="text-zinc-100 underline">/capture</a> page
                 directly as a PWA share target or bookmarklet.
               </p>
             </CardHeader>

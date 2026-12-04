@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 t.variant === "error"
                   ? "border-red-500/40 bg-zinc-950 text-red-100"
                   : t.variant === "success"
-                    ? "border-[#B7F34A]/40 bg-zinc-950 text-[#FAFAFA]"
+                    ? "border-emerald-500/40 bg-zinc-950 text-[#FAFAFA]"
                     : "border-zinc-800 bg-zinc-950 text-[#FAFAFA]"
               }`}
             >
@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {t.variant === "error" ? (
                   <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
                 ) : t.variant === "success" ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B7F34A]" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                 ) : (
                   <Info className="h-4 w-4 shrink-0 text-sky-400" />
                 )}
@@ -74,7 +74,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       t.onAction?.();
                       dismiss(t.id);
                     }}
-                    className="rounded bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-[#B7F34A] hover:bg-zinc-800"
+                    className="rounded bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-zinc-100 hover:bg-zinc-800"
                   >
                     {t.actionLabel}
                   </button>

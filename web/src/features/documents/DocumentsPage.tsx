@@ -178,7 +178,7 @@ export function DocumentsPage() {
                     size="icon"
                     onClick={() => void toggleDefault(d)}
                     title="Toggle default"
-                    className={d.is_default ? "text-[#B7F34A]" : "text-zinc-400"}
+                    className={d.is_default ? "text-zinc-100" : "text-zinc-500"}
                   >
                     <Star className="h-4 w-4" />
                   </Button>

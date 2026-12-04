@@ -62,7 +62,7 @@ export function LoginPage() {
           <Card className="shadow-2xl">
             <CardHeader className="pb-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-black text-[#B7F34A]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-black text-zinc-100">
                   <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
                     <path
                       d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
@@ -147,7 +147,7 @@ export function LoginPage() {
           </Card>
 
           <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#B7F34A]/80" />
+            <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
             <span>Self-hosted · Argon2id + Rotating Session Cookies</span>
           </div>
         </motion.div>

@@ -168,7 +168,7 @@ export function ApplicationDetailPage() {
     return (
       <div className="rounded-xl border border-[#27272A] bg-[#111114] p-6 text-sm">
         <p className="text-[#A1A1AA]">Application not found or failed to load.</p>
-        <Link to="/applications" className="mt-3 inline-block text-[#B7F34A] hover:underline">
+        <Link to="/applications" className="mt-3 inline-block text-zinc-100 hover:underline">
           ← Back to applications
         </Link>
       </div>
@@ -439,7 +439,7 @@ export function ApplicationDetailPage() {
             </Button>
 
             {app.job_url && isSafeHttpUrl(app.job_url) && (
-              <Button variant="secondary" asChild className="text-[#B7F34A]">
+              <Button variant="secondary" asChild className="text-zinc-100">
                 <a href={app.job_url} target="_blank" rel="noopener noreferrer">
                   Open job link
                   <ExternalLink className="h-3 w-3" />
@@ -821,7 +821,7 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowAddInterview((v) => !v)}
-                className="text-xs text-[#B7F34A] hover:underline"
+                className="text-xs text-zinc-200 hover:text-white hover:underline"
               >
                 + Add
               </button>
@@ -869,7 +869,7 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowAddReminder((v) => !v)}
-                className="text-xs text-[#B7F34A] hover:underline"
+                className="text-xs text-zinc-200 hover:text-white hover:underline"
               >
                 + Add
               </button>
@@ -951,7 +951,7 @@ export function ApplicationDetailPage() {
                 <li key={ev.id} className="relative text-sm">
                   <span
                     className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#09090B] ${
-                      ev.type === "status" ? "bg-[#B7F34A]" : "bg-[#60A5FA]"
+                      ev.type === "status" ? "bg-zinc-100" : "bg-sky-400"
                     }`}
                   />
                   <div className="font-medium text-[#FAFAFA]">{ev.summary}</div>

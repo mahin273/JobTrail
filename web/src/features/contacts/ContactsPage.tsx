@@ -195,7 +195,7 @@ export function ContactsPage() {
                       href={ct.linkedin_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[#B7F34A] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs text-zinc-200 hover:text-white hover:underline"
                     >
                       LinkedIn <ExternalLink className="h-3 w-3" />
                     </a>

@@ -240,7 +240,7 @@ export function ApplicationFormModal({
                   <Link
                     to={`/applications/${m.id}`}
                     onClick={onClose}
-                    className="text-[#B7F34A] underline"
+                    className="text-zinc-100 underline"
                   >
                     Open it
                   </Link>

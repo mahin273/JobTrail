@@ -50,8 +50,8 @@ const STATUS_META: Record<
   offer: {
     label: "Offer",
     Icon: Gift,
-    classes: "bg-[#B7F34A]/12 text-[#B7F34A] border-[#B7F34A]/30",
-    dotColor: "bg-[#B7F34A]",
+    classes: "bg-emerald-400/10 text-emerald-300 border-emerald-400/30",
+    dotColor: "bg-emerald-400",
   },
   accepted: {
     label: "Accepted",

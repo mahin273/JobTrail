@@ -80,7 +80,7 @@ export function CapturePage() {
         <Alert variant="warning">
           <span>This job URL is already tracked.</span>
           <div className="flex gap-3">
-            <Link to={`/applications/${duplicateId}`} className="text-[#B7F34A] underline">
+            <Link to={`/applications/${duplicateId}`} className="text-zinc-100 underline">
               Open existing
             </Link>
             <Button variant="link" size="sm" onClick={() => void submitCapture(true)}>

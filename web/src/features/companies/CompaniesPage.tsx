@@ -146,7 +146,7 @@ export function CompaniesPage() {
                     </div>
                   </div>
                   <Link to={`/applications?q=${encodeURIComponent(c.name)}`}>
-                    <Badge variant="secondary" className="font-mono tabular-nums hover:border-[#B7F34A]/40 hover:text-[#B7F34A]">
+                    <Badge variant="secondary" className="font-mono tabular-nums hover:border-zinc-500 hover:text-zinc-100">
                       {c.application_count ?? 0} apps
                     </Badge>
                   </Link>
@@ -158,7 +158,7 @@ export function CompaniesPage() {
                       href={c.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
+                      className="inline-flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
                     >
                       Website <ExternalLink className="h-3 w-3" />
                     </a>
@@ -168,7 +168,7 @@ export function CompaniesPage() {
                       href={c.careers_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
+                      className="inline-flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
                     >
                       Careers <ExternalLink className="h-3 w-3" />
                     </a>

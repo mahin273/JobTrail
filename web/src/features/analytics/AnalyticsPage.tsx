@@ -102,7 +102,7 @@ export function AnalyticsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Analytics</h1>
           <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-zinc-400">
-            <Info className="h-3.5 w-3.5 text-[#B7F34A]" />
+            <Info className="h-3.5 w-3.5 text-zinc-300" />
             Historical ratios from recorded status events, not hiring probabilities.
           </p>
         </div>
@@ -142,7 +142,7 @@ export function AnalyticsPage() {
         <MetricCard
           label="Interview rate"
           value={s ? formatPct(s.interview_rate) : "—"}
-          icon={<Flame className="h-4 w-4 text-[#B7F34A]" />}
+          icon={<Flame className="h-4 w-4 text-zinc-100" />}
         />
         <MetricCard
           label="Median response"
@@ -178,7 +178,7 @@ export function AnalyticsPage() {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="reached" fill="#B7F34A" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="reached" fill="#FAFAFA" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -205,8 +205,8 @@ export function AnalyticsPage() {
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="applied" name="Applied" fill="#60A5FA" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="responses" name="Responses" fill="#B7F34A" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="applied" name="Applied" fill="#52525B" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="responses" name="Responses" fill="#FAFAFA" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -314,7 +314,7 @@ function EffectivenessTable({
                   <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-zinc-300">
                     {formatPct(r.responseRate)}
                   </TableCell>
-                  <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-[#B7F34A]">
+                  <TableCell className="px-2 py-2 font-mono text-xs tabular-nums text-zinc-100">
                     {formatPct(r.interviewRate)}
                   </TableCell>
                 </TableRow>

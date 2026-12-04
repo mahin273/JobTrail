@@ -291,7 +291,7 @@ function KanbanColumn({
       aria-label={`${getStatusLabel(status)} column`}
       className={`flex min-w-[250px] flex-1 shrink-0 flex-col rounded-lg border p-2.5 transition-colors ${
         isOver
-          ? "border-[#B7F34A]/60 bg-zinc-900/60"
+          ? "border-zinc-400 bg-zinc-900/60"
           : "border-zinc-800/90 bg-zinc-950"
       }`}
     >
@@ -364,7 +364,7 @@ function CardContentItem({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.16 }}
       className={`jt-card relative rounded-md bg-black p-3 text-left ${
-        isOverlay ? "border-[#B7F34A]/70 shadow-2xl ring-1 ring-[#B7F34A]/50" : ""
+        isOverlay ? "border-zinc-400 shadow-2xl ring-1 ring-zinc-400/50" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -373,7 +373,7 @@ function CardContentItem({
           <Link
             to={`/applications/${app.id}`}
             onPointerDown={(e) => e.stopPropagation()}
-            className="truncate text-xs font-semibold text-[#FAFAFA] hover:text-[#B7F34A]"
+            className="truncate text-xs font-semibold text-[#FAFAFA] hover:underline"
           >
             {app.company_name_snapshot}
           </Link>

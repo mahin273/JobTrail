@@ -19,7 +19,7 @@ export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () 
       <DialogContent className="max-w-sm">
         <DialogHeader className="border-b border-zinc-800 pb-3">
           <DialogTitle className="flex items-center gap-2 text-sm">
-            <Keyboard className="h-4 w-4 text-[#B7F34A]" />
+            <Keyboard className="h-4 w-4 text-zinc-100" />
             Keyboard shortcuts
           </DialogTitle>
         </DialogHeader>

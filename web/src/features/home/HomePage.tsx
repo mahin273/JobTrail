@@ -181,7 +181,7 @@ export function HomePage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Badge variant="secondary" className="gap-1.5">
-            <Sparkles className="h-3 w-3 text-[#B7F34A]" />
+            <Sparkles className="h-3 w-3 text-zinc-200" />
             Daily briefing
           </Badge>
           <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-[#FAFAFA]">
@@ -200,7 +200,7 @@ export function HomePage() {
               Analytics
             </Link>
           </Button>
-          <Button variant="outline" asChild className="text-[#B7F34A]">
+          <Button variant="outline" asChild className="text-zinc-100">
             <Link to="/board">
               Open board
               <ArrowRight className="h-3.5 w-3.5" />
@@ -219,7 +219,7 @@ export function HomePage() {
                 {user?.stale_after_days ?? 21}+ days.
               </span>
             </div>
-            <Button variant="outline" size="sm" asChild className="border-amber-500/30 text-[#B7F34A]">
+            <Button variant="outline" size="sm" asChild className="border-amber-500/30 text-amber-300">
               <Link to="/applications?stale=true">Review stale →</Link>
             </Button>
           </Alert>
@@ -262,7 +262,7 @@ export function HomePage() {
           value={offerCount}
           hint={offerCount > 0 ? "Active offers" : "Keep pushing"}
           accent={offerCount > 0}
-          icon={<Trophy className="h-4 w-4 text-[#B7F34A]" />}
+          icon={<Trophy className="h-4 w-4 text-emerald-400" />}
         />
       </motion.div>
 
@@ -325,14 +325,14 @@ export function HomePage() {
         <Card className="lg:col-span-6">
           <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
             <CardTitle className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 text-[#B7F34A]" />
+              <BellRing className="h-4 w-4 text-zinc-200" />
               Next actions
             </CardTitle>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setShowNewReminder((v) => !v)}
-              className="text-[#B7F34A]"
+              className="text-zinc-100"
             >
               <Plus className="h-3.5 w-3.5" />
               Reminder
@@ -431,7 +431,7 @@ export function HomePage() {
                 <CalendarClock className="h-4 w-4 text-amber-300" />
                 Upcoming interviews (7d)
               </CardTitle>
-              <Link to="/calendar" className="text-xs font-medium text-[#B7F34A] hover:underline">
+              <Link to="/calendar" className="text-xs font-medium text-zinc-200 hover:text-white hover:underline">
                 Calendar →
               </Link>
             </CardHeader>
@@ -558,7 +558,7 @@ function ReminderGroup({
           highlight === "danger"
             ? "text-red-400"
             : highlight === "accent"
-              ? "text-[#B7F34A]"
+              ? "text-zinc-100"
               : "text-zinc-400"
         }`}
       >
@@ -567,7 +567,7 @@ function ReminderGroup({
             highlight === "danger"
               ? "bg-red-400"
               : highlight === "accent"
-                ? "bg-[#B7F34A]"
+                ? "bg-zinc-100"
                 : "bg-sky-400"
           }`}
         />
@@ -589,7 +589,7 @@ function ReminderGroup({
                 {r.application_id ? (
                   <Link
                     to={`/applications/${r.application_id}`}
-                    className="font-medium text-[#FAFAFA] hover:text-[#B7F34A]"
+                    className="font-medium text-[#FAFAFA] hover:text-white hover:underline"
                   >
                     {r.title}
                   </Link>
@@ -656,7 +656,7 @@ function StatCard({
 }) {
   return (
     <motion.div variants={KPI_ITEM} whileHover={{ y: -2 }} transition={{ duration: 0.14 }}>
-      <Card className={accent ? "border-[#B7F34A]/40" : ""}>
+      <Card className={accent ? "border-emerald-500/40" : ""}>
         <CardContent className="p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-zinc-400">{label}</span>
@@ -666,7 +666,7 @@ function StatCard({
           </div>
           <div
             className={`mt-2 text-2xl font-semibold tracking-tight tabular-nums ${
-              accent ? "text-[#B7F34A]" : "text-[#FAFAFA]"
+              accent ? "text-emerald-400" : "text-[#FAFAFA]"
             }`}
           >
             {value}

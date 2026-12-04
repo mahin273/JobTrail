@@ -47,7 +47,7 @@ export function NotificationBell() {
             <motion.span
               initial={{ scale: 0.6 }}
               animate={{ scale: 1 }}
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B7F34A] px-1 text-[10px] font-bold text-black tabular-nums"
+              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-zinc-50 px-1 text-[10px] font-bold text-black tabular-nums"
             >
               {unread > 99 ? "99+" : unread}
             </motion.span>
@@ -63,7 +63,7 @@ export function NotificationBell() {
               variant="ghost"
               size="sm"
               onClick={() => void markAllRead()}
-              className="h-6 px-2 text-[11px] text-[#B7F34A]"
+              className="h-6 px-2 text-[11px] text-zinc-200"
             >
               <CheckCheck className="h-3 w-3" />
               Mark all read
@@ -83,7 +83,7 @@ export function NotificationBell() {
                 className={`rounded-md border p-2.5 text-xs transition-colors ${
                   n.read_at
                     ? "border-zinc-800/70 bg-black text-zinc-400"
-                    : "border-[#B7F34A]/35 bg-zinc-900/70 text-zinc-100"
+                    : "border-zinc-700 bg-zinc-900/70 text-zinc-100"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -92,7 +92,7 @@ export function NotificationBell() {
                     <button
                       type="button"
                       onClick={() => void markRead(n.id)}
-                      className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#B7F34A] hover:bg-zinc-800"
+                      className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold text-zinc-100 hover:bg-zinc-800"
                     >
                       Read
                     </button>
@@ -105,7 +105,7 @@ export function NotificationBell() {
                     <Link
                       to={`/applications/${n.application_id}`}
                       onClick={() => setOpen(false)}
-                      className="font-medium text-[#B7F34A] hover:underline"
+                      className="font-medium text-zinc-100 hover:underline"
                     >
                       Open →
                     </Link>
@@ -114,7 +114,7 @@ export function NotificationBell() {
                     <Link
                       to="/applications?stale=true"
                       onClick={() => setOpen(false)}
-                      className="font-medium text-[#B7F34A] hover:underline"
+                      className="font-medium text-zinc-100 hover:underline"
                     >
                       Review stale →
                     </Link>
