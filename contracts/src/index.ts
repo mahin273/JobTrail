@@ -9,3 +9,4 @@ export * from "./interviews.js";
 export * from "./contacts.js";
 export * from "./documents.js";
 export * from "./reminders.js";
+export * from "./analytics.js";

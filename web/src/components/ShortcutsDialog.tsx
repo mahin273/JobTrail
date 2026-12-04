@@ -7,6 +7,7 @@ const SHORTCUTS = [
   { keys: "g b", desc: "Go to Board" },
   { keys: "g t", desc: "Go to Table" },
   { keys: "g c", desc: "Go to Calendar" },
+  { keys: "g a", desc: "Go to Analytics" },
   { keys: "g s", desc: "Go to Settings" },
   { keys: "?", desc: "Toggle this help" },
 ];

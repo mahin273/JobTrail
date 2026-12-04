@@ -18,6 +18,7 @@ import {
   securityHeadersMiddleware,
 } from "./http/middleware.js";
 import { createLogger, type Logger } from "./logger/logger.js";
+import { registerAnalyticsRoutes } from "./modules/analytics/routes.js";
 import { registerApplicationRoutes } from "./modules/applications/routes.js";
 import { registerAuthRoutes } from "./modules/auth/routes.js";
 import { registerCalendarRoutes } from "./modules/calendar/routes.js";
@@ -178,6 +179,7 @@ export function createApp(deps: AppDeps) {
   registerCalendarRoutes(app, { db: deps.db, env: deps.env, clock });
   registerTelegramRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram });
   registerCronRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram, logger });
+  registerAnalyticsRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerImportExportRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
 
   app.doc("/api/v1/openapi.json", {

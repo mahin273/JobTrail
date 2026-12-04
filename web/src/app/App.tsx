@@ -4,6 +4,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary.js";
 import { ToastProvider } from "../components/Toast.js";
 import { AuthProvider, useAuth } from "../features/auth/AuthProvider.js";
 import { LoginPage } from "../features/auth/LoginPage.js";
+import { AnalyticsPage } from "../features/analytics/AnalyticsPage.js";
 import { BoardPage } from "../features/board/BoardPage.js";
 import { CalendarPage } from "../features/calendar/CalendarPage.js";
 import { CompaniesPage } from "../features/companies/CompaniesPage.js";
@@ -53,6 +54,7 @@ function ProtectedRoutes() {
         <Route path="/applications" element={<TablePage />} />
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/companies" element={<CompaniesPage />} />
         <Route path="/contacts" element={<ContactsPage />} />
         <Route path="/documents" element={<DocumentsPage />} />

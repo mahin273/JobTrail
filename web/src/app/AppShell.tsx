@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Building2,
   Calendar,
   FileText,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { to: "/board", label: "Board", Icon: Kanban },
   { to: "/applications", label: "Table", Icon: Table2 },
   { to: "/calendar", label: "Calendar", Icon: Calendar },
+  { to: "/analytics", label: "Analytics", Icon: BarChart3 },
   { to: "/companies", label: "Companies", Icon: Building2 },
   { to: "/contacts", label: "Contacts", Icon: Users },
   { to: "/documents", label: "Documents", Icon: FileText },
@@ -77,6 +79,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         if (e.key === "c") {
           e.preventDefault();
           navigate("/calendar");
+          return;
+        }
+        if (e.key === "a") {
+          e.preventDefault();
+          navigate("/analytics");
           return;
         }
         if (e.key === "s") {
