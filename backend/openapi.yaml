@@ -1987,6 +1987,908 @@ paths:
                       - request_id
                 required:
                   - error
+  /api/v1/contacts:
+    get:
+      tags:
+        - Contacts
+      parameters:
+        - schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: integer
+            nullable: true
+            minimum: 0
+            default: 0
+          required: false
+          name: offset
+          in: query
+        - schema:
+            type: string
+            maxLength: 100
+          required: false
+          name: q
+          in: query
+        - schema:
+            type: string
+            format: uuid
+          required: false
+          name: company_id
+          in: query
+      responses:
+        "200":
+          description: List contacts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        company_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        company_name:
+                          type: string
+                          nullable: true
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        phone:
+                          type: string
+                        linkedin_url:
+                          type: string
+                        notes:
+                          type: string
+                        last_contacted_on:
+                          type: string
+                          nullable: true
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - company_id
+                        - name
+                        - role_title
+                        - email
+                        - phone
+                        - linkedin_url
+                        - notes
+                        - last_contacted_on
+                        - created_at
+                        - updated_at
+                  total:
+                    type: integer
+                  limit:
+                    type: integer
+                  offset:
+                    type: integer
+                required:
+                  - items
+                  - total
+                  - limit
+                  - offset
+    post:
+      tags:
+        - Contacts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 150
+                role_title:
+                  type: string
+                  maxLength: 150
+                  default: ""
+                email:
+                  type: string
+                  nullable: true
+                  maxLength: 254
+                  format: email
+                phone:
+                  type: string
+                  maxLength: 40
+                  default: ""
+                linkedin_url:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                notes:
+                  type: string
+                  maxLength: 10000
+                  default: ""
+                last_contacted_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+              required:
+                - name
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created contact
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  name:
+                    type: string
+                  role_title:
+                    type: string
+                  email:
+                    type: string
+                    nullable: true
+                  phone:
+                    type: string
+                  linkedin_url:
+                    type: string
+                  notes:
+                    type: string
+                  last_contacted_on:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - company_id
+                  - name
+                  - role_title
+                  - email
+                  - phone
+                  - linkedin_url
+                  - notes
+                  - last_contacted_on
+                  - created_at
+                  - updated_at
+        "404":
+          description: Company not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/contacts/{id}:
+    patch:
+      tags:
+        - Contacts
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                company_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 150
+                role_title:
+                  type: string
+                  maxLength: 150
+                email:
+                  type: string
+                  nullable: true
+                  maxLength: 254
+                  format: email
+                phone:
+                  type: string
+                  maxLength: 40
+                linkedin_url:
+                  type: string
+                  maxLength: 2048
+                notes:
+                  type: string
+                  maxLength: 10000
+                last_contacted_on:
+                  type: string
+                  nullable: true
+                  pattern: ^\d{4}-\d{2}-\d{2}$
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated contact
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  company_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  company_name:
+                    type: string
+                    nullable: true
+                  name:
+                    type: string
+                  role_title:
+                    type: string
+                  email:
+                    type: string
+                    nullable: true
+                  phone:
+                    type: string
+                  linkedin_url:
+                    type: string
+                  notes:
+                    type: string
+                  last_contacted_on:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - company_id
+                  - name
+                  - role_title
+                  - email
+                  - phone
+                  - linkedin_url
+                  - notes
+                  - last_contacted_on
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Contacts
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Deleted contact
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/applications/{id}/contacts:
+    put:
+      tags:
+        - Applications
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contacts:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      contact_id:
+                        type: string
+                        format: uuid
+                      relationship:
+                        type: string
+                        enum:
+                          - recruiter
+                          - hiring_manager
+                          - referrer
+                          - interviewer
+                          - other
+                        default: other
+                    required:
+                      - contact_id
+                    additionalProperties: false
+                  maxItems: 50
+              required:
+                - contacts
+              additionalProperties: false
+      responses:
+        "200":
+          description: Application contacts updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        role_title:
+                          type: string
+                        email:
+                          type: string
+                          nullable: true
+                        relationship:
+                          type: string
+                      required:
+                        - id
+                        - name
+                        - role_title
+                        - email
+                        - relationship
+                required:
+                  - items
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/documents:
+    get:
+      tags:
+        - Documents
+      parameters:
+        - schema:
+            type: string
+            enum:
+              - resume
+              - cover_letter
+              - portfolio
+              - certificate
+              - other
+          required: false
+          name: kind
+          in: query
+        - schema:
+            type: string
+            enum:
+              - exclude
+              - only
+              - include
+            default: exclude
+          required: false
+          name: archived
+          in: query
+      responses:
+        "200":
+          description: List document links
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        kind:
+                          type: string
+                          enum:
+                            - resume
+                            - cover_letter
+                            - portfolio
+                            - certificate
+                            - other
+                        label:
+                          type: string
+                        url:
+                          type: string
+                        version_note:
+                          type: string
+                        is_default:
+                          type: boolean
+                        archived_at:
+                          type: string
+                          nullable: true
+                        created_at:
+                          type: string
+                      required:
+                        - id
+                        - kind
+                        - label
+                        - url
+                        - version_note
+                        - is_default
+                        - archived_at
+                        - created_at
+                required:
+                  - items
+    post:
+      tags:
+        - Documents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - resume
+                    - cover_letter
+                    - portfolio
+                    - certificate
+                    - other
+                  default: resume
+                label:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                url:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                version_note:
+                  type: string
+                  maxLength: 500
+                  default: ""
+                is_default:
+                  type: boolean
+                  default: false
+              required:
+                - label
+              additionalProperties: false
+      responses:
+        "201":
+          description: Created document link
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  kind:
+                    type: string
+                    enum:
+                      - resume
+                      - cover_letter
+                      - portfolio
+                      - certificate
+                      - other
+                  label:
+                    type: string
+                  url:
+                    type: string
+                  version_note:
+                    type: string
+                  is_default:
+                    type: boolean
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - label
+                  - url
+                  - version_note
+                  - is_default
+                  - archived_at
+                  - created_at
+  /api/v1/documents/{id}:
+    patch:
+      tags:
+        - Documents
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - resume
+                    - cover_letter
+                    - portfolio
+                    - certificate
+                    - other
+                label:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                url:
+                  type: string
+                  maxLength: 2048
+                version_note:
+                  type: string
+                  maxLength: 500
+                is_default:
+                  type: boolean
+                archived:
+                  type: boolean
+              additionalProperties: false
+      responses:
+        "200":
+          description: Updated document link
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  kind:
+                    type: string
+                    enum:
+                      - resume
+                      - cover_letter
+                      - portfolio
+                      - certificate
+                      - other
+                  label:
+                    type: string
+                  url:
+                    type: string
+                  version_note:
+                    type: string
+                  is_default:
+                    type: boolean
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - label
+                  - url
+                  - version_note
+                  - is_default
+                  - archived_at
+                  - created_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Documents
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Deleted document link
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
   /api/v1/tags:
     get:
       tags:
@@ -6299,6 +7201,672 @@ paths:
       responses:
         "200":
           description: Note deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/interviews:
+    get:
+      tags:
+        - Interviews
+      parameters:
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: from
+          in: query
+        - schema:
+            type: string
+            format: date-time
+          required: false
+          name: to
+          in: query
+      responses:
+        "200":
+          description: List interviews across applications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        application_id:
+                          type: string
+                          format: uuid
+                        company_name:
+                          type: string
+                        application_title:
+                          type: string
+                        round_no:
+                          type: integer
+                        kind:
+                          type: string
+                          enum:
+                            - recruiter_screen
+                            - online_assessment
+                            - technical
+                            - take_home
+                            - behavioral
+                            - hr
+                            - onsite
+                            - final
+                            - assignment_deadline
+                            - other
+                        scheduled_at:
+                          type: string
+                        timezone:
+                          type: string
+                        duration_min:
+                          type: integer
+                        mode:
+                          type: string
+                          nullable: true
+                          enum:
+                            - phone
+                            - video
+                            - onsite
+                            - null
+                        location_or_link:
+                          type: string
+                        contact_id:
+                          type: string
+                          nullable: true
+                          format: uuid
+                        contact_name:
+                          type: string
+                          nullable: true
+                        status:
+                          type: string
+                          enum:
+                            - scheduled
+                            - completed
+                            - cancelled
+                            - no_show
+                            - rescheduled
+                        outcome:
+                          type: string
+                          enum:
+                            - pending
+                            - passed
+                            - failed
+                            - unknown
+                        prep_notes:
+                          type: string
+                        feedback_notes:
+                          type: string
+                        suggest_status_interviewing:
+                          type: boolean
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                      required:
+                        - id
+                        - application_id
+                        - round_no
+                        - kind
+                        - scheduled_at
+                        - timezone
+                        - duration_min
+                        - mode
+                        - location_or_link
+                        - contact_id
+                        - status
+                        - outcome
+                        - prep_notes
+                        - feedback_notes
+                        - created_at
+                        - updated_at
+                required:
+                  - items
+  /api/v1/applications/{id}/interviews:
+    post:
+      tags:
+        - Interviews
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                round_no:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                  default: 1
+                kind:
+                  type: string
+                  enum:
+                    - recruiter_screen
+                    - online_assessment
+                    - technical
+                    - take_home
+                    - behavioral
+                    - hr
+                    - onsite
+                    - final
+                    - assignment_deadline
+                    - other
+                  default: other
+                scheduled_at:
+                  type: string
+                  format: date-time
+                timezone:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                  default: UTC
+                duration_min:
+                  type: integer
+                  minimum: 5
+                  maximum: 600
+                  default: 60
+                mode:
+                  type: string
+                  nullable: true
+                  enum:
+                    - phone
+                    - video
+                    - onsite
+                    - null
+                location_or_link:
+                  type: string
+                  maxLength: 2048
+                  default: ""
+                contact_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                prep_notes:
+                  type: string
+                  maxLength: 10000
+                  default: ""
+              required:
+                - scheduled_at
+              additionalProperties: false
+      responses:
+        "201":
+          description: Interview created + auto reminders scheduled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    format: uuid
+                  company_name:
+                    type: string
+                  application_title:
+                    type: string
+                  round_no:
+                    type: integer
+                  kind:
+                    type: string
+                    enum:
+                      - recruiter_screen
+                      - online_assessment
+                      - technical
+                      - take_home
+                      - behavioral
+                      - hr
+                      - onsite
+                      - final
+                      - assignment_deadline
+                      - other
+                  scheduled_at:
+                    type: string
+                  timezone:
+                    type: string
+                  duration_min:
+                    type: integer
+                  mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - phone
+                      - video
+                      - onsite
+                      - null
+                  location_or_link:
+                    type: string
+                  contact_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  contact_name:
+                    type: string
+                    nullable: true
+                  status:
+                    type: string
+                    enum:
+                      - scheduled
+                      - completed
+                      - cancelled
+                      - no_show
+                      - rescheduled
+                  outcome:
+                    type: string
+                    enum:
+                      - pending
+                      - passed
+                      - failed
+                      - unknown
+                  prep_notes:
+                    type: string
+                  feedback_notes:
+                    type: string
+                  suggest_status_interviewing:
+                    type: boolean
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - round_no
+                  - kind
+                  - scheduled_at
+                  - timezone
+                  - duration_min
+                  - mode
+                  - location_or_link
+                  - contact_id
+                  - status
+                  - outcome
+                  - prep_notes
+                  - feedback_notes
+                  - created_at
+                  - updated_at
+        "400":
+          description: Invalid timezone or fields
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Application or contact not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/interviews/{id}:
+    patch:
+      tags:
+        - Interviews
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                round_no:
+                  type: integer
+                  minimum: 1
+                  maximum: 20
+                kind:
+                  type: string
+                  enum:
+                    - recruiter_screen
+                    - online_assessment
+                    - technical
+                    - take_home
+                    - behavioral
+                    - hr
+                    - onsite
+                    - final
+                    - assignment_deadline
+                    - other
+                scheduled_at:
+                  type: string
+                  format: date-time
+                timezone:
+                  type: string
+                  minLength: 1
+                  maxLength: 64
+                duration_min:
+                  type: integer
+                  minimum: 5
+                  maximum: 600
+                mode:
+                  type: string
+                  nullable: true
+                  enum:
+                    - phone
+                    - video
+                    - onsite
+                    - null
+                location_or_link:
+                  type: string
+                  maxLength: 2048
+                contact_id:
+                  type: string
+                  nullable: true
+                  format: uuid
+                status:
+                  type: string
+                  enum:
+                    - scheduled
+                    - completed
+                    - cancelled
+                    - no_show
+                    - rescheduled
+                outcome:
+                  type: string
+                  enum:
+                    - pending
+                    - passed
+                    - failed
+                    - unknown
+                prep_notes:
+                  type: string
+                  maxLength: 10000
+                feedback_notes:
+                  type: string
+                  maxLength: 10000
+              additionalProperties: false
+      responses:
+        "200":
+          description: Interview updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  application_id:
+                    type: string
+                    format: uuid
+                  company_name:
+                    type: string
+                  application_title:
+                    type: string
+                  round_no:
+                    type: integer
+                  kind:
+                    type: string
+                    enum:
+                      - recruiter_screen
+                      - online_assessment
+                      - technical
+                      - take_home
+                      - behavioral
+                      - hr
+                      - onsite
+                      - final
+                      - assignment_deadline
+                      - other
+                  scheduled_at:
+                    type: string
+                  timezone:
+                    type: string
+                  duration_min:
+                    type: integer
+                  mode:
+                    type: string
+                    nullable: true
+                    enum:
+                      - phone
+                      - video
+                      - onsite
+                      - null
+                  location_or_link:
+                    type: string
+                  contact_id:
+                    type: string
+                    nullable: true
+                    format: uuid
+                  contact_name:
+                    type: string
+                    nullable: true
+                  status:
+                    type: string
+                    enum:
+                      - scheduled
+                      - completed
+                      - cancelled
+                      - no_show
+                      - rescheduled
+                  outcome:
+                    type: string
+                    enum:
+                      - pending
+                      - passed
+                      - failed
+                      - unknown
+                  prep_notes:
+                    type: string
+                  feedback_notes:
+                    type: string
+                  suggest_status_interviewing:
+                    type: boolean
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                required:
+                  - id
+                  - application_id
+                  - round_no
+                  - kind
+                  - scheduled_at
+                  - timezone
+                  - duration_min
+                  - mode
+                  - location_or_link
+                  - contact_id
+                  - status
+                  - outcome
+                  - prep_notes
+                  - feedback_notes
+                  - created_at
+                  - updated_at
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Interviews
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Interview deleted
           content:
             application/json:
               schema:

@@ -5,7 +5,11 @@ import { ToastProvider } from "../components/Toast.js";
 import { AuthProvider, useAuth } from "../features/auth/AuthProvider.js";
 import { LoginPage } from "../features/auth/LoginPage.js";
 import { BoardPage } from "../features/board/BoardPage.js";
+import { CalendarPage } from "../features/calendar/CalendarPage.js";
+import { CompaniesPage } from "../features/companies/CompaniesPage.js";
+import { ContactsPage } from "../features/contacts/ContactsPage.js";
 import { ApplicationDetailPage } from "../features/detail/ApplicationDetailPage.js";
+import { DocumentsPage } from "../features/documents/DocumentsPage.js";
 import { HomePage } from "../features/home/HomePage.js";
 import { ImportExportPage } from "../features/import/ImportExportPage.js";
 import { SettingsPage } from "../features/settings/SettingsPage.js";
@@ -48,6 +52,10 @@ function ProtectedRoutes() {
         <Route path="/board" element={<BoardPage />} />
         <Route path="/applications" element={<TablePage />} />
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
+        <Route path="/calendar" element={<CalendarPage />} />
+        <Route path="/companies" element={<CompaniesPage />} />
+        <Route path="/contacts" element={<ContactsPage />} />
+        <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/import" element={<ImportExportPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />

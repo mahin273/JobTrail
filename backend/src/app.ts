@@ -21,7 +21,10 @@ import { createLogger, type Logger } from "./logger/logger.js";
 import { registerApplicationRoutes } from "./modules/applications/routes.js";
 import { registerAuthRoutes } from "./modules/auth/routes.js";
 import { registerCompanyRoutes } from "./modules/companies/routes.js";
+import { registerContactRoutes } from "./modules/contacts/routes.js";
+import { registerDocumentRoutes } from "./modules/documents/routes.js";
 import { registerImportExportRoutes } from "./modules/importexport/routes.js";
+import { registerInterviewRoutes } from "./modules/interviews/routes.js";
 import { registerTagRoutes } from "./modules/tags/routes.js";
 import { registerUserRoutes } from "./modules/users/routes.js";
 import { InMemoryRateLimiter } from "./ratelimit/limiter.js";
@@ -157,8 +160,11 @@ export function createApp(deps: AppDeps) {
   registerAuthRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerUserRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerCompanyRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerContactRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerDocumentRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerTagRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerApplicationRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerInterviewRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerImportExportRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
 
   app.doc("/api/v1/openapi.json", {
