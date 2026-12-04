@@ -345,7 +345,7 @@ export function ApplicationDetailPage() {
   return (
     <div className="w-full space-y-6">
       {/* Header */}
-      <div className="jt-panel rounded-2xl p-5 sm:p-6">
+      <div className="jt-panel rounded-lg p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <CompanyAvatar name={app.company_name_snapshot} size="lg" />
@@ -657,7 +657,7 @@ export function ApplicationDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left: Overview, Contacts, JD snapshot, Notes */}
         <div className="space-y-4">
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Overview
             </h2>
@@ -701,7 +701,7 @@ export function ApplicationDetailPage() {
             </form>
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Linked contacts
             </h2>
@@ -752,7 +752,7 @@ export function ApplicationDetailPage() {
             </form>
           </div>
 
-          <div className="jt-panel rounded-2xl p-5">
+          <div className="jt-panel rounded-lg p-5">
             <button
               type="button"
               onClick={() => setJdOpen((v) => !v)}
@@ -768,7 +768,7 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Notes
             </h2>
@@ -819,7 +819,7 @@ export function ApplicationDetailPage() {
 
         {/* Right: Interviews + Timeline */}
         <div className="space-y-4">
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Interviews
@@ -867,7 +867,7 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
                 Reminders
@@ -951,7 +951,7 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5">
+          <div className="jt-panel rounded-lg p-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Timeline
             </h2>

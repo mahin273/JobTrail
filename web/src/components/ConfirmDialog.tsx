@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+
 export function ConfirmDialog({
   open,
   title,
@@ -18,38 +20,44 @@ export function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#141418]/95 p-5 backdrop-blur-xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.9)]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md rounded-lg border border-zinc-800 bg-zinc-950 p-5 shadow-2xl"
+      >
         <h2 id="confirm-dialog-title" className="text-base font-semibold tracking-tight text-[#FAFAFA]">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">{description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-400">{description}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="jt-btn-secondary rounded-lg px-3.5 py-1.5 text-xs font-medium"
+            className="jt-btn-secondary rounded-md px-3.5 py-1.5 text-xs font-medium"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
-              destructive
-                ? "bg-red-500 text-white shadow-[0_0_20px_-5px_rgba(239,68,68,0.6)] hover:bg-red-600"
-                : "jt-btn-primary"
+            className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              destructive ? "bg-red-600 text-white hover:bg-red-700" : "jt-btn-primary"
             }`}
           >
             {confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -6,6 +6,7 @@ import {
   WorkModeSchema,
 } from "@jobtrail/contracts";
 import { AlertTriangle, ChevronDown, ChevronUp, X } from "lucide-react";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
@@ -198,13 +199,21 @@ export function ApplicationFormModal({
   const matches = dupQuery.data?.matches ?? [];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 pt-12 backdrop-blur-sm"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.14 }}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 pt-12 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-add-title"
     >
-      <div className="jt-panel w-full max-w-xl rounded-2xl p-6 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.9)]">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-xl rounded-lg border border-zinc-800 bg-zinc-950 p-6 shadow-2xl"
+      >
         <div className="flex items-center justify-between border-b border-white/[0.07] pb-3.5">
           <h2 id="quick-add-title" className="text-base font-semibold tracking-tight text-[#FAFAFA]">
             Add application
@@ -537,7 +546,7 @@ export function ApplicationFormModal({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -76,7 +76,7 @@ export function DocumentsPage() {
 
       <form
         onSubmit={handleCreate}
-        className="jt-panel rounded-2xl p-4 space-y-3"
+        className="jt-panel rounded-lg p-4 space-y-3"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <select
@@ -132,11 +132,11 @@ export function DocumentsPage() {
       </form>
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
           No document links saved yet.
         </div>
       ) : (
-        <ul className="jt-panel divide-y divide-white/[0.06] rounded-2xl">
+        <ul className="jt-panel divide-y divide-white/[0.06] rounded-lg">
           {items.map((d) => (
             <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
               <div>

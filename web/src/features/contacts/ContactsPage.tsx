@@ -99,7 +99,7 @@ export function ContactsPage() {
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="jt-panel rounded-2xl p-4 space-y-3"
+          className="jt-panel rounded-lg p-4 space-y-3"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
@@ -176,7 +176,7 @@ export function ContactsPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
           No contacts yet. Add recruiters, hiring managers, or referrers.
         </div>
       ) : (
@@ -184,7 +184,7 @@ export function ContactsPage() {
           {items.map((ct) => (
             <div
               key={ct.id}
-              className="jt-card rounded-2xl p-4 flex items-start justify-between gap-3"
+              className="jt-card rounded-lg p-4 flex items-start justify-between gap-3"
             >
               <div className="space-y-1 text-sm">
                 <div className="font-semibold text-[#FAFAFA]">{ct.name}</div>

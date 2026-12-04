@@ -168,7 +168,7 @@ export function SettingsPage() {
         <div className="space-y-6">
           <form
             onSubmit={handleProfileSave}
-            className="jt-panel rounded-2xl p-5 space-y-4"
+            className="jt-panel rounded-lg p-5 space-y-4"
           >
         <h2 className="text-sm font-semibold">Profile &amp; reminder preferences</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -241,7 +241,7 @@ export function SettingsPage() {
       {/* Security & Password */}
       <form
         onSubmit={handlePasswordChange}
-        className="jt-panel rounded-2xl p-5 space-y-3"
+        className="jt-panel rounded-lg p-5 space-y-3"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Security</h2>
@@ -283,7 +283,7 @@ export function SettingsPage() {
 
         <div className="space-y-6">
           {/* Calendar ICS & Telegram */}
-          <div className="jt-panel rounded-2xl p-5 space-y-4">
+          <div className="jt-panel rounded-lg p-5 space-y-4">
         <div>
           <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
           <p className="mt-0.5 text-xs text-[#A1A1AA]">
@@ -342,7 +342,7 @@ export function SettingsPage() {
       </div>
 
       {/* Personal Access Tokens */}
-      <div className="jt-panel rounded-2xl p-5 space-y-3">
+      <div className="jt-panel rounded-lg p-5 space-y-3">
         <h2 className="text-sm font-semibold">Extension personal access tokens</h2>
         <p className="text-xs text-[#A1A1AA]">
           Or use the <a href="/capture" className="text-[#B7F34A] underline">/capture</a> page
@@ -397,7 +397,7 @@ export function SettingsPage() {
       </div>
 
       {/* Usage & Privacy */}
-      <div className="jt-panel rounded-2xl p-5 space-y-2 text-xs text-[#A1A1AA]">
+      <div className="jt-panel rounded-lg p-5 space-y-2 text-xs text-[#A1A1AA]">
         <h2 className="text-sm font-semibold text-[#FAFAFA]">Storage &amp; Privacy</h2>
         {usageQuery.data && (
           <p className="tabular-nums">
@@ -416,7 +416,7 @@ export function SettingsPage() {
       {/* Danger zone */}
       <form
         onSubmit={handleDeleteAccount}
-        className="jt-panel rounded-2xl border-red-500/30 p-5 space-y-3"
+        className="jt-panel rounded-lg border-red-500/30 p-5 space-y-3"
       >
         <h2 className="text-sm font-semibold text-red-300">Danger zone — Delete account</h2>
         <p className="text-xs text-[#A1A1AA]">

@@ -18,6 +18,7 @@ import {
   type ApplicationStatus,
   type ApplicationSummary,
 } from "@jobtrail/contracts";
+import { motion } from "framer-motion";
 import { Bell, ChevronDown, ChevronRight, MapPin, MoreHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -267,13 +268,16 @@ function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
-    <section
+    <motion.section
       ref={setNodeRef}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
       aria-label={`${getStatusLabel(status)} column`}
-      className={`flex min-w-[250px] flex-1 shrink-0 flex-col rounded-2xl border p-2.5 transition-all ${
+      className={`flex min-w-[250px] flex-1 shrink-0 flex-col rounded-lg border p-2.5 transition-colors ${
         isOver
-          ? "border-[#B7F34A]/60 bg-[#B7F34A]/[0.05] shadow-[inset_0_0_0_1px_rgba(183,243,74,0.2)]"
-          : "border-white/[0.06] bg-white/[0.02]"
+          ? "border-[#B7F34A]/60 bg-zinc-900/60"
+          : "border-zinc-800/90 bg-zinc-950"
       }`}
     >
       <div className="flex items-center justify-between px-1.5 py-1.5">
@@ -297,7 +301,7 @@ function KanbanColumn({
           cards.map((app) => <DraggableCard key={app.id} app={app} onMove={onMove} />)
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -343,10 +347,13 @@ function CardContent({
   const salaryLabel = formatCompactSalary(app);
 
   return (
-    <div
-      className={`jt-card relative rounded-xl p-3 text-left ${
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.16 }}
+      className={`jt-card relative rounded-md bg-black p-3 text-left ${
         isOverlay
-          ? "border-[#B7F34A]/60 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.9)] ring-1 ring-[#B7F34A]/50"
+          ? "border-[#B7F34A]/70 shadow-2xl ring-1 ring-[#B7F34A]/50"
           : ""
       }`}
     >
@@ -454,6 +461,6 @@ function CardContent({
             ))}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

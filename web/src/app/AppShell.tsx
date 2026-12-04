@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BarChart3,
   Building2,
@@ -55,7 +56,7 @@ const NAV_GROUPS = [
 
 function BrandMark() {
   return (
-    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#C7F966] to-[#98DF26] text-[#09090B] shadow-[0_0_16px_-3px_rgba(183,243,74,0.65)]">
+    <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-zinc-950 text-[#B7F34A]">
       <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
         <path
           d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
@@ -165,21 +166,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   const userInitial = userLabel.slice(0, 1).toUpperCase();
 
   return (
-    <div className="jt-canvas-glow min-h-screen bg-[#09090B] text-[#FAFAFA] flex flex-col">
+    <div className="min-h-screen bg-black text-[#FAFAFA] flex flex-col">
       <WakingBanner
         isWaking={isWaking}
         serverUnavailable={serverUnavailable}
         onRetry={retryWake}
       />
 
-      {/* Sticky Glassmorphic TopBar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.07] bg-[#0B0B0E]/80 px-3 sm:px-5 backdrop-blur-xl">
+      {/* Sticky Pure Black shadcn Header */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-800/80 bg-black/90 px-4 sm:px-6 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <button
             type="button"
             aria-label="Toggle navigation"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="rounded-lg p-1.5 text-[#A1A1AA] hover:bg-white/[0.06] hover:text-[#FAFAFA] md:hidden"
+            className="rounded-md p-1.5 text-[#A1A1AA] hover:bg-zinc-900 hover:text-[#FAFAFA] md:hidden"
           >
             {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -194,7 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <form onSubmit={onSearchSubmit} className="hidden sm:block flex-1 max-w-md">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-[#71717A]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
             <input
               ref={searchInputRef}
               type="search"
@@ -202,24 +203,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               onChange={(e) => setSearchValue(e.target.value)}
               placeholder="Search companies, roles, notes…"
               aria-label="Search applications"
-              className="jt-input w-full rounded-xl py-1.5 pl-9 pr-9 text-xs placeholder:text-[#71717A]"
+              className="jt-input w-full rounded-md py-1.5 pl-9 pr-9 text-xs placeholder:text-zinc-500"
             />
             <kbd className="jt-kbd pointer-events-none absolute right-2.5 top-1.5 font-mono">/</kbd>
           </div>
         </form>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.96 }}
             type="button"
             onClick={() => setQuickAddOpen(true)}
-            className="jt-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs"
+            className="jt-btn-primary inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs"
           >
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Add</span>
             <kbd className="hidden sm:inline rounded bg-black/15 px-1 font-mono text-[10px] font-medium">
               n
             </kbd>
-          </button>
+          </motion.button>
 
           <NotificationBell />
 
@@ -227,16 +229,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Keyboard shortcuts"
             onClick={() => setShortcutsOpen(true)}
-            className="hidden sm:inline-flex rounded-lg border border-transparent p-2 text-[#A1A1AA] transition-colors hover:border-white/[0.08] hover:bg-white/[0.05] hover:text-[#FAFAFA]"
+            className="hidden sm:inline-flex rounded-md border border-transparent p-2 text-zinc-400 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-[#FAFAFA]"
           >
             <HelpCircle className="h-4 w-4" />
           </button>
 
-          <div className="hidden md:flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] py-1 pl-1.5 pr-2.5">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#B7F34A]/15 text-[10px] font-semibold text-[#B7F34A]">
+          <div className="hidden md:flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950 py-1 pl-1.5 pr-2.5">
+            <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-zinc-800 text-[10px] font-semibold text-[#FAFAFA]">
               {userInitial}
             </span>
-            <span className="max-w-[120px] truncate text-xs font-medium text-[#E4E4E7]">
+            <span className="max-w-[120px] truncate text-xs font-medium text-zinc-200">
               {userLabel}
             </span>
           </div>
@@ -245,7 +247,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             type="button"
             aria-label="Sign out"
             onClick={() => void logout()}
-            className="rounded-lg border border-transparent p-2 text-[#A1A1AA] transition-colors hover:border-white/[0.08] hover:bg-white/[0.05] hover:text-[#FAFAFA]"
+            className="rounded-md border border-transparent p-2 text-zinc-400 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-[#FAFAFA]"
             title="Sign out"
           >
             <LogOut className="h-4 w-4" />
@@ -254,12 +256,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <div className="flex flex-1 min-h-0">
-        {/* Desktop Sidebar */}
-        <aside className="hidden md:flex w-56 shrink-0 flex-col justify-between border-r border-white/[0.07] bg-[#0D0D10]/70 px-3 py-4">
+        {/* Desktop Sidebar (fixed below header) */}
+        <aside className="hidden md:flex sticky top-14 self-start h-[calc(100vh-3.5rem)] w-56 shrink-0 flex-col justify-between overflow-y-auto border-r border-zinc-800/80 bg-black px-3 py-4">
           <nav aria-label="Main navigation" className="space-y-5">
             {NAV_GROUPS.map((group) => (
               <div key={group.title} className="space-y-1">
-                <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
                   {group.title}
                 </div>
                 {group.items.map(({ to, label, Icon, end }) => (
@@ -268,27 +270,27 @@ export function AppShell({ children }: { children: ReactNode }) {
                     to={to}
                     end={end}
                     className={({ isActive }) =>
-                      `group relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
-                        isActive
-                          ? "bg-[#B7F34A]/10 text-[#FAFAFA] shadow-[inset_0_0_0_1px_rgba(183,243,74,0.2)]"
-                          : "text-[#A1A1AA] hover:bg-white/[0.04] hover:text-[#FAFAFA]"
+                      `group relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
+                        isActive ? "text-[#FAFAFA]" : "text-zinc-400 hover:bg-zinc-950 hover:text-zinc-100"
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
                         {isActive && (
-                          <span
+                          <motion.span
+                            layoutId="sidebar-active-pill"
+                            transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                            className="absolute inset-0 rounded-md border border-zinc-800 bg-zinc-900/90"
                             aria-hidden="true"
-                            className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#B7F34A]"
                           />
                         )}
                         <Icon
-                          className={`h-4 w-4 shrink-0 transition-colors ${
-                            isActive ? "text-[#B7F34A]" : "text-[#71717A] group-hover:text-[#A1A1AA]"
+                          className={`relative z-10 h-4 w-4 shrink-0 transition-colors ${
+                            isActive ? "text-[#B7F34A]" : "text-zinc-500 group-hover:text-zinc-300"
                           }`}
                         />
-                        <span>{label}</span>
+                        <span className="relative z-10">{label}</span>
                       </>
                     )}
                   </NavLink>
@@ -297,19 +299,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-[11px] text-[#A1A1AA]">
+          <div className="rounded-md border border-zinc-800/90 bg-zinc-950 p-3 text-[11px] text-zinc-400">
             <div className="flex items-center justify-between">
-              <span className="font-medium text-[#E4E4E7]">Timezone</span>
+              <span className="font-medium text-zinc-200">Timezone</span>
               <span className="font-mono text-[10px] text-[#B7F34A]">
                 {user?.timezone ?? "UTC"}
               </span>
             </div>
-            <div className="mt-1 flex items-center justify-between text-[#71717A]">
+            <div className="mt-1 flex items-center justify-between text-zinc-500">
               <span>Shortcuts</span>
               <button
                 type="button"
                 onClick={() => setShortcutsOpen(true)}
-                className="inline-flex items-center gap-1 hover:text-[#FAFAFA]"
+                className="inline-flex items-center gap-1 hover:text-zinc-200"
               >
                 Press <kbd className="jt-kbd font-mono">?</kbd>
               </button>
@@ -318,43 +320,55 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Mobile Drawer */}
-        {mobileNavOpen && (
-          <div className="fixed inset-0 z-40 flex md:hidden">
-            <div
-              className="fixed inset-0 bg-black/70 backdrop-blur-xs"
-              onClick={() => setMobileNavOpen(false)}
-            />
-            <aside className="relative z-10 flex w-64 flex-col justify-between border-r border-white/[0.08] bg-[#101014] p-3">
-              <nav aria-label="Mobile navigation" className="space-y-4">
-                {NAV_GROUPS.map((group) => (
-                  <div key={group.title} className="space-y-1">
-                    <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
-                      {group.title}
+        <AnimatePresence>
+          {mobileNavOpen && (
+            <div className="fixed inset-0 z-40 flex md:hidden">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="fixed inset-0 bg-black/80 backdrop-blur-xs"
+                onClick={() => setMobileNavOpen(false)}
+              />
+              <motion.aside
+                initial={{ x: -260 }}
+                animate={{ x: 0 }}
+                exit={{ x: -260 }}
+                transition={{ type: "spring", stiffness: 400, damping: 36 }}
+                className="relative z-10 flex w-64 flex-col justify-between border-r border-zinc-800 bg-black p-3"
+              >
+                <nav aria-label="Mobile navigation" className="space-y-4">
+                  {NAV_GROUPS.map((group) => (
+                    <div key={group.title} className="space-y-1">
+                      <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                        {group.title}
+                      </div>
+                      {group.items.map(({ to, label, Icon, end }) => (
+                        <NavLink
+                          key={to}
+                          to={to}
+                          end={end}
+                          onClick={() => setMobileNavOpen(false)}
+                          className={({ isActive }) =>
+                            `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium ${
+                              isActive
+                                ? "border border-zinc-800 bg-zinc-900 text-[#B7F34A]"
+                                : "text-zinc-400 hover:bg-zinc-950 hover:text-zinc-100"
+                            }`
+                          }
+                        >
+                          <Icon className="h-4 w-4" />
+                          <span>{label}</span>
+                        </NavLink>
+                      ))}
                     </div>
-                    {group.items.map(({ to, label, Icon, end }) => (
-                      <NavLink
-                        key={to}
-                        to={to}
-                        end={end}
-                        onClick={() => setMobileNavOpen(false)}
-                        className={({ isActive }) =>
-                          `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
-                            isActive
-                              ? "bg-[#B7F34A]/10 text-[#B7F34A]"
-                              : "text-[#A1A1AA] hover:bg-white/[0.04] hover:text-[#FAFAFA]"
-                          }`
-                        }
-                      >
-                        <Icon className="h-4 w-4" />
-                        <span>{label}</span>
-                      </NavLink>
-                    ))}
-                  </div>
-                ))}
-              </nav>
-            </aside>
-          </div>
-        )}
+                  ))}
+                </nav>
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
 
         {/* Main Content */}
         <main className="flex-1 min-w-0 px-4 py-5 sm:px-7 sm:py-6">{children}</main>

@@ -167,7 +167,7 @@ export function ImportExportPage() {
       </div>
 
       {/* CSV Upload */}
-      <div className="jt-panel rounded-2xl p-5 space-y-4">
+      <div className="jt-panel rounded-lg p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="jt-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs">
             <Upload className="h-3.5 w-3.5" />
@@ -325,7 +325,7 @@ export function ImportExportPage() {
       </div>
 
       {/* Recent batches with Undo */}
-      <div className="jt-panel rounded-2xl p-5 space-y-3">
+      <div className="jt-panel rounded-lg p-5 space-y-3">
         <h2 className="text-sm font-semibold">Recent import batches</h2>
         {(batchesQuery.data?.items ?? []).length === 0 ? (
           <p className="text-xs text-[#A1A1AA]">No imports yet.</p>

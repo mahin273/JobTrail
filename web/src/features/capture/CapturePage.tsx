@@ -89,7 +89,7 @@ export function CapturePage() {
 
       <form
         onSubmit={handleSubmit}
-        className="jt-panel rounded-2xl p-5 space-y-3"
+        className="jt-panel rounded-lg p-5 space-y-3"
       >
         <div>
           <label className="block text-xs text-[#A1A1AA]">Company *</label>

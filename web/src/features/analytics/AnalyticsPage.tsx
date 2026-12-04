@@ -1,5 +1,6 @@
 import type { AnalyticsSummary } from "@jobtrail/contracts";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Activity, Clock3, Flame, Info, Layers, Send } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
@@ -90,13 +91,13 @@ export function AnalyticsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Analytics</h1>
-          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-[#A1A1AA]">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-zinc-400">
             <Info className="h-3.5 w-3.5 text-[#B7F34A]" />
             Historical ratios from recorded status events, not hiring probabilities.
           </p>
         </div>
 
-        <div className="flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1 text-xs">
+        <div className="flex rounded-md border border-zinc-800 bg-zinc-950 p-1 text-xs">
           {(
             [
               ["30d", "30 days"],
@@ -109,20 +110,30 @@ export function AnalyticsPage() {
               key={key}
               type="button"
               onClick={() => setPreset(key)}
-              className={`rounded-lg px-3 py-1 font-medium transition-all ${
-                preset === key
-                  ? "bg-[#B7F34A] text-[#09090B] shadow-sm"
-                  : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+              className={`relative rounded px-3 py-1 font-medium transition-colors ${
+                preset === key ? "text-black" : "text-zinc-400 hover:text-[#FAFAFA]"
               }`}
             >
-              {label}
+              {preset === key && (
+                <motion.span
+                  layoutId="analytics-range-pill"
+                  transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                  className="absolute inset-0 rounded bg-[#B7F34A]"
+                />
+              )}
+              <span className="relative z-10">{label}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="grid grid-cols-2 gap-3 sm:grid-cols-5"
+      >
         <MetricCard
           label="Applied"
           value={s ? String(s.applied) : "—"}
@@ -152,60 +163,60 @@ export function AnalyticsPage() {
           }
           icon={<Clock3 className="h-4 w-4 text-amber-400" />}
         />
-      </div>
+      </motion.div>
 
       {/* Charts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="jt-panel rounded-2xl p-5">
+        <div className="jt-panel rounded-lg p-5">
           <h2 className="text-sm font-semibold tracking-tight">Stage funnel (ever reached)</h2>
-          <p className="text-[11px] text-[#71717A]">
+          <p className="text-[11px] text-zinc-500">
             Applications that reached or passed each stage
           </p>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={funnelQuery.data?.items ?? []} layout="vertical" margin={{ left: 20 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#1f1f23" strokeDasharray="3 3" />
                 <XAxis type="number" stroke="#71717A" fontSize={11} allowDecimals={false} />
                 <YAxis type="category" dataKey="stage" stroke="#A1A1AA" fontSize={12} width={92} />
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.03)" }}
                   contentStyle={{
-                    backgroundColor: "#141418",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    borderRadius: "10px",
+                    backgroundColor: "#09090b",
+                    border: "1px solid #27272a",
+                    borderRadius: "6px",
                     color: "#FAFAFA",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="reached" fill="#B7F34A" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="reached" fill="#B7F34A" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="jt-panel rounded-2xl p-5">
+        <div className="jt-panel rounded-lg p-5">
           <h2 className="text-sm font-semibold tracking-tight">
             Applications &amp; responses per week
           </h2>
-          <p className="text-[11px] text-[#71717A]">Weekly cadence vs first responses received</p>
+          <p className="text-[11px] text-zinc-500">Weekly cadence vs first responses received</p>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={timeseriesQuery.data?.items ?? []}>
-                <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#1f1f23" strokeDasharray="3 3" />
                 <XAxis dataKey="bucket" stroke="#71717A" fontSize={11} />
                 <YAxis stroke="#71717A" fontSize={11} allowDecimals={false} />
                 <Tooltip
                   cursor={{ fill: "rgba(255,255,255,0.03)" }}
                   contentStyle={{
-                    backgroundColor: "#141418",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                    borderRadius: "10px",
+                    backgroundColor: "#09090b",
+                    border: "1px solid #27272a",
+                    borderRadius: "6px",
                     color: "#FAFAFA",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="applied" name="Applied" fill="#60A5FA" radius={[5, 5, 0, 0]} />
-                <Bar dataKey="responses" name="Responses" fill="#B7F34A" radius={[5, 5, 0, 0]} />
+                <Bar dataKey="applied" name="Applied" fill="#60A5FA" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="responses" name="Responses" fill="#B7F34A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -247,17 +258,17 @@ export function AnalyticsPage() {
 
 function MetricCard({ label, value, icon }: { label: string; value: string; icon: ReactNode }) {
   return (
-    <div className="jt-panel rounded-2xl p-4">
+    <motion.div whileHover={{ y: -2 }} transition={{ duration: 0.14 }} className="jt-panel rounded-lg p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[#A1A1AA]">{label}</span>
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03]">
+        <span className="text-xs font-medium text-zinc-400">{label}</span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 bg-black">
           {icon}
         </span>
       </div>
       <div className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
         {value}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -279,15 +290,15 @@ function EffectivenessTable({
   }>;
 }) {
   return (
-    <div className="jt-panel rounded-2xl p-5">
+    <div className="jt-panel rounded-lg p-5">
       <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
-      <p className="text-[11px] text-[#71717A]">Rows with fewer than 5 applications are dimmed.</p>
+      <p className="text-[11px] text-zinc-500">Rows with fewer than 5 applications are dimmed.</p>
       {rows.length === 0 ? (
-        <p className="mt-4 text-xs text-[#A1A1AA]">No applied applications in this range.</p>
+        <p className="mt-4 text-xs text-zinc-400">No applied applications in this range.</p>
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#71717A]">
+            <thead className="border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500">
               <tr>
                 <th className="py-2.5 pr-2">{labelHeader}</th>
                 <th className="py-2.5 px-2">Applied</th>
@@ -295,12 +306,12 @@ function EffectivenessTable({
                 <th className="py-2.5 pl-2">Interview %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-zinc-800/80">
               {rows.map((r) => (
                 <tr key={r.key} className={r.applied < 5 ? "opacity-55" : ""}>
                   <td className="py-2.5 pr-2 font-medium text-[#FAFAFA]">{r.label}</td>
-                  <td className="py-2.5 px-2 font-mono tabular-nums text-[#D4D4D8]">{r.applied}</td>
-                  <td className="py-2.5 px-2 font-mono tabular-nums text-[#D4D4D8]">
+                  <td className="py-2.5 px-2 font-mono tabular-nums text-zinc-300">{r.applied}</td>
+                  <td className="py-2.5 px-2 font-mono tabular-nums text-zinc-300">
                     {formatPct(r.responseRate)}
                   </td>
                   <td className="py-2.5 pl-2 font-mono tabular-nums text-[#B7F34A]">

@@ -82,7 +82,7 @@ export function CompaniesPage() {
       {showAdd && (
         <form
           onSubmit={handleCreate}
-          className="jt-panel rounded-2xl p-4 space-y-3"
+          className="jt-panel rounded-lg p-4 space-y-3"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <input
@@ -139,7 +139,7 @@ export function CompaniesPage() {
       )}
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
           No companies yet. Companies are created automatically when you log applications.
         </div>
       ) : (
@@ -147,7 +147,7 @@ export function CompaniesPage() {
           {items.map((c) => (
             <div
               key={c.id}
-              className="jt-card rounded-2xl p-4 space-y-2.5"
+              className="jt-card rounded-lg p-4 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">

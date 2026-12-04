@@ -75,9 +75,9 @@ export function CalendarPage() {
       </div>
 
       {interviewsQuery.isLoading ? (
-        <div className="jt-panel h-48 animate-pulse rounded-2xl" />
+        <div className="jt-panel h-48 animate-pulse rounded-lg" />
       ) : merged.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
           No upcoming interviews or deadlines. Open an application to schedule an interview.
         </div>
       ) : (
@@ -85,7 +85,7 @@ export function CalendarPage() {
           {merged.map((item) => (
             <div
               key={item.key}
-              className="jt-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
+              className="jt-card flex flex-wrap items-center justify-between gap-3 rounded-lg p-4"
             >
               <div>
                 <div className="flex items-center gap-2">

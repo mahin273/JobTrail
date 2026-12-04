@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Eye, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
@@ -39,11 +40,7 @@ export function LoginPage() {
   };
 
   return (
-    <div className="jt-grid-bg relative min-h-screen bg-[#09090B] text-[#FAFAFA] flex flex-col overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[420px] w-[720px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[#B7F34A]/10 blur-[120px]"
-      />
+    <div className="jt-grid-bg relative min-h-screen bg-black text-[#FAFAFA] flex flex-col overflow-hidden">
       <WakingBanner
         isWaking={isWaking}
         serverUnavailable={serverUnavailable}
@@ -51,10 +48,15 @@ export function LoginPage() {
       />
 
       <div className="relative z-10 flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-[400px] space-y-5">
-          <div className="jt-panel rounded-2xl p-7 backdrop-blur-xl">
+        <motion.div
+          initial={{ opacity: 0, y: 14, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-[400px] space-y-5"
+        >
+          <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-7 shadow-2xl">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#C7F966] to-[#98DF26] text-[#09090B] shadow-[0_0_24px_-4px_rgba(183,243,74,0.7)]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-black text-[#B7F34A]">
                 <svg viewBox="0 0 20 20" fill="none" className="h-5 w-5" aria-hidden="true">
                   <path
                     d="M4 13.5L8.2 9.3L11 12.1L16 6.5"
@@ -74,22 +76,24 @@ export function LoginPage() {
               </span>
               <div>
                 <h1 className="text-lg font-semibold tracking-[-0.02em]">JobTrail</h1>
-                <p className="text-xs text-[#A1A1AA]">Personal application command center</p>
+                <p className="text-xs text-zinc-400">Personal application workspace</p>
               </div>
             </div>
 
             {errorMsg && (
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
                 role="alert"
-                className="mt-5 rounded-xl border border-red-500/35 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200"
+                className="mt-5 rounded-md border border-red-500/35 bg-red-950/35 px-3.5 py-2.5 text-xs text-red-200"
               >
                 {errorMsg}
-              </div>
+              </motion.div>
             )}
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="login-email" className="block text-xs font-medium text-[#D4D4D8]">
+                <label htmlFor="login-email" className="block text-xs font-medium text-zinc-300">
                   Email
                 </label>
                 <input
@@ -100,14 +104,14 @@ export function LoginPage() {
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="jt-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm placeholder:text-[#52525B]"
+                  className="jt-input mt-1.5 w-full rounded-md px-3.5 py-2 text-sm placeholder:text-zinc-600"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="login-password"
-                  className="block text-xs font-medium text-[#D4D4D8]"
+                  className="block text-xs font-medium text-zinc-300"
                 >
                   Password
                 </label>
@@ -120,35 +124,36 @@ export function LoginPage() {
                     placeholder="••••••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="jt-input w-full rounded-xl px-3.5 py-2.5 pr-10 text-sm placeholder:text-[#52525B]"
+                    className="jt-input w-full rounded-md px-3.5 py-2 pr-10 text-sm placeholder:text-zinc-600"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-2.5 top-2.5 rounded-md p-1 text-[#71717A] hover:text-[#FAFAFA]"
+                    className="absolute right-2.5 top-2 rounded p-1 text-zinc-500 hover:text-[#FAFAFA]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              <button
+              <motion.button
+                whileTap={{ scale: 0.98 }}
                 type="submit"
                 disabled={submitting || booting}
-                className="jt-btn-primary mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm disabled:opacity-50"
+                className="jt-btn-primary mt-2 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm disabled:opacity-50"
               >
                 <Lock className="h-3.5 w-3.5" />
                 <span>{booting ? "Connecting…" : submitting ? "Signing in…" : "Sign in"}</span>
-              </button>
+              </motion.button>
             </form>
           </div>
 
-          <div className="flex items-center justify-center gap-2 text-[11px] text-[#71717A]">
+          <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
             <ShieldCheck className="h-3.5 w-3.5 text-[#B7F34A]/80" />
             <span>Self-hosted · Argon2id + Rotating Session Cookies</span>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

@@ -126,7 +126,7 @@ export function TablePage() {
       </div>
 
       {/* FilterBar (URL-synced) */}
-      <div className="jt-panel flex flex-wrap items-center gap-2 rounded-2xl p-3">
+      <div className="jt-panel flex flex-wrap items-center gap-2 rounded-lg p-3">
         <input
           type="search"
           aria-label="Filter by keyword"
@@ -242,7 +242,7 @@ export function TablePage() {
 
       {/* Bulk actions bar */}
       {selectedIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#B7F34A]/35 bg-[#B7F34A]/[0.07] px-4 py-2.5 text-xs backdrop-blur-md">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#B7F34A]/35 bg-[#B7F34A]/[0.07] px-4 py-2.5 text-xs backdrop-blur-md">
           <span className="font-semibold text-[#B7F34A]">{selectedIds.length} selected</span>
           <button
             type="button"
@@ -277,9 +277,9 @@ export function TablePage() {
       )}
 
       {appsQuery.isLoading ? (
-        <div className="jt-panel h-64 animate-pulse rounded-2xl" />
+        <div className="jt-panel h-64 animate-pulse rounded-lg" />
       ) : appsQuery.isError ? (
-        <div className="jt-panel rounded-2xl border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
+        <div className="jt-panel rounded-lg border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
           <span>Failed to load applications.</span>
           <button
             type="button"
@@ -290,7 +290,7 @@ export function TablePage() {
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
+        <div className="jt-panel rounded-lg p-10 text-center text-sm text-[#A1A1AA]">
           {activeChips.length > 0 ? (
             <>
               No applications match these filters.{" "}
@@ -308,7 +308,7 @@ export function TablePage() {
       ) : (
         <>
           {/* Desktop table */}
-          <div className="jt-panel hidden md:block overflow-x-auto rounded-2xl">
+          <div className="jt-panel hidden md:block overflow-x-auto rounded-lg">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#71717A]">
                 <tr>
@@ -399,7 +399,7 @@ export function TablePage() {
               <Link
                 key={app.id}
                 to={`/applications/${app.id}`}
-                className="jt-card block rounded-2xl p-3.5"
+                className="jt-card block rounded-lg p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
