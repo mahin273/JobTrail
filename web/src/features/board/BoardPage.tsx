@@ -18,6 +18,7 @@ import {
   type ApplicationStatus,
   type ApplicationSummary,
 } from "@jobtrail/contracts";
+import { motion } from "framer-motion";
 import { Bell, ChevronDown, ChevronRight, MapPin, MoreHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -26,6 +27,24 @@ import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { getStatusDotClass, getStatusLabel } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Badge } from "../../components/ui/badge.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
 import { daysSince } from "../../lib/dates.js";
 
 const STAGE_ORDER: Record<ApplicationStatus, number> = {
@@ -131,7 +150,7 @@ export function BoardPage() {
   );
 
   return (
-    <div className="space-y-5">
+    <div className="w-full space-y-5">
       <div aria-live="polite" className="sr-only">
         {liveAnnouncement}
       </div>
@@ -140,77 +159,74 @@ export function BoardPage() {
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <h1 className="text-xl font-semibold tracking-[-0.02em]">Pipeline Board</h1>
-            <p className="text-xs text-[#71717A]">Drag cards across stages or use card menu</p>
+            <p className="text-xs text-zinc-500">Drag cards across stages or use card menu</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Filter by source"
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
+            <Select
+              value={sourceFilter || "__all__"}
+              onValueChange={(v) => setSourceFilter(v === "__all__" ? "" : v)}
             >
-              <option value="">All sources</option>
-              <option value="linkedin">LinkedIn</option>
-              <option value="company_site">Company site</option>
-              <option value="referral">Referral</option>
-              <option value="indeed">Indeed</option>
-              <option value="bdjobs">BDJobs</option>
-              <option value="other">Other</option>
-            </select>
+              <SelectTrigger aria-label="Filter by source" className="h-8 w-[140px]">
+                <SelectValue placeholder="All sources" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All sources</SelectItem>
+                <SelectItem value="linkedin">LinkedIn</SelectItem>
+                <SelectItem value="company_site">Company site</SelectItem>
+                <SelectItem value="referral">Referral</SelectItem>
+                <SelectItem value="indeed">Indeed</SelectItem>
+                <SelectItem value="bdjobs">BDJobs</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
 
-            <select
-              aria-label="Filter by priority"
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              className="jt-input rounded-lg px-2.5 py-1.5 text-xs"
+            <Select
+              value={priorityFilter || "__all__"}
+              onValueChange={(v) => setPriorityFilter(v === "__all__" ? "" : v)}
             >
-              <option value="">All priorities</option>
-              <option value="1">P1 High</option>
-              <option value="2">P2 Normal</option>
-              <option value="3">P3 Low</option>
-            </select>
+              <SelectTrigger aria-label="Filter by priority" className="h-8 w-[135px]">
+                <SelectValue placeholder="All priorities" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All priorities</SelectItem>
+                <SelectItem value="1">P1 High</SelectItem>
+                <SelectItem value="2">P2 Normal</SelectItem>
+                <SelectItem value="3">P3 Low</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowClosed((v) => !v)}
-          className="jt-btn-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#D4D4D8]"
-        >
+        <Button variant="outline" onClick={() => setShowClosed((v) => !v)}>
           {showClosed ? (
             <ChevronDown className="h-3.5 w-3.5" />
           ) : (
             <ChevronRight className="h-3.5 w-3.5" />
           )}
           Closed ({closedCount})
-        </button>
+        </Button>
       </div>
 
       {appsQuery.isLoading ? (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {ACTIVE_STATUSES.map((s) => (
-            <div
-              key={s}
-              className="jt-panel h-72 animate-pulse rounded-2xl"
-            />
+            <div key={s} className="jt-panel h-72 animate-pulse rounded-lg" />
           ))}
         </div>
       ) : appsQuery.isError ? (
-        <div className="jt-panel rounded-2xl border-red-500/30 p-4 text-sm text-red-200 flex items-center justify-between">
+        <Alert variant="destructive">
           <span>Could not load board.</span>
-          <button
-            type="button"
-            onClick={() => void appsQuery.refetch()}
-            className="rounded-lg border border-red-500/40 px-3 py-1 text-xs"
-          >
+          <Button variant="outline" size="sm" onClick={() => void appsQuery.refetch()}>
             Retry
-          </button>
-        </div>
+          </Button>
+        </Alert>
       ) : items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
-          No applications yet — press <kbd className="jt-kbd font-mono">n</kbd> to add one.
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            No applications yet — press <kbd className="jt-kbd font-mono">n</kbd> to add one.
+          </CardContent>
+        </Card>
       ) : (
         <DndContext
           sensors={sensors}
@@ -229,8 +245,8 @@ export function BoardPage() {
           </div>
 
           {showClosed && (
-            <div className="mt-3 border-t border-white/[0.07] pt-4">
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[#A1A1AA]">
+            <div className="mt-3 border-t border-zinc-800 pt-4">
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400">
                 Closed stages
               </h2>
               <div className="flex gap-3.5 overflow-x-auto pb-4">
@@ -247,7 +263,7 @@ export function BoardPage() {
           )}
 
           <DragOverlay>
-            {activeCard ? <CardContent app={activeCard} onMove={() => {}} isOverlay /> : null}
+            {activeCard ? <CardContentItem app={activeCard} onMove={() => {}} isOverlay /> : null}
           </DragOverlay>
         </DndContext>
       )}
@@ -267,13 +283,16 @@ function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
-    <section
+    <motion.section
       ref={setNodeRef}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
       aria-label={`${getStatusLabel(status)} column`}
-      className={`flex w-[272px] shrink-0 flex-col rounded-2xl border p-2.5 transition-all ${
+      className={`flex min-w-[250px] flex-1 shrink-0 flex-col rounded-lg border p-2.5 transition-colors ${
         isOver
-          ? "border-[#B7F34A]/60 bg-[#B7F34A]/[0.05] shadow-[inset_0_0_0_1px_rgba(183,243,74,0.2)]"
-          : "border-white/[0.06] bg-white/[0.02]"
+          ? "border-zinc-400 bg-zinc-900/60"
+          : "border-zinc-800/90 bg-zinc-950"
       }`}
     >
       <div className="flex items-center justify-between px-1.5 py-1.5">
@@ -283,21 +302,21 @@ function KanbanColumn({
             {getStatusLabel(status)}
           </span>
         </div>
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] font-medium text-[#A1A1AA] tabular-nums">
+        <Badge variant="secondary" className="font-mono tabular-nums">
           {cards.length}
-        </span>
+        </Badge>
       </div>
 
       <div className="mt-1.5 flex-1 space-y-2.5 min-h-[120px]">
         {cards.length === 0 ? (
-          <div className="flex h-24 items-center justify-center rounded-xl border border-dashed border-white/[0.06] text-[11px] text-[#52525B]">
+          <div className="flex h-24 items-center justify-center rounded-md border border-dashed border-zinc-800 text-[11px] text-zinc-600">
             Drop here
           </div>
         ) : (
           cards.map((app) => <DraggableCard key={app.id} app={app} onMove={onMove} />)
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }
 
@@ -312,9 +331,7 @@ function DraggableCard({
     id: app.id,
   });
 
-  const style = transform
-    ? { transform: CSS.Translate.toString(transform) }
-    : undefined;
+  const style = transform ? { transform: CSS.Translate.toString(transform) } : undefined;
 
   return (
     <div
@@ -324,12 +341,12 @@ function DraggableCard({
       {...attributes}
       {...listeners}
     >
-      <CardContent app={app} onMove={onMove} />
+      <CardContentItem app={app} onMove={onMove} />
     </div>
   );
 }
 
-function CardContent({
+function CardContentItem({
   app,
   onMove,
   isOverlay = false,
@@ -338,16 +355,16 @@ function CardContent({
   onMove: (app: ApplicationSummary, to: ApplicationStatus) => void;
   isOverlay?: boolean;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const ageDays = daysSince(app.last_activity_at);
   const salaryLabel = formatCompactSalary(app);
 
   return (
-    <div
-      className={`jt-card relative rounded-xl p-3 text-left ${
-        isOverlay
-          ? "border-[#B7F34A]/60 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.9)] ring-1 ring-[#B7F34A]/50"
-          : ""
+    <motion.div
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.16 }}
+      className={`jt-card relative rounded-md bg-black p-3 text-left ${
+        isOverlay ? "border-zinc-400 shadow-2xl ring-1 ring-zinc-400/50" : ""
       }`}
     >
       <div className="flex items-start justify-between gap-2">
@@ -356,49 +373,65 @@ function CardContent({
           <Link
             to={`/applications/${app.id}`}
             onPointerDown={(e) => e.stopPropagation()}
-            className="truncate text-xs font-semibold text-[#FAFAFA] hover:text-[#B7F34A]"
+            className="truncate text-xs font-semibold text-[#FAFAFA] hover:underline"
           >
             {app.company_name_snapshot}
           </Link>
         </div>
+
         {!isOverlay && (
-          <button
-            type="button"
-            aria-label={`Move ${app.company_name_snapshot} ${app.title}`}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              setMenuOpen((v) => !v);
-            }}
-            className="rounded-md p-1 text-[#71717A] transition-colors hover:bg-white/[0.08] hover:text-[#FAFAFA]"
-          >
-            <MoreHorizontal className="h-3.5 w-3.5" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Move ${app.company_name_snapshot} ${app.title}`}
+                onPointerDown={(e) => e.stopPropagation()}
+                className="h-6 w-6 text-zinc-500 hover:text-zinc-100"
+              >
+                <MoreHorizontal className="h-3.5 w-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              <DropdownMenuLabel>Move to…</DropdownMenuLabel>
+              {ApplicationStatusSchema.options
+                .filter((s) => s !== app.status)
+                .map((s) => (
+                  <DropdownMenuItem key={s} onSelect={() => onMove(app, s)}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${getStatusDotClass(s)}`} />
+                    <span>{getStatusLabel(s)}</span>
+                  </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
       <Link
         to={`/applications/${app.id}`}
         onPointerDown={(e) => e.stopPropagation()}
-        className="mt-2 block text-[13px] font-medium leading-snug text-[#D4D4D8] hover:text-[#FAFAFA] line-clamp-2"
+        className="mt-2 block text-[13px] font-medium leading-snug text-zinc-300 hover:text-[#FAFAFA] line-clamp-2"
       >
         {app.title}
       </Link>
 
       {(app.work_mode || app.location || salaryLabel) && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-[#A1A1AA]">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-zinc-400">
           {(app.location || app.work_mode) && (
-            <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.06] bg-white/[0.03] px-1.5 py-0.5">
-              <MapPin className="h-2.5 w-2.5 text-[#71717A]" />
+            <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+              <MapPin className="h-2.5 w-2.5 text-zinc-500" />
               <span className="truncate max-w-[130px]">
                 {[app.location, app.work_mode].filter(Boolean).join(" · ")}
               </span>
-            </span>
+            </Badge>
           )}
           {salaryLabel && (
-            <span className="rounded-md border border-emerald-400/20 bg-emerald-400/[0.08] px-1.5 py-0.5 font-mono text-emerald-300">
+            <Badge variant="accent" className="px-1.5 py-0 font-mono text-[10px]">
               {salaryLabel}
-            </span>
+            </Badge>
           )}
         </div>
       )}
@@ -406,54 +439,24 @@ function CardContent({
       {app.tags.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {app.tags.slice(0, 2).map((t) => (
-            <span
-              key={t.id}
-              className="rounded bg-white/[0.05] px-1.5 py-0.5 text-[10px] text-[#A1A1AA]"
-            >
+            <Badge key={t.id} variant="outline" className="px-1.5 py-0 text-[10px] text-zinc-400">
               #{t.name}
-            </span>
+            </Badge>
           ))}
         </div>
       )}
 
-      <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.06] pt-2 text-[11px] text-[#71717A] tabular-nums">
+      <div className="mt-2.5 flex items-center justify-between border-t border-zinc-800/80 pt-2 text-[11px] text-zinc-500 tabular-nums">
         <PriorityDot priority={app.priority} />
         <span className="font-mono">{ageDays}d ago</span>
       </div>
 
       {app.next_reminder && (
-        <div className="mt-2 flex items-center gap-1.5 truncate rounded-lg border border-amber-400/20 bg-amber-400/[0.08] px-2 py-1 text-[10px] font-medium text-amber-200">
+        <div className="mt-2 flex items-center gap-1.5 truncate rounded border border-amber-500/25 bg-amber-500/[0.08] px-2 py-1 text-[10px] font-medium text-amber-200">
           <Bell className="h-3 w-3 shrink-0 text-amber-300" />
           <span className="truncate">{app.next_reminder.title}</span>
         </div>
       )}
-
-      {menuOpen && (
-        <div
-          onPointerDown={(e) => e.stopPropagation()}
-          className="absolute right-2 top-8 z-20 w-44 rounded-xl border border-white/[0.12] bg-[#141418]/95 p-1.5 backdrop-blur-xl shadow-2xl"
-        >
-          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#71717A]">
-            Move to…
-          </div>
-          {ApplicationStatusSchema.options
-            .filter((s) => s !== app.status)
-            .map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onMove(app, s);
-                }}
-                className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-[#FAFAFA] hover:bg-white/[0.08]"
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${getStatusDotClass(s)}`} />
-                {getStatusLabel(s)}
-              </button>
-            ))}
-        </div>
-      )}
-    </div>
+    </motion.div>
   );
 }

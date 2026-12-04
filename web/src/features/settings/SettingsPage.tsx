@@ -4,6 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "../../api/client.js";
 import { useApiTokens, useUpdateMe, useUsage } from "../../api/hooks.js";
 import { useToast } from "../../components/Toast.js";
+import { Alert } from "../../components/ui/alert.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.js";
+import { Input } from "../../components/ui/input.js";
+import { Label } from "../../components/ui/label.js";
+import { Separator } from "../../components/ui/separator.js";
+import { Switch } from "../../components/ui/switch.js";
 import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatShortDate } from "../../lib/dates.js";
 
@@ -156,7 +163,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Settings</h1>
         <p className="text-xs text-[#71717A]">
@@ -164,277 +171,264 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleProfileSave}
-        className="jt-panel rounded-2xl p-5 space-y-4"
-      >
-        <h2 className="text-sm font-semibold">Profile &amp; reminder preferences</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="block text-xs text-[#A1A1AA]">Display name</label>
-            <input
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[#A1A1AA]">IANA Timezone</label>
-            <input
-              value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[#A1A1AA]">Follow-up after (days)</label>
-            <input
-              type="number"
-              min={1}
-              max={60}
-              value={followupDays}
-              onChange={(e) => setFollowupDays(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[#A1A1AA]">Stale threshold (days)</label>
-            <input
-              type="number"
-              min={7}
-              max={180}
-              value={staleDays}
-              onChange={(e) => setStaleDays(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[#A1A1AA]">Daily digest hour (0–23)</label>
-            <input
-              type="number"
-              min={0}
-              max={23}
-              value={digestHour}
-              onChange={(e) => setDigestHour(Number(e.target.value))}
-              className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <label className="flex items-center gap-2 pt-5 text-sm">
-            <input
-              type="checkbox"
-              checked={digestEnabled}
-              onChange={(e) => setDigestEnabled(e.target.checked)}
-            />
-            Enable daily digest
-          </label>
-        </div>
-        <button
-          type="submit"
-          className="jt-btn-primary rounded-lg px-4 py-1.5 text-xs"
-        >
-          Save preferences
-        </button>
-      </form>
-
-      {/* Calendar ICS & Telegram */}
-      <div className="jt-panel rounded-2xl p-5 space-y-4">
-        <div>
-          <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
-          <p className="mt-0.5 text-xs text-[#A1A1AA]">
-            Subscribe in Google Calendar. Rotating invalidates any previous URL.
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleRotateCalendar()}
-              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
-            >
-              Generate / Rotate ICS URL
-            </button>
-          </div>
-          {calendarUrl && (
-            <code className="mt-2 block break-all rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 text-xs text-[#B7F34A]">
-              {calendarUrl}
-            </code>
-          )}
-        </div>
-
-        <div className="border-t border-[#27272A] pt-4">
-          <h2 className="text-sm font-semibold">Telegram notifications</h2>
-          <p className="mt-0.5 text-xs text-[#A1A1AA]">
-            Status: {user?.telegram_linked ? "Linked" : "Not linked"}
-          </p>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={() => void handleGenerateTelegramCode()}
-              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
-            >
-              Connect Telegram
-            </button>
-            {user?.telegram_linked && (
-              <button
-                type="button"
-                onClick={() => void handleUnlinkTelegram()}
-                className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300"
-              >
-                Unlink
-              </button>
-            )}
-          </div>
-          {telegramCode && (
-            <div className="mt-2 rounded-lg border border-[#27272A] bg-[#09090B] p-3 text-xs space-y-1">
-              <p>
-                Send this command to{" "}
-                <strong>@{telegramCode.bot_username || "your_jobtrail_bot"}</strong> within 15
-                minutes:
-              </p>
-              <code className="block font-mono text-[#B7F34A]">/start {telegramCode.code}</code>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Personal Access Tokens */}
-      <div className="jt-panel rounded-2xl p-5 space-y-3">
-        <h2 className="text-sm font-semibold">Extension personal access tokens</h2>
-        <p className="text-xs text-[#A1A1AA]">
-          Or use the <a href="/capture" className="text-[#B7F34A] underline">/capture</a> page
-          directly as a PWA share target or bookmarklet.
-        </p>
-        <form onSubmit={handleCreateToken} className="flex gap-2">
-          <input
-            value={tokenName}
-            onChange={(e) => setTokenName(e.target.value)}
-            placeholder="Token name (e.g. Chrome Laptop)"
-            className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <button
-            type="submit"
-            className="jt-btn-primary rounded-lg px-3.5 py-1.5 text-xs"
-          >
-            Generate token
-          </button>
-        </form>
-
-        {createdTokenSecret && (
-          <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3 text-xs">
-            <p className="font-semibold text-emerald-200">
-              Copy this token now — it will not be shown again:
-            </p>
-            <code className="mt-1 block break-all font-mono text-[#FAFAFA]">
-              {createdTokenSecret}
-            </code>
-          </div>
-        )}
-
-        <ul className="divide-y divide-[#27272A] text-sm">
-          {(tokensQuery.data?.items ?? []).map((t) => (
-            <li key={t.id} className="flex items-center justify-between py-2">
-              <div>
-                <div className="font-medium">{t.name}</div>
-                <div className="text-xs text-[#A1A1AA]">
-                  Scopes: {t.scopes.join(", ")} · Created {formatShortDate(t.created_at)}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+        <div className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile &amp; reminder preferences</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleProfileSave} className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label>Display name</Label>
+                    <Input
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>IANA Timezone</Label>
+                    <Input
+                      value={timezone}
+                      onChange={(e) => setTimezone(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Follow-up after (days)</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={followupDays}
+                      onChange={(e) => setFollowupDays(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Stale threshold (days)</Label>
+                    <Input
+                      type="number"
+                      min={7}
+                      max={180}
+                      value={staleDays}
+                      onChange={(e) => setStaleDays(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Daily digest hour (0–23)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={23}
+                      value={digestHour}
+                      onChange={(e) => setDigestHour(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2.5 pt-5">
+                    <Switch
+                      id="digest-enabled"
+                      checked={digestEnabled}
+                      onCheckedChange={setDigestEnabled}
+                    />
+                    <Label htmlFor="digest-enabled" className="cursor-pointer text-sm text-zinc-200">
+                      Enable daily digest
+                    </Label>
+                  </div>
                 </div>
+                <Button type="submit">Save preferences</Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex-row items-center justify-between space-y-0">
+              <CardTitle>Security</CardTitle>
+              <Button variant="link" size="sm" onClick={() => void logoutAll()} className="text-zinc-400">
+                Sign out all devices
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handlePasswordChange} className="space-y-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Input
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Current password"
+                  />
+                  <Input
+                    type="password"
+                    required
+                    minLength={10}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="New password (min 10 chars)"
+                  />
+                </div>
+                <Button type="submit" variant="outline">
+                  Change password
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <div>
+                <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  Subscribe in Google Calendar. Rotating invalidates any previous URL.
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <Button variant="outline" onClick={() => void handleRotateCalendar()}>
+                    Generate / Rotate ICS URL
+                  </Button>
+                </div>
+                {calendarUrl && (
+                  <code className="mt-2 block break-all rounded-md border border-zinc-800 bg-black p-2.5 text-xs text-zinc-100">
+                    {calendarUrl}
+                  </code>
+                )}
               </div>
-              <button
-                type="button"
-                aria-label={`Revoke ${t.name}`}
-                onClick={() => void handleRevokeToken(t.id)}
-                className="text-[#A1A1AA] hover:text-red-400"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </li>
-          ))}
-        </ul>
+
+              <Separator />
+
+              <div>
+                <h2 className="text-sm font-semibold">Telegram notifications</h2>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  Status: {user?.telegram_linked ? "Linked" : "Not linked"}
+                </p>
+                <div className="mt-2.5 flex gap-2">
+                  <Button variant="outline" onClick={() => void handleGenerateTelegramCode()}>
+                    Connect Telegram
+                  </Button>
+                  {user?.telegram_linked && (
+                    <Button
+                      variant="outline"
+                      onClick={() => void handleUnlinkTelegram()}
+                      className="border-red-500/30 text-red-300"
+                    >
+                      Unlink
+                    </Button>
+                  )}
+                </div>
+                {telegramCode && (
+                  <div className="mt-2 rounded-md border border-zinc-800 bg-black p-3 text-xs space-y-1">
+                    <p>
+                      Send this command to{" "}
+                      <strong>@{telegramCode.bot_username || "your_jobtrail_bot"}</strong> within 15
+                      minutes:
+                    </p>
+                    <code className="block font-mono text-zinc-100">/start {telegramCode.code}</code>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Extension personal access tokens</CardTitle>
+              <p className="text-xs text-zinc-400">
+                Or use the <a href="/capture" className="text-zinc-100 underline">/capture</a> page
+                directly as a PWA share target or bookmarklet.
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <form onSubmit={handleCreateToken} className="flex gap-2">
+                <Input
+                  value={tokenName}
+                  onChange={(e) => setTokenName(e.target.value)}
+                  placeholder="Token name (e.g. Chrome Laptop)"
+                  className="flex-1"
+                />
+                <Button type="submit">Generate token</Button>
+              </form>
+
+              {createdTokenSecret && (
+                <Alert variant="default" className="border-emerald-500/40 bg-emerald-950/30 flex-col items-start">
+                  <p className="font-semibold text-emerald-200">
+                    Copy this token now — it will not be shown again:
+                  </p>
+                  <code className="mt-1 block break-all font-mono text-[#FAFAFA]">
+                    {createdTokenSecret}
+                  </code>
+                </Alert>
+              )}
+
+              <ul className="divide-y divide-zinc-800/80 text-sm">
+                {(tokensQuery.data?.items ?? []).map((t) => (
+                  <li key={t.id} className="flex items-center justify-between py-2">
+                    <div>
+                      <div className="font-medium">{t.name}</div>
+                      <div className="text-xs text-zinc-400">
+                        Scopes: {t.scopes.join(", ")} · Created {formatShortDate(t.created_at)}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Revoke ${t.name}`}
+                      onClick={() => void handleRevokeToken(t.id)}
+                      className="text-zinc-400 hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Storage &amp; Privacy</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 text-xs text-zinc-400">
+              {usageQuery.data && (
+                <p className="tabular-nums">
+                  Applications: {usageQuery.data.applications} · Estimated storage:{" "}
+                  {(usageQuery.data.estimated_bytes / (1024 * 1024)).toFixed(2)} MB / 1024 MB (
+                  {(usageQuery.data.usage_ratio * 100).toFixed(1)}%)
+                </p>
+              )}
+              <p>
+                Data is hosted on Vercel, Render, Neon Postgres, and GitHub (encrypted weekly backups
+                retained up to 90 days; Telegram only if linked). Job descriptions and notes are never
+                sent to third-party AI services.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-red-500/30">
+            <CardHeader>
+              <CardTitle className="text-red-300">Danger zone — Delete account</CardTitle>
+              <p className="text-xs text-zinc-400">
+                Type <strong>{user?.email}</strong> to permanently delete your account and all owned
+                data.
+              </p>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleDeleteAccount} className="flex flex-wrap gap-2">
+                <Input
+                  type="email"
+                  required
+                  value={confirmDeleteEmail}
+                  onChange={(e) => setConfirmDeleteEmail(e.target.value)}
+                  placeholder={user?.email}
+                  className="flex-1"
+                />
+                <Button type="submit" variant="destructive">
+                  Delete account
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-
-      {/* Security & Password */}
-      <form
-        onSubmit={handlePasswordChange}
-        className="jt-panel rounded-2xl p-5 space-y-3"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Security</h2>
-          <button
-            type="button"
-            onClick={() => void logoutAll()}
-            className="text-xs text-[#A1A1AA] hover:text-[#FAFAFA] underline"
-          >
-            Sign out all devices
-          </button>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input
-            type="password"
-            required
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            placeholder="Current password"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <input
-            type="password"
-            required
-            minLength={10}
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="New password (min 10 chars)"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <button
-          type="submit"
-          className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
-        >
-          Change password
-        </button>
-      </form>
-
-      {/* Usage & Privacy */}
-      <div className="jt-panel rounded-2xl p-5 space-y-2 text-xs text-[#A1A1AA]">
-        <h2 className="text-sm font-semibold text-[#FAFAFA]">Storage &amp; Privacy</h2>
-        {usageQuery.data && (
-          <p className="tabular-nums">
-            Applications: {usageQuery.data.applications} · Estimated storage:{" "}
-            {(usageQuery.data.estimated_bytes / (1024 * 1024)).toFixed(2)} MB / 1024 MB (
-            {(usageQuery.data.usage_ratio * 100).toFixed(1)}%)
-          </p>
-        )}
-        <p>
-          Data is hosted on Vercel, Render, Neon Postgres, and GitHub (encrypted weekly backups
-          retained up to 90 days; Telegram only if linked). Job descriptions and notes are never
-          sent to third-party AI services.
-        </p>
-      </div>
-
-      {/* Danger zone */}
-      <form
-        onSubmit={handleDeleteAccount}
-        className="jt-panel rounded-2xl border-red-500/30 p-5 space-y-3"
-      >
-        <h2 className="text-sm font-semibold text-red-300">Danger zone — Delete account</h2>
-        <p className="text-xs text-[#A1A1AA]">
-          Type <strong>{user?.email}</strong> to permanently delete your account and all owned data.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <input
-            type="email"
-            required
-            value={confirmDeleteEmail}
-            onChange={(e) => setConfirmDeleteEmail(e.target.value)}
-            placeholder={user?.email}
-            className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
-          >
-            Delete account
-          </button>
-        </div>
-      </form>
     </div>
   );
 }

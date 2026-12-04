@@ -157,7 +157,7 @@ describe("Web core MVP", () => {
     await screen.findByText("Acme Corp");
     const menuBtn = screen.getByRole("button", { name: /Move Acme Corp/i });
     await userEvent.click(menuBtn);
-    await userEvent.click(screen.getByRole("button", { name: "Interviewing" }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Interviewing" }));
 
     await waitFor(() => {
       expect(statusCalls).toBe(1);

@@ -4,6 +4,18 @@ import { ExternalLink, Plus, Star, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiFetch } from "../../api/client.js";
 import { useToast } from "../../components/Toast.js";
+import { Badge } from "../../components/ui/badge.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import { Checkbox } from "../../components/ui/checkbox.js";
+import { Input } from "../../components/ui/input.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
 export function DocumentsPage() {
@@ -65,126 +77,125 @@ export function DocumentsPage() {
   const items = docsQuery.data?.items ?? [];
 
   return (
-    <div className="max-w-3xl space-y-5">
+    <div className="w-full space-y-5">
       <div>
         <h1 className="text-xl font-semibold tracking-[-0.02em]">Documents (Links Registry)</h1>
-        <p className="text-xs text-[#A1A1AA]">
+        <p className="text-xs text-zinc-400">
           Track resume, cover letter, and portfolio URLs (Drive/GitHub). Files are linked, not
           uploaded.
         </p>
       </div>
 
-      <form
-        onSubmit={handleCreate}
-        className="jt-panel rounded-2xl p-4 space-y-3"
-      >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <select
-            aria-label="Document kind"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as DocumentLink["kind"])}
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
-          >
-            {DocumentKindSchema.options.map((k) => (
-              <option key={k} value={k}>
-                {k.replace(/_/g, " ")}
-              </option>
-            ))}
-          </select>
-          <input
-            required
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            placeholder="Label (e.g. CV-Backend-v3) *"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <input
-            type="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Link URL (https://...)"
-            className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <input
-            value={versionNote}
-            onChange={(e) => setVersionNote(e.target.value)}
-            placeholder="Version note (optional)"
-            className="flex-1 min-w-[200px] rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <label className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-            <input
-              type="checkbox"
-              checked={isDefault}
-              onChange={(e) => setIsDefault(e.target.checked)}
-            />
-            Set as default for {kind.replace(/_/g, " ")}
-          </label>
-          <button
-            type="submit"
-            className="jt-btn-primary inline-flex items-center gap-1 rounded-lg px-3.5 py-1.5 text-xs"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add link
-          </button>
-        </div>
-      </form>
+      <Card>
+        <CardContent className="p-4">
+          <form onSubmit={handleCreate} className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <Select value={kind} onValueChange={(v) => setKind(v as DocumentLink["kind"])}>
+                <SelectTrigger aria-label="Document kind">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DocumentKindSchema.options.map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {k.replace(/_/g, " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                required
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                placeholder="Label (e.g. CV-Backend-v3) *"
+              />
+              <Input
+                type="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="Link URL (https://...)"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Input
+                value={versionNote}
+                onChange={(e) => setVersionNote(e.target.value)}
+                placeholder="Version note (optional)"
+                className="flex-1 min-w-[200px]"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-400">
+                <Checkbox
+                  checked={isDefault}
+                  onCheckedChange={(checked) => setIsDefault(Boolean(checked))}
+                />
+                Set as default for {kind.replace(/_/g, " ")}
+              </label>
+              <Button type="submit">
+                <Plus className="h-3.5 w-3.5" />
+                Add link
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
-          No document links saved yet.
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            No document links saved yet.
+          </CardContent>
+        </Card>
       ) : (
-        <ul className="jt-panel divide-y divide-white/[0.06] rounded-2xl">
-          {items.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded bg-[#18181B] px-1.5 py-0.5 text-[10px] uppercase text-[#A1A1AA]">
-                    {d.kind.replace(/_/g, " ")}
-                  </span>
-                  <span className="font-medium text-[#FAFAFA]">{d.label}</span>
-                  {d.is_default && (
-                    <span className="rounded bg-[#B7F34A]/15 px-1.5 py-0.5 text-[10px] font-medium text-[#B7F34A]">
-                      Default
-                    </span>
+        <Card>
+          <ul className="divide-y divide-zinc-800/80">
+            {items.map((d) => (
+              <li
+                key={d.id}
+                className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="secondary" className="uppercase">
+                      {d.kind.replace(/_/g, " ")}
+                    </Badge>
+                    <span className="font-medium text-[#FAFAFA]">{d.label}</span>
+                    {d.is_default && <Badge variant="accent">Default</Badge>}
+                  </div>
+                  {d.version_note && (
+                    <p className="mt-0.5 text-xs text-zinc-400">{d.version_note}</p>
                   )}
                 </div>
-                {d.version_note && <p className="mt-0.5 text-xs text-[#A1A1AA]">{d.version_note}</p>}
-              </div>
 
-              <div className="flex items-center gap-3">
-                {d.url && isSafeHttpUrl(d.url) && (
-                  <a
-                    href={d.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-[#B7F34A] hover:underline"
+                <div className="flex items-center gap-2">
+                  {d.url && isSafeHttpUrl(d.url) && (
+                    <Button variant="link" size="sm" asChild>
+                      <a href={d.url} target="_blank" rel="noopener noreferrer">
+                        Open <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => void toggleDefault(d)}
+                    title="Toggle default"
+                    className={d.is_default ? "text-zinc-100" : "text-zinc-500"}
                   >
-                    Open <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void toggleDefault(d)}
-                  title="Toggle default"
-                  className={d.is_default ? "text-[#B7F34A]" : "text-[#A1A1AA] hover:text-[#FAFAFA]"}
-                >
-                  <Star className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete ${d.label}`}
-                  onClick={() => void handleDelete(d.id)}
-                  className="text-[#A1A1AA] hover:text-red-400"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+                    <Star className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Delete ${d.label}`}
+                    onClick={() => void handleDelete(d.id)}
+                    className="text-zinc-400 hover:text-red-400"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </div>
   );

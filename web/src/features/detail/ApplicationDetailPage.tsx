@@ -44,6 +44,18 @@ import { ConfirmDialog } from "../../components/ConfirmDialog.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { StatusBadge } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
+import { Badge } from "../../components/ui/badge.js";
+import { Button } from "../../components/ui/button.js";
+import { Card } from "../../components/ui/card.js";
+import { Input } from "../../components/ui/input.js";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select.js";
+import { Textarea } from "../../components/ui/textarea.js";
 import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 import { isTypingTarget } from "../../lib/keyboard.js";
@@ -156,7 +168,7 @@ export function ApplicationDetailPage() {
     return (
       <div className="rounded-xl border border-[#27272A] bg-[#111114] p-6 text-sm">
         <p className="text-[#A1A1AA]">Application not found or failed to load.</p>
-        <Link to="/applications" className="mt-3 inline-block text-[#B7F34A] hover:underline">
+        <Link to="/applications" className="mt-3 inline-block text-zinc-100 hover:underline">
           ← Back to applications
         </Link>
       </div>
@@ -343,9 +355,9 @@ export function ApplicationDetailPage() {
   };
 
   return (
-    <div className="max-w-7xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Header */}
-      <div className="jt-panel rounded-2xl p-5 sm:p-6">
+      <div className="jt-panel rounded-lg p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <CompanyAvatar name={app.company_name_snapshot} size="lg" />
@@ -363,11 +375,7 @@ export function ApplicationDetailPage() {
               <div className="mt-2 flex flex-wrap items-center gap-2.5 text-xs text-[#A1A1AA] tabular-nums">
                 <StatusBadge status={app.status} compact />
                 <PriorityDot priority={app.priority} />
-                {app.work_mode && (
-                  <span className="rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px]">
-                    {app.work_mode}
-                  </span>
-                )}
+                {app.work_mode && <Badge variant="secondary">{app.work_mode}</Badge>}
                 {app.location && <span>{app.location}</span>}
                 <span>Source: {app.source}</span>
                 <span>Applied: {formatShortDate(app.applied_on)}</span>
@@ -376,190 +384,184 @@ export function ApplicationDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label="Change status"
+            <Select
               value={app.status}
-              onChange={(e) => void handleStatusChange(e.target.value as ApplicationStatus)}
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-xs font-medium text-[#FAFAFA]"
+              onValueChange={(v) => void handleStatusChange(v as ApplicationStatus)}
             >
-              {ApplicationStatusSchema.options.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Change status" className="h-8 w-[140px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ApplicationStatusSchema.options.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-            <button
-              type="button"
-              onClick={() => setEditing((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1.5 text-xs text-[#FAFAFA] hover:bg-[#18181B]"
-            >
+            <Button variant="outline" onClick={() => setEditing((v) => !v)}>
               <Pencil className="h-3.5 w-3.5" />
               Edit
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => setShowAddInterview((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1.5 text-xs text-[#FAFAFA] hover:bg-[#18181B]"
-            >
+            <Button variant="outline" onClick={() => setShowAddInterview((v) => !v)}>
               <CalendarPlus className="h-3.5 w-3.5" />
               Add interview
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
               onClick={() => void touchApp.mutateAsync()}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1.5 text-xs text-[#FAFAFA] hover:bg-[#18181B]"
               title="Mark as active today"
             >
               <Hand className="h-3.5 w-3.5" />
               Touch
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
               onClick={() =>
                 void archiveApp.mutateAsync({ id: app.id, archived: !app.archived_at })
               }
-              className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1.5 text-xs text-[#FAFAFA] hover:bg-[#18181B]"
             >
               <Archive className="h-3.5 w-3.5" />
               {app.archived_at ? "Unarchive" : "Archive"}
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
               onClick={() => setConfirmDeleteOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 px-2.5 py-1.5 text-xs text-red-300 hover:bg-red-950/30"
+              className="border-red-500/30 text-red-300 hover:bg-red-950/30 hover:text-red-200"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete
-            </button>
+            </Button>
 
             {app.job_url && isSafeHttpUrl(app.job_url) && (
-              <a
-                href={app.job_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-[#18181B] border border-[#27272A] px-2.5 py-1.5 text-xs text-[#B7F34A] hover:underline"
-              >
-                Open job link
-                <ExternalLink className="h-3 w-3" />
-              </a>
+              <Button variant="secondary" asChild className="text-zinc-100">
+                <a href={app.job_url} target="_blank" rel="noopener noreferrer">
+                  Open job link
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </Button>
             )}
           </div>
         </div>
 
         {editing && (
-          <form onSubmit={handleSaveEdit} className="mt-4 space-y-3 border-t border-[#27272A] pt-4">
+          <form onSubmit={handleSaveEdit} className="mt-4 space-y-3 border-t border-zinc-800 pt-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Role title</label>
-                <input
+                <label className="block text-xs text-zinc-400">Role title</label>
+                <Input
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   required
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+                  className="mt-1"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Location</label>
-                <input
+                <label className="block text-xs text-zinc-400">Location</label>
+                <Input
                   value={editLocation}
                   onChange={(e) => setEditLocation(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+                  className="mt-1"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Job URL</label>
-                <input
+                <label className="block text-xs text-zinc-400">Job URL</label>
+                <Input
                   type="url"
                   value={editUrl}
                   onChange={(e) => setEditUrl(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+                  className="mt-1"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Priority</label>
-                <select
-                  value={editPriority}
-                  onChange={(e) => setEditPriority(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                <label className="block text-xs text-zinc-400">Priority</label>
+                <Select
+                  value={String(editPriority)}
+                  onValueChange={(v) => setEditPriority(Number(v))}
                 >
-                  <option value={1}>P1</option>
-                  <option value={2}>P2</option>
-                  <option value={3}>P3</option>
-                </select>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="1">P1</SelectItem>
+                    <SelectItem value="2">P2</SelectItem>
+                    <SelectItem value="3">P3</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Deadline</label>
-                <input
+                <label className="block text-xs text-zinc-400">Deadline</label>
+                <Input
                   type="date"
                   value={editDeadline}
                   onChange={(e) => setEditDeadline(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                  className="mt-1"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Resume version</label>
-                <select
-                  value={editResumeId}
-                  onChange={(e) => setEditResumeId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                <label className="block text-xs text-zinc-400">Resume version</label>
+                <Select
+                  value={editResumeId || "__none__"}
+                  onValueChange={(v) => setEditResumeId(v === "__none__" ? "" : v)}
                 >
-                  <option value="">None</option>
-                  {resumes.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="None" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">None</SelectItem>
+                    {resumes.map((r) => (
+                      <SelectItem key={r.id} value={r.id}>
+                        {r.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div>
-                <label className="block text-xs text-[#A1A1AA]">Cover letter version</label>
-                <select
-                  value={editCoverId}
-                  onChange={(e) => setEditCoverId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                <label className="block text-xs text-zinc-400">Cover letter version</label>
+                <Select
+                  value={editCoverId || "__none__"}
+                  onValueChange={(v) => setEditCoverId(v === "__none__" ? "" : v)}
                 >
-                  <option value="">None</option>
-                  {coverLetters.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="None" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none__">None</SelectItem>
+                    {coverLetters.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div>
-              <label className="block text-xs text-[#A1A1AA]">Job description snapshot</label>
-              <textarea
+              <label className="block text-xs text-zinc-400">Job description snapshot</label>
+              <Textarea
                 rows={5}
                 value={editJd}
                 onChange={(e) => setEditJd(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 text-sm"
+                className="mt-1"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEditing(false)}
-                className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs"
-              >
+              <Button variant="outline" onClick={() => setEditing(false)}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={updateApp.isPending}
-                className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-              >
+              </Button>
+              <Button type="submit" disabled={updateApp.isPending}>
                 Save changes
-              </button>
+              </Button>
             </div>
           </form>
         )}
@@ -567,87 +569,81 @@ export function ApplicationDetailPage() {
         {showAddInterview && (
           <form
             onSubmit={handleAddInterview}
-            className="mt-4 space-y-3 border-t border-[#27272A] pt-4"
+            className="mt-4 space-y-3 border-t border-zinc-800 pt-4"
           >
-            <h3 className="text-xs font-semibold uppercase text-[#A1A1AA]">Schedule interview</h3>
+            <h3 className="text-xs font-semibold uppercase text-zinc-400">Schedule interview</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
-              <input
+              <Input
                 type="number"
                 min={1}
                 max={20}
                 value={ivRound}
                 onChange={(e) => setIvRound(Number(e.target.value))}
                 placeholder="Round"
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
               />
-              <select
+              <Select
                 value={ivKind}
-                onChange={(e) => setIvKind(e.target.value as Interview["kind"])}
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                onValueChange={(v) => setIvKind(v as Interview["kind"])}
               >
-                {InterviewKindSchema.options.map((k) => (
-                  <option key={k} value={k}>
-                    {k.replace(/_/g, " ")}
-                  </option>
-                ))}
-              </select>
-              <input
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {InterviewKindSchema.options.map((k) => (
+                    <SelectItem key={k} value={k}>
+                      {k.replace(/_/g, " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
                 type="datetime-local"
                 required
                 value={ivDateTime}
                 onChange={(e) => setIvDateTime(e.target.value)}
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
               />
-              <select
+              <Select
                 value={ivMode}
-                onChange={(e) => setIvMode(e.target.value as "video" | "phone" | "onsite")}
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                onValueChange={(v) => setIvMode(v as "video" | "phone" | "onsite")}
               >
-                {InterviewModeSchema.options.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {InterviewModeSchema.options.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <input
+              <Input
                 value={ivLocationOrLink}
                 onChange={(e) => setIvLocationOrLink(e.target.value)}
                 placeholder="Meeting link or address"
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
               />
-              <input
+              <Input
                 type="number"
                 min={5}
                 max={600}
                 value={ivDuration}
                 onChange={(e) => setIvDuration(Number(e.target.value))}
                 placeholder="Duration (min)"
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
               />
             </div>
-            <textarea
+            <Textarea
               rows={2}
               value={ivPrepNotes}
               onChange={(e) => setIvPrepNotes(e.target.value)}
               placeholder="Prep notes…"
-              className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
             />
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowAddInterview(false)}
-                className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs"
-              >
+              <Button variant="outline" onClick={() => setShowAddInterview(false)}>
                 Cancel
-              </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-              >
-                Save interview
-              </button>
+              </Button>
+              <Button type="submit">Save interview</Button>
             </div>
           </form>
         )}
@@ -657,7 +653,7 @@ export function ApplicationDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left: Overview, Contacts, JD snapshot, Notes */}
         <div className="space-y-4">
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Overview
             </h2>
@@ -685,24 +681,21 @@ export function ApplicationDetailPage() {
             </div>
 
             <form onSubmit={handleSaveTags} className="flex items-center gap-2 pt-1">
-              <input
+              <Input
                 aria-label="Application tags"
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="Tags: typescript, remote"
-                className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+                className="h-8 flex-1 text-xs"
               />
-              <button
-                type="submit"
-                className="rounded-lg border border-[#27272A] px-2.5 py-1 text-xs hover:bg-[#18181B]"
-              >
+              <Button type="submit" variant="outline" size="sm">
                 Save tags
-              </button>
+              </Button>
             </form>
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
+          <Card className="p-5 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-zinc-400">
               Linked contacts
             </h2>
             {(app.contacts ?? []).length > 0 && (
@@ -711,48 +704,53 @@ export function ApplicationDetailPage() {
                   <li key={ct.id} className="flex items-center justify-between text-xs">
                     <span>
                       <strong className="text-[#FAFAFA]">{ct.name}</strong>{" "}
-                      <span className="text-[#A1A1AA]">({ct.relationship})</span>
+                      <span className="text-zinc-400">({ct.relationship})</span>
                     </span>
-                    {ct.email && <span className="text-[#A1A1AA]">{ct.email}</span>}
+                    {ct.email && <span className="text-zinc-400">{ct.email}</span>}
                   </li>
                 ))}
               </ul>
             )}
             <form onSubmit={handleLinkContact} className="flex flex-wrap gap-2">
-              <select
-                value={selectedContactId}
-                onChange={(e) => setSelectedContactId(e.target.value)}
-                className="flex-1 min-w-[140px] rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+              <Select
+                value={selectedContactId || "__none__"}
+                onValueChange={(v) => setSelectedContactId(v === "__none__" ? "" : v)}
               >
-                <option value="">Link a contact…</option>
-                {(contactsQuery.data?.items ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <select
+                <SelectTrigger className="h-8 flex-1 min-w-[140px]">
+                  <SelectValue placeholder="Link a contact…" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Link a contact…</SelectItem>
+                  {(contactsQuery.data?.items ?? []).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
                 value={selectedRelationship}
-                onChange={(e) => setSelectedRelationship(e.target.value)}
-                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+                onValueChange={(v) => setSelectedRelationship(v)}
               >
-                {ContactRelationshipSchema.options.map((r) => (
-                  <option key={r} value={r}>
-                    {r.replace(/_/g, " ")}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1 text-xs hover:bg-[#18181B]"
-              >
+                <SelectTrigger className="h-8 w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ContactRelationshipSchema.options.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {r.replace(/_/g, " ")}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button type="submit" variant="outline" size="sm">
                 <UserPlus className="h-3.5 w-3.5" />
                 Link
-              </button>
+              </Button>
             </form>
-          </div>
+          </Card>
 
-          <div className="jt-panel rounded-2xl p-5">
+          <div className="jt-panel rounded-lg p-5">
             <button
               type="button"
               onClick={() => setJdOpen((v) => !v)}
@@ -768,25 +766,21 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Notes
             </h2>
             <form onSubmit={handleAddNote} className="flex gap-2">
-              <input
+              <Input
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
                 placeholder="Add a note…"
                 aria-label="Add a note"
-                className="flex-1 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+                className="h-8 flex-1 text-xs"
               />
-              <button
-                type="submit"
-                disabled={addNote.isPending}
-                className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-              >
+              <Button type="submit" disabled={addNote.isPending} size="sm">
                 Add
-              </button>
+              </Button>
             </form>
             <ul className="space-y-2">
               {(app.notes ?? []).map((n) => (
@@ -819,7 +813,7 @@ export function ApplicationDetailPage() {
 
         {/* Right: Interviews + Timeline */}
         <div className="space-y-4">
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Interviews
@@ -827,7 +821,7 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowAddInterview((v) => !v)}
-                className="text-xs text-[#B7F34A] hover:underline"
+                className="text-xs text-zinc-200 hover:text-white hover:underline"
               >
                 + Add
               </button>
@@ -867,7 +861,7 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5 space-y-3">
+          <div className="jt-panel rounded-lg p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
                 Reminders
@@ -875,33 +869,30 @@ export function ApplicationDetailPage() {
               <button
                 type="button"
                 onClick={() => setShowAddReminder((v) => !v)}
-                className="text-xs text-[#B7F34A] hover:underline"
+                className="text-xs text-zinc-200 hover:text-white hover:underline"
               >
                 + Add
               </button>
             </div>
             {showAddReminder && (
               <form onSubmit={handleAddAppReminder} className="flex flex-wrap gap-2">
-                <input
+                <Input
                   required
                   value={remTitle}
                   onChange={(e) => setRemTitle(e.target.value)}
                   placeholder="Follow up with recruiter"
-                  className="flex-1 min-w-[140px] rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+                  className="h-8 flex-1 min-w-[140px] text-xs"
                 />
-                <input
+                <Input
                   type="datetime-local"
                   required
                   value={remDue}
                   onChange={(e) => setRemDue(e.target.value)}
-                  className="rounded-lg border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+                  className="h-8 w-auto text-xs"
                 />
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#B7F34A] px-2.5 py-1 text-xs font-semibold text-[#09090B]"
-                >
+                <Button type="submit" size="sm">
                   Save
-                </button>
+                </Button>
               </form>
             )}
             {reminders.length === 0 ? (
@@ -951,7 +942,7 @@ export function ApplicationDetailPage() {
             )}
           </div>
 
-          <div className="jt-panel rounded-2xl p-5">
+          <div className="jt-panel rounded-lg p-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#A1A1AA]">
               Timeline
             </h2>
@@ -960,7 +951,7 @@ export function ApplicationDetailPage() {
                 <li key={ev.id} className="relative text-sm">
                   <span
                     className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#09090B] ${
-                      ev.type === "status" ? "bg-[#B7F34A]" : "bg-[#60A5FA]"
+                      ev.type === "status" ? "bg-zinc-100" : "bg-sky-400"
                     }`}
                   />
                   <div className="font-medium text-[#FAFAFA]">{ev.summary}</div>

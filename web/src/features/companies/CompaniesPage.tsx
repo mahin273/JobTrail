@@ -7,6 +7,11 @@ import { apiFetch } from "../../api/client.js";
 import { useCompanies } from "../../api/hooks.js";
 import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { useToast } from "../../components/Toast.js";
+import { Badge } from "../../components/ui/badge.js";
+import { Button } from "../../components/ui/button.js";
+import { Card, CardContent } from "../../components/ui/card.js";
+import { Input } from "../../components/ui/input.js";
+import { Textarea } from "../../components/ui/textarea.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 
 export function CompaniesPage() {
@@ -54,140 +59,123 @@ export function CompaniesPage() {
   const items = companiesQuery.data?.items ?? [];
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Companies</h1>
-          <p className="text-xs text-[#71717A]">Tracked employers and career portals</p>
+          <p className="text-xs text-zinc-500">Tracked employers and career portals</p>
         </div>
         <div className="flex items-center gap-2">
-          <input
+          <Input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search companies…"
-            className="jt-input rounded-lg px-3 py-1.5 text-xs"
+            className="h-8 w-52 text-xs"
           />
-          <button
-            type="button"
-            onClick={() => setShowAdd((v) => !v)}
-            className="jt-btn-primary inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs"
-          >
+          <Button onClick={() => setShowAdd((v) => !v)}>
             <Plus className="h-3.5 w-3.5" />
             Add company
-          </button>
+          </Button>
         </div>
       </div>
 
       {showAdd && (
-        <form
-          onSubmit={handleCreate}
-          className="jt-panel rounded-2xl p-4 space-y-3"
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <input
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Company name *"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <input
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="Location"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <input
-              type="url"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-              placeholder="Website URL (https://...)"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-            <input
-              type="url"
-              value={careersUrl}
-              onChange={(e) => setCareersUrl(e.target.value)}
-              placeholder="Careers URL (https://...)"
-              className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-            />
-          </div>
-          <textarea
-            rows={2}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Notes…"
-            className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
-          />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowAdd(false)}
-              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
-            >
-              Save company
-            </button>
-          </div>
-        </form>
+        <Card>
+          <CardContent className="p-4">
+            <form onSubmit={handleCreate} className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Company name *"
+                />
+                <Input
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Location"
+                />
+                <Input
+                  type="url"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  placeholder="Website URL (https://...)"
+                />
+                <Input
+                  type="url"
+                  value={careersUrl}
+                  onChange={(e) => setCareersUrl(e.target.value)}
+                  placeholder="Careers URL (https://...)"
+                />
+              </div>
+              <Textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Notes…"
+              />
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowAdd(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Save company</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       )}
 
       {items.length === 0 ? (
-        <div className="jt-panel rounded-2xl p-10 text-center text-sm text-[#A1A1AA]">
-          No companies yet. Companies are created automatically when you log applications.
-        </div>
+        <Card>
+          <CardContent className="p-10 text-center text-sm text-zinc-400">
+            No companies yet. Companies are created automatically when you log applications.
+          </CardContent>
+        </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((c) => (
-            <div
-              key={c.id}
-              className="jt-card rounded-2xl p-4 space-y-2.5"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <CompanyAvatar name={c.name} size="md" />
-                  <div>
-                    <div className="font-semibold text-[#FAFAFA]">{c.name}</div>
-                    {c.location && <div className="text-xs text-[#A1A1AA]">{c.location}</div>}
+            <Card key={c.id}>
+              <CardContent className="p-4 space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <CompanyAvatar name={c.name} size="md" />
+                    <div>
+                      <div className="font-semibold text-[#FAFAFA]">{c.name}</div>
+                      {c.location && <div className="text-xs text-zinc-400">{c.location}</div>}
+                    </div>
                   </div>
+                  <Link to={`/applications?q=${encodeURIComponent(c.name)}`}>
+                    <Badge variant="secondary" className="font-mono tabular-nums hover:border-zinc-500 hover:text-zinc-100">
+                      {c.application_count ?? 0} apps
+                    </Badge>
+                  </Link>
                 </div>
-                <Link
-                  to={`/applications?q=${encodeURIComponent(c.name)}`}
-                  className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 font-mono text-[11px] text-[#A1A1AA] tabular-nums hover:border-[#B7F34A]/30 hover:text-[#B7F34A]"
-                >
-                  {c.application_count ?? 0} apps
-                </Link>
-              </div>
-              {c.notes && <p className="text-xs text-[#A1A1AA] line-clamp-2">{c.notes}</p>}
-              <div className="flex gap-3 text-xs">
-                {c.website && isSafeHttpUrl(c.website) && (
-                  <a
-                    href={c.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
-                  >
-                    Website <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-                {c.careers_url && isSafeHttpUrl(c.careers_url) && (
-                  <a
-                    href={c.careers_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[#B7F34A] hover:underline"
-                  >
-                    Careers <ExternalLink className="h-3 w-3" />
-                  </a>
-                )}
-              </div>
-            </div>
+                {c.notes && <p className="text-xs text-zinc-400 line-clamp-2">{c.notes}</p>}
+                <div className="flex gap-3 text-xs">
+                  {c.website && isSafeHttpUrl(c.website) && (
+                    <a
+                      href={c.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
+                    >
+                      Website <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                  {c.careers_url && isSafeHttpUrl(c.careers_url) && (
+                    <a
+                      href={c.careers_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-zinc-200 hover:text-white hover:underline"
+                    >
+                      Careers <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       )}

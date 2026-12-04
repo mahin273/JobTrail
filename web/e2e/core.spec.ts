@@ -48,7 +48,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
     await page.getByRole("button", { name: /^Add/ }).click();
     await page.locator("#qa-company").fill("Acme Cloud");
     await page.locator("#qa-title").fill("Senior Backend Engineer");
-    await page.locator("#qa-status").selectOption("applied");
+    await page.locator("#qa-status").click();
+    await page.getByRole("option", { name: "applied" }).click();
     await page.getByRole("button", { name: "Save application" }).click();
 
     await page.getByRole("link", { name: "Board", exact: true }).click();
@@ -66,7 +67,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page
         .getByRole("button", { name: "Move Acme Cloud Senior Backend Engineer", exact: true })
         .click();
-      await page.getByRole("button", { name: "Interviewing", exact: true }).click();
+      await page.getByRole("menuitem", { name: "Interviewing", exact: true }).click();
 
       // Open detail page
       await page.getByRole("link", { name: "Acme Cloud" }).click();
@@ -95,7 +96,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("link", { name: "Table", exact: true }).click();
 
       await page.getByLabel("Filter by keyword").fill("Acme");
-      await page.getByLabel("Filter by status").selectOption("interviewing");
+      await page.getByLabel("Filter by status").click();
+      await page.getByRole("option", { name: "interviewing" }).click();
       await expect(page).toHaveURL(/q=Acme/);
       await expect(page).toHaveURL(/status=interviewing/);
 
@@ -166,7 +168,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("button", { name: /^Add/ }).click();
       await page.locator("#qa-company").fill("Zephyr Bio");
       await page.locator("#qa-title").fill("Platform Engineer");
-      await page.locator("#qa-status").selectOption("applied");
+      await page.locator("#qa-status").click();
+    await page.getByRole("option", { name: "applied" }).click();
       await page.getByRole("button", { name: "Save application" }).click();
 
       await page.getByRole("link", { name: "Board", exact: true }).click();
@@ -220,5 +223,51 @@ test.describe.serial("JobTrail core E2E journeys", () => {
     } finally {
       await closeAuthedContext(context);
     }
+  });
+
+  test("10. Calendar Month/Week/Agenda shows interviews & reminders and schedules reminder", async ({
+    browser,
+  }) => {
+    const { context, page } = await openAuthedPage(browser);
+    try {
+      await page.getByRole("link", { name: "Calendar", exact: true }).click();
+      await expect(page).toHaveURL(/\/calendar$/);
+
+      // Month view renders weekday headers and switcher tabs
+      await expect(page.getByText("Sun")).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Month" })).toBeVisible();
+
+      // Agenda view lists scheduled interview and open reminders from earlier steps
+      await page.getByRole("tab", { name: "Agenda" }).click();
+      await expect(page).toHaveURL(/view=agenda/);
+      await expect(page.getByText(/Acme Cloud/).first()).toBeVisible();
+
+      // Week view works cleanly
+      await page.getByRole("tab", { name: "Week" }).click();
+      await expect(page).toHaveURL(/view=week/);
+
+      // Schedule a reminder directly from Calendar
+      await page.getByRole("button", { name: "Add reminder" }).click();
+      await page.getByPlaceholder("Follow up with recruiter").fill("Check interview notes");
+      await page.getByRole("button", { name: "Save reminder" }).click();
+      await expect(page.getByText("Reminder scheduled")).toBeVisible();
+
+      await page.getByRole("tab", { name: "Agenda" }).click();
+      await expect(page.getByText("Check interview notes")).toBeVisible();
+    } finally {
+      await closeAuthedContext(context);
+    }
+  });
+
+  test("11. Unauthenticated root renders Landing page and navigates to Sign in", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /The operating system for a disciplined job search\./i }),
+    ).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: /Sign in to workspace/i }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
 });

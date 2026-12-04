@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setAccessToken(null);
       const current = `${location.pathname}${location.search}`;
-      if (!location.pathname.startsWith("/login")) {
+      if (!location.pathname.startsWith("/login") && !location.pathname.startsWith("/welcome")) {
         navigate(`/login?next=${encodeURIComponent(current)}`, { replace: true });
       }
     });
