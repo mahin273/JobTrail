@@ -5,3 +5,6 @@ export * from "./companies.js";
 export * from "./tags.js";
 export * from "./applications.js";
 export * from "./import.js";
+export * from "./interviews.js";
+export * from "./contacts.js";
+export * from "./documents.js";

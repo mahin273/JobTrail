@@ -1,16 +1,29 @@
-import { ApplicationStatusSchema, type ApplicationStatus } from "@jobtrail/contracts";
+import {
+  ApplicationStatusSchema,
+  ContactRelationshipSchema,
+  InterviewKindSchema,
+  InterviewModeSchema,
+  type ApplicationStatus,
+  type Contact,
+  type DocumentLink,
+  type Interview,
+} from "@jobtrail/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Archive,
   ArrowLeft,
+  CalendarPlus,
   ChevronDown,
   ChevronRight,
   ExternalLink,
   Hand,
   Pencil,
   Trash2,
+  UserPlus,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { apiFetch } from "../../api/client.js";
 import {
   useAddNote,
   useApplication,
@@ -26,6 +39,7 @@ import { ConfirmDialog } from "../../components/ConfirmDialog.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { StatusBadge } from "../../components/StatusBadge.js";
 import { useToast } from "../../components/Toast.js";
+import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 import { isTypingTarget } from "../../lib/keyboard.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
@@ -33,7 +47,9 @@ import { isSafeHttpUrl } from "../../lib/urls.js";
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { pushToast } = useToast();
+  const qc = useQueryClient();
 
   const appQuery = useApplication(id);
   const changeStatus = useChangeApplicationStatus();
@@ -45,8 +61,18 @@ export function ApplicationDetailPage() {
   const deleteNote = useDeleteNote(id ?? "");
   const replaceTags = useReplaceApplicationTags(id ?? "");
 
+  const docsQuery = useQuery({
+    queryKey: ["documents"],
+    queryFn: () => apiFetch<{ items: DocumentLink[] }>("/api/v1/documents"),
+  });
+  const contactsQuery = useQuery({
+    queryKey: ["contacts", ""],
+    queryFn: () => apiFetch<{ items: Contact[] }>("/api/v1/contacts?limit=200"),
+  });
+
   const [jdOpen, setJdOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [showAddInterview, setShowAddInterview] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [noteInput, setNoteInput] = useState("");
   const [tagsInput, setTagsInput] = useState("");
@@ -57,7 +83,22 @@ export function ApplicationDetailPage() {
   const [editUrl, setEditUrl] = useState("");
   const [editPriority, setEditPriority] = useState(2);
   const [editDeadline, setEditDeadline] = useState("");
+  const [editResumeId, setEditResumeId] = useState("");
+  const [editCoverId, setEditCoverId] = useState("");
   const [editJd, setEditJd] = useState("");
+
+  // Interview form fields
+  const [ivRound, setIvRound] = useState(1);
+  const [ivKind, setIvKind] = useState<Interview["kind"]>("technical");
+  const [ivDateTime, setIvDateTime] = useState("");
+  const [ivDuration, setIvDuration] = useState(60);
+  const [ivMode, setIvMode] = useState<"video" | "phone" | "onsite">("video");
+  const [ivLocationOrLink, setIvLocationOrLink] = useState("");
+  const [ivPrepNotes, setIvPrepNotes] = useState("");
+
+  // Contact link picker
+  const [selectedContactId, setSelectedContactId] = useState("");
+  const [selectedRelationship, setSelectedRelationship] = useState("recruiter");
 
   const app = appQuery.data;
 
@@ -68,8 +109,11 @@ export function ApplicationDetailPage() {
       setEditUrl(app.job_url);
       setEditPriority(app.priority);
       setEditDeadline(app.deadline_on ?? "");
+      setEditResumeId(app.resume_document_id ?? "");
+      setEditCoverId(app.cover_letter_document_id ?? "");
       setEditJd(app.job_description);
       setTagsInput(app.tags.map((t) => t.name).join(", "));
+      setIvRound(((app.interviews?.length ?? 0) + 1));
     }
   }, [app]);
 
@@ -79,6 +123,9 @@ export function ApplicationDetailPage() {
       if (e.key === "e") {
         e.preventDefault();
         setEditing((v) => !v);
+      } else if (e.key === "i") {
+        e.preventDefault();
+        setShowAddInterview((v) => !v);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -123,6 +170,8 @@ export function ApplicationDetailPage() {
         job_url: editUrl.trim(),
         priority: editPriority,
         deadline_on: editDeadline || null,
+        resume_document_id: editResumeId || null,
+        cover_letter_document_id: editCoverId || null,
         job_description: editJd,
       });
       setEditing(false);
@@ -161,6 +210,76 @@ export function ApplicationDetailPage() {
     }
   };
 
+  const handleAddInterview = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!ivDateTime) return;
+    try {
+      const iso = new Date(ivDateTime).toISOString();
+      const created = await apiFetch<Interview>(`/api/v1/applications/${app.id}/interviews`, {
+        method: "POST",
+        body: JSON.stringify({
+          round_no: Number(ivRound) || 1,
+          kind: ivKind,
+          scheduled_at: iso,
+          timezone: user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+          duration_min: Number(ivDuration) || 60,
+          mode: ivMode,
+          location_or_link: ivLocationOrLink.trim(),
+          prep_notes: ivPrepNotes.trim(),
+        }),
+      });
+      setShowAddInterview(false);
+      setIvDateTime("");
+      setIvLocationOrLink("");
+      setIvPrepNotes("");
+      void qc.invalidateQueries({ queryKey: ["application", app.id] });
+      void qc.invalidateQueries({ queryKey: ["interviews"] });
+
+      if (created.suggest_status_interviewing) {
+        pushToast({
+          message: "Interview scheduled. Move status to Interviewing?",
+          actionLabel: "Move",
+          onAction: () => {
+            void changeStatus.mutateAsync({ id: app.id, to: "interviewing" });
+          },
+        });
+      } else {
+        pushToast({ variant: "success", message: "Interview scheduled" });
+      }
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Failed to schedule interview",
+      });
+    }
+  };
+
+  const handleDeleteInterview = async (interviewId: string) => {
+    await apiFetch(`/api/v1/interviews/${interviewId}`, { method: "DELETE" });
+    void qc.invalidateQueries({ queryKey: ["application", app.id] });
+    void qc.invalidateQueries({ queryKey: ["interviews"] });
+    pushToast({ variant: "success", message: "Interview removed" });
+  };
+
+  const handleLinkContact = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!selectedContactId) return;
+    const current = (app.contacts ?? []).map((c) => ({
+      contact_id: c.id,
+      relationship: c.relationship,
+    }));
+    const filtered = current.filter((c) => c.contact_id !== selectedContactId);
+    filtered.push({ contact_id: selectedContactId, relationship: selectedRelationship });
+
+    await apiFetch(`/api/v1/applications/${app.id}/contacts`, {
+      method: "PUT",
+      body: JSON.stringify({ contacts: filtered }),
+    });
+    setSelectedContactId("");
+    void qc.invalidateQueries({ queryKey: ["application", app.id] });
+    pushToast({ variant: "success", message: "Contact linked" });
+  };
+
   const handleDeleteConfirm = async () => {
     try {
       await deleteApp.mutateAsync(app.id);
@@ -170,6 +289,10 @@ export function ApplicationDetailPage() {
       pushToast({ variant: "error", message: "Failed to delete application" });
     }
   };
+
+  const resumes = (docsQuery.data?.items ?? []).filter((d) => d.kind === "resume");
+  const coverLetters = (docsQuery.data?.items ?? []).filter((d) => d.kind === "cover_letter");
+  const interviews = (app.interviews ?? []) as unknown as Interview[];
 
   return (
     <div className="space-y-6">
@@ -218,6 +341,15 @@ export function ApplicationDetailPage() {
             >
               <Pencil className="h-3.5 w-3.5" />
               Edit
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAddInterview((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1.5 text-xs text-[#FAFAFA] hover:bg-[#18181B]"
+            >
+              <CalendarPlus className="h-3.5 w-3.5" />
+              Add interview
             </button>
 
             <button
@@ -317,6 +449,38 @@ export function ApplicationDetailPage() {
                 />
               </div>
             </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs text-[#A1A1AA]">Resume version</label>
+                <select
+                  value={editResumeId}
+                  onChange={(e) => setEditResumeId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                >
+                  <option value="">None</option>
+                  {resumes.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-[#A1A1AA]">Cover letter version</label>
+                <select
+                  value={editCoverId}
+                  onChange={(e) => setEditCoverId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+                >
+                  <option value="">None</option>
+                  {coverLetters.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div>
               <label className="block text-xs text-[#A1A1AA]">Job description snapshot</label>
               <textarea
@@ -344,11 +508,99 @@ export function ApplicationDetailPage() {
             </div>
           </form>
         )}
+
+        {showAddInterview && (
+          <form
+            onSubmit={handleAddInterview}
+            className="mt-4 space-y-3 border-t border-[#27272A] pt-4"
+          >
+            <h3 className="text-xs font-semibold uppercase text-[#A1A1AA]">Schedule interview</h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={ivRound}
+                onChange={(e) => setIvRound(Number(e.target.value))}
+                placeholder="Round"
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+              />
+              <select
+                value={ivKind}
+                onChange={(e) => setIvKind(e.target.value as Interview["kind"])}
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+              >
+                {InterviewKindSchema.options.map((k) => (
+                  <option key={k} value={k}>
+                    {k.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="datetime-local"
+                required
+                value={ivDateTime}
+                onChange={(e) => setIvDateTime(e.target.value)}
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+              />
+              <select
+                value={ivMode}
+                onChange={(e) => setIvMode(e.target.value as "video" | "phone" | "onsite")}
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 text-sm"
+              >
+                {InterviewModeSchema.options.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <input
+                value={ivLocationOrLink}
+                onChange={(e) => setIvLocationOrLink(e.target.value)}
+                placeholder="Meeting link or address"
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+              />
+              <input
+                type="number"
+                min={5}
+                max={600}
+                value={ivDuration}
+                onChange={(e) => setIvDuration(Number(e.target.value))}
+                placeholder="Duration (min)"
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={ivPrepNotes}
+              onChange={(e) => setIvPrepNotes(e.target.value)}
+              placeholder="Prep notes…"
+              className="w-full rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-1.5 text-sm"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowAddInterview(false)}
+                className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-[#B7F34A] px-3 py-1.5 text-xs font-semibold text-[#09090B]"
+              >
+                Save interview
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
       {/* Two-column body */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Left: Overview, JD snapshot, Notes */}
+        {/* Left: Overview, Contacts, JD snapshot, Notes */}
         <div className="space-y-4">
           <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
@@ -367,6 +619,14 @@ export function ApplicationDetailPage() {
                 <span className="text-xs text-[#A1A1AA]">Deadline: </span>
                 <span className="tabular-nums">{formatShortDate(app.deadline_on)}</span>
               </div>
+              <div>
+                <span className="text-xs text-[#A1A1AA]">Resume: </span>
+                <span>{app.resume_document?.label ?? "—"}</span>
+              </div>
+              <div>
+                <span className="text-xs text-[#A1A1AA]">Cover letter: </span>
+                <span>{app.cover_letter_document?.label ?? "—"}</span>
+              </div>
             </div>
 
             <form onSubmit={handleSaveTags} className="flex items-center gap-2 pt-1">
@@ -382,6 +642,57 @@ export function ApplicationDetailPage() {
                 className="rounded-lg border border-[#27272A] px-2.5 py-1 text-xs hover:bg-[#18181B]"
               >
                 Save tags
+              </button>
+            </form>
+          </div>
+
+          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              Linked contacts
+            </h2>
+            {(app.contacts ?? []).length > 0 && (
+              <ul className="space-y-1.5 text-sm">
+                {(app.contacts ?? []).map((ct) => (
+                  <li key={ct.id} className="flex items-center justify-between text-xs">
+                    <span>
+                      <strong className="text-[#FAFAFA]">{ct.name}</strong>{" "}
+                      <span className="text-[#A1A1AA]">({ct.relationship})</span>
+                    </span>
+                    {ct.email && <span className="text-[#A1A1AA]">{ct.email}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form onSubmit={handleLinkContact} className="flex flex-wrap gap-2">
+              <select
+                value={selectedContactId}
+                onChange={(e) => setSelectedContactId(e.target.value)}
+                className="flex-1 min-w-[140px] rounded-lg border border-[#27272A] bg-[#09090B] px-2.5 py-1 text-xs"
+              >
+                <option value="">Link a contact…</option>
+                {(contactsQuery.data?.items ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={selectedRelationship}
+                onChange={(e) => setSelectedRelationship(e.target.value)}
+                className="rounded-lg border border-[#27272A] bg-[#09090B] px-2 py-1 text-xs"
+              >
+                {ContactRelationshipSchema.options.map((r) => (
+                  <option key={r} value={r}>
+                    {r.replace(/_/g, " ")}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#27272A] px-2.5 py-1 text-xs hover:bg-[#18181B]"
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                Link
               </button>
             </form>
           </div>
@@ -451,8 +762,56 @@ export function ApplicationDetailPage() {
           </div>
         </div>
 
-        {/* Right: Timeline */}
+        {/* Right: Interviews + Timeline */}
         <div className="space-y-4">
+          <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Interviews
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAddInterview((v) => !v)}
+                className="text-xs text-[#B7F34A] hover:underline"
+              >
+                + Add
+              </button>
+            </div>
+            {interviews.length === 0 ? (
+              <p className="text-xs text-[#A1A1AA]">No interviews scheduled yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {interviews.map((iv) => (
+                  <li
+                    key={iv.id}
+                    className="rounded-lg border border-[#27272A] bg-[#18181B] p-3 text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-[#FAFAFA]">
+                        Round {iv.round_no} · {iv.kind.replace(/_/g, " ")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteInterview(iv.id)}
+                        aria-label="Delete interview"
+                        className="text-[#A1A1AA] hover:text-red-400"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="text-[#A1A1AA] tabular-nums">
+                      {formatDateTime(iv.scheduled_at, iv.timezone)} ({iv.duration_min} min
+                      {iv.mode ? `, ${iv.mode}` : ""})
+                    </div>
+                    {iv.prep_notes && (
+                      <p className="whitespace-pre-wrap text-[#FAFAFA]">{iv.prep_notes}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
               Timeline

@@ -1,4 +1,7 @@
 import {
+  Building2,
+  Calendar,
+  FileText,
   HelpCircle,
   Home,
   Kanban,
@@ -9,6 +12,7 @@ import {
   Settings,
   Table2,
   Upload,
+  Users,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -23,6 +27,10 @@ const NAV_ITEMS = [
   { to: "/", label: "Home", Icon: Home, end: true },
   { to: "/board", label: "Board", Icon: Kanban },
   { to: "/applications", label: "Table", Icon: Table2 },
+  { to: "/calendar", label: "Calendar", Icon: Calendar },
+  { to: "/companies", label: "Companies", Icon: Building2 },
+  { to: "/contacts", label: "Contacts", Icon: Users },
+  { to: "/documents", label: "Documents", Icon: FileText },
   { to: "/import", label: "Import", Icon: Upload },
   { to: "/settings", label: "Settings", Icon: Settings },
 ];
@@ -63,6 +71,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         if (e.key === "t") {
           e.preventDefault();
           navigate("/applications");
+          return;
+        }
+        if (e.key === "c") {
+          e.preventDefault();
+          navigate("/calendar");
           return;
         }
         if (e.key === "s") {
