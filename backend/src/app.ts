@@ -1,0 +1,158 @@
+import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { ErrorResponseSchema, HealthResponseSchema } from "@jobtrail/contracts";
+import type { Kysely } from "kysely";
+import { sql } from "kysely";
+import { createRequire } from "node:module";
+import type { Clock } from "./clock/clock.js";
+import { systemClock } from "./clock/clock.js";
+import type { Env } from "./config/env.js";
+import type { DB } from "./db/types.js";
+import { formatErrorEnvelope } from "./http/errors.js";
+import {
+  type AppVariables,
+  createBodyLimitMiddleware,
+  createErrorHandler,
+  requestIdMiddleware,
+  requestLoggerMiddleware,
+  requestTimeoutMiddleware,
+  securityHeadersMiddleware,
+} from "./http/middleware.js";
+import { createLogger, type Logger } from "./logger/logger.js";
+
+const require = createRequire(import.meta.url);
+const pkg = require("../package.json") as { version: string };
+
+export interface AppDeps {
+  db: Kysely<DB>;
+  env: Env;
+  clock?: Clock;
+  logger?: Logger;
+}
+
+export function createApp(deps: AppDeps) {
+  const logger = deps.logger ?? createLogger(deps.env.LOG_LEVEL);
+  const _clock = deps.clock ?? systemClock;
+
+  const app = new OpenAPIHono<{ Variables: AppVariables }>({
+    defaultHook: (result, c) => {
+      if (!result.success) {
+        const fields: Record<string, string> = {};
+        for (const issue of result.error.issues) {
+          const key = issue.path.join(".") || "_root";
+          if (!fields[key]) fields[key] = issue.message;
+        }
+        return c.json(
+          formatErrorEnvelope(
+            "validation_failed",
+            "One or more fields are invalid.",
+            c.get("requestId") ?? "unknown",
+            fields,
+          ),
+          400,
+        );
+      }
+      return undefined;
+    },
+  });
+
+  app.use("*", requestIdMiddleware());
+  app.use("*", securityHeadersMiddleware(deps.env.APP_ENV === "prod"));
+  app.use("*", requestLoggerMiddleware(logger));
+  app.use("*", createBodyLimitMiddleware());
+  app.use("*", requestTimeoutMiddleware(10_000));
+
+  app.onError(createErrorHandler(logger));
+  app.notFound((c) => {
+    return c.json(
+      formatErrorEnvelope(
+        "not_found",
+        "Route not found.",
+        c.get("requestId") ?? "unknown",
+      ),
+      404,
+    );
+  });
+
+  const registerHealthRoutes = (prefix: string) => {
+    const healthRoute = createRoute({
+      method: "get",
+      path: `${prefix}/healthz`,
+      tags: ["Operational"],
+      responses: {
+        200: {
+          description: "Service is alive",
+          content: { "application/json": { schema: HealthResponseSchema } },
+        },
+      },
+    });
+
+    app.openapi(healthRoute, (c) => {
+      return c.json(
+        {
+          status: "ok" as const,
+          version: pkg.version,
+          commit: deps.env.COMMIT_SHA,
+        },
+        200,
+      );
+    });
+
+    const readyRoute = createRoute({
+      method: "get",
+      path: `${prefix}/readyz`,
+      tags: ["Operational"],
+      responses: {
+        200: {
+          description: "Service and database are ready",
+          content: { "application/json": { schema: HealthResponseSchema } },
+        },
+        503: {
+          description: "Database unavailable",
+          content: { "application/json": { schema: ErrorResponseSchema } },
+        },
+      },
+    });
+
+    app.openapi(readyRoute, async (c) => {
+      try {
+        await Promise.race([
+          sql`SELECT 1`.execute(deps.db),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("DB readiness timeout")), 2000),
+          ),
+        ]);
+        return c.json(
+          {
+            status: "ready" as const,
+            version: pkg.version,
+            commit: deps.env.COMMIT_SHA,
+          },
+          200,
+        );
+      } catch {
+        return c.json(
+          formatErrorEnvelope(
+            "unavailable",
+            "Database is unreachable or waking up.",
+            c.get("requestId") ?? "unknown",
+          ),
+          503,
+        );
+      }
+    });
+  };
+
+  registerHealthRoutes("");
+  registerHealthRoutes("/api/v1");
+
+  app.doc("/api/v1/openapi.json", {
+    openapi: "3.1.0",
+    info: {
+      title: "JobTrail API",
+      version: pkg.version,
+      description: "Personal job-application tracking platform API.",
+    },
+  });
+
+  return app;
+}

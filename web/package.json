@@ -1,0 +1,12 @@
+{
+  "name": "@jobtrail/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "echo \"web lint pending M3\"",
+    "typecheck": "echo \"web typecheck pending M3\"",
+    "test": "echo \"web tests pending M3\"",
+    "build": "echo \"web build pending M3\""
+  }
+}
