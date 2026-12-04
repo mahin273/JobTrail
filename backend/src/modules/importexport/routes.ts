@@ -215,8 +215,9 @@ export function registerImportExportRoutes(
   app.openapi(exportCsvRoute, async (c) => {
     const userId = (c as unknown as Context<{ Variables: AuthVariables }>).get("userId");
     const csv = await service.exportCsv(ctx, userId);
-    c.header("Content-Type", "text/csv; charset=utf-8");
-    c.header("Content-Disposition", 'attachment; filename="jobtrail-export.csv"');
-    return c.text(csv, 200);
+    return c.body(csv, 200, {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="jobtrail-export.csv"',
+    });
   });
 }

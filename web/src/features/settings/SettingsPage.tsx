@@ -29,6 +29,13 @@ export function SettingsPage() {
   const [tokenName, setTokenName] = useState("");
   const [createdTokenSecret, setCreatedTokenSecret] = useState<string | null>(null);
 
+  const [calendarUrl, setCalendarUrl] = useState<string | null>(null);
+  const [telegramCode, setTelegramCode] = useState<{
+    code: string;
+    bot_username: string;
+    expires_at: string;
+  } | null>(null);
+
   const [confirmDeleteEmail, setConfirmDeleteEmail] = useState("");
 
   useEffect(() => {
@@ -107,6 +114,29 @@ export function SettingsPage() {
     await apiFetch(`/api/v1/tokens/${id}`, { method: "DELETE" });
     void qc.invalidateQueries({ queryKey: ["api-tokens"] });
     pushToast({ variant: "success", message: "Token revoked" });
+  };
+
+  const handleRotateCalendar = async () => {
+    const res = await apiFetch<{ calendar_url: string }>("/api/v1/me/calendar-token/rotate", {
+      method: "POST",
+    });
+    setCalendarUrl(res.calendar_url);
+    pushToast({ variant: "success", message: "Calendar ICS URL rotated" });
+  };
+
+  const handleGenerateTelegramCode = async () => {
+    const res = await apiFetch<{ code: string; bot_username: string; expires_at: string }>(
+      "/api/v1/integrations/telegram/link-code",
+      { method: "POST" },
+    );
+    setTelegramCode(res);
+  };
+
+  const handleUnlinkTelegram = async () => {
+    await apiFetch("/api/v1/integrations/telegram", { method: "DELETE" });
+    if (user) setUser({ ...user, telegram_linked: false });
+    setTelegramCode(null);
+    pushToast({ variant: "success", message: "Telegram unlinked" });
   };
 
   const handleDeleteAccount = async (e: FormEvent) => {
@@ -200,6 +230,65 @@ export function SettingsPage() {
           Save preferences
         </button>
       </form>
+
+      {/* Calendar ICS & Telegram */}
+      <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-4">
+        <div>
+          <h2 className="text-sm font-semibold">Calendar ICS feed</h2>
+          <p className="mt-0.5 text-xs text-[#A1A1AA]">
+            Subscribe in Google Calendar. Rotating invalidates any previous URL.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleRotateCalendar()}
+              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
+            >
+              Generate / Rotate ICS URL
+            </button>
+          </div>
+          {calendarUrl && (
+            <code className="mt-2 block break-all rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 text-xs text-[#B7F34A]">
+              {calendarUrl}
+            </code>
+          )}
+        </div>
+
+        <div className="border-t border-[#27272A] pt-4">
+          <h2 className="text-sm font-semibold">Telegram notifications</h2>
+          <p className="mt-0.5 text-xs text-[#A1A1AA]">
+            Status: {user?.telegram_linked ? "Linked" : "Not linked"}
+          </p>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={() => void handleGenerateTelegramCode()}
+              className="rounded-lg border border-[#27272A] px-3 py-1.5 text-xs hover:bg-[#18181B]"
+            >
+              Connect Telegram
+            </button>
+            {user?.telegram_linked && (
+              <button
+                type="button"
+                onClick={() => void handleUnlinkTelegram()}
+                className="rounded-lg border border-red-500/30 px-3 py-1.5 text-xs text-red-300"
+              >
+                Unlink
+              </button>
+            )}
+          </div>
+          {telegramCode && (
+            <div className="mt-2 rounded-lg border border-[#27272A] bg-[#09090B] p-3 text-xs space-y-1">
+              <p>
+                Send this command to{" "}
+                <strong>@{telegramCode.bot_username || "your_jobtrail_bot"}</strong> within 15
+                minutes:
+              </p>
+              <code className="block font-mono text-[#B7F34A]">/start {telegramCode.code}</code>
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Personal Access Tokens */}
       <div className="rounded-xl border border-[#27272A] bg-[#111114] p-4 space-y-3">
