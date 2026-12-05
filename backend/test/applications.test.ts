@@ -329,4 +329,120 @@ describe("Applications, companies, tags, notes, and lifecycle", () => {
     // Ensure userId is valid
     expect(userId).toBeTruthy();
   });
+
+  it("exposes active/archived/contact counts, blocks non-empty company delete by default, and supports cascade=true while keeping contacts", async () => {
+    const auth = await createAndLoginUser(h.app, "compdel@example.com");
+    const token = auth.accessToken;
+
+    // Create two applications under CascadeCo (one active, one archived) + one linked contact
+    const app1Res = await h.app.request("/api/v1/applications", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ company: "CascadeCo", title: "Role A" }),
+    });
+    expect(app1Res.status).toBe(201);
+    const app1 = (await app1Res.json()) as ApplicationDetail;
+
+    const app2Res = await h.app.request("/api/v1/applications", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ company: "CascadeCo", title: "Role B" }),
+    });
+    expect(app2Res.status).toBe(201);
+    const app2 = (await app2Res.json()) as ApplicationDetail;
+
+    await h.app.request(`/api/v1/applications/${app2.id}/archive`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+    });
+
+    const contactRes = await h.app.request("/api/v1/contacts", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ name: "Recruiter Jane", company_id: app1.company.id }),
+    });
+    expect(contactRes.status).toBe(201);
+    const contact = (await contactRes.json()) as { id: string; company_id: string | null };
+
+    // List companies reports active=1, archived=1, contact=1
+    const listCompRes = await h.app.request("/api/v1/companies", {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(listCompRes.status).toBe(200);
+    const compList = (await listCompRes.json()) as {
+      items: Array<{
+        id: string;
+        application_count: number;
+        archived_application_count: number;
+        contact_count: number;
+      }>;
+    };
+    const cascadeCo = compList.items.find((c) => c.id === app1.company.id);
+    expect(cascadeCo).toBeDefined();
+    expect(cascadeCo?.application_count).toBe(1);
+    expect(cascadeCo?.archived_application_count).toBe(1);
+    expect(cascadeCo?.contact_count).toBe(1);
+
+    // Archive remaining app1 too; default delete must STILL block with 409 because archived apps exist
+    await h.app.request(`/api/v1/applications/${app1.id}/archive`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    const blockedRes = await h.app.request(`/api/v1/companies/${app1.company.id}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(blockedRes.status).toBe(409);
+
+    // Cascade delete removes company + all applications, and unlinks contact without deleting it
+    const cascadeRes = await h.app.request(`/api/v1/companies/${app1.company.id}?cascade=true`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(cascadeRes.status).toBe(200);
+
+    const appsAfter = (await (
+      await h.app.request("/api/v1/applications?archived=include", {
+        headers: { authorization: `Bearer ${token}` },
+      })
+    ).json()) as { total: number };
+    expect(appsAfter.total).toBe(0);
+
+    const contactsAfter = (await (
+      await h.app.request("/api/v1/contacts", {
+        headers: { authorization: `Bearer ${token}` },
+      })
+    ).json()) as { items: Array<{ id: string; company_id: string | null }> };
+    const keptContact = contactsAfter.items.find((c) => c.id === contact.id);
+    expect(keptContact).toBeDefined();
+    expect(keptContact?.company_id).toBeNull();
+
+    // Empty company with a linked contact deletes cleanly without cascade=true and unlinks contact
+    const emptyCompRes = await h.app.request("/api/v1/companies", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ name: "EmptyCo" }),
+    });
+    expect(emptyCompRes.status).toBe(201);
+    const emptyComp = (await emptyCompRes.json()) as { id: string };
+
+    await h.app.request(`/api/v1/contacts/${contact.id}`, {
+      method: "PATCH",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ company_id: emptyComp.id }),
+    });
+
+    const delEmptyRes = await h.app.request(`/api/v1/companies/${emptyComp.id}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(delEmptyRes.status).toBe(200);
+
+    const contactsFinal = (await (
+      await h.app.request("/api/v1/contacts", {
+        headers: { authorization: `Bearer ${token}` },
+      })
+    ).json()) as { items: Array<{ id: string; company_id: string | null }> };
+    expect(contactsFinal.items.find((c) => c.id === contact.id)?.company_id).toBeNull();
+  });
 });
