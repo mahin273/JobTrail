@@ -14,6 +14,8 @@ function toCompanyDto(row: {
   created_at: Date;
   updated_at: Date;
   application_count?: string | number;
+  archived_application_count?: string | number;
+  contact_count?: string | number;
 }): Company {
   return {
     id: row.id,
@@ -24,6 +26,12 @@ function toCompanyDto(row: {
     notes: row.notes,
     ...(row.application_count !== undefined
       ? { application_count: Number(row.application_count) }
+      : {}),
+    ...(row.archived_application_count !== undefined
+      ? { archived_application_count: Number(row.archived_application_count) }
+      : {}),
+    ...(row.contact_count !== undefined
+      ? { contact_count: Number(row.contact_count) }
       : {}),
     created_at: row.created_at.toISOString(),
     updated_at: row.updated_at.toISOString(),
@@ -47,8 +55,13 @@ export async function listCompanies(
 export async function getCompany(db: Kysely<DB>, userId: string, id: string): Promise<Company> {
   const row = await repo.findCompanyById(db, userId, id);
   if (!row) throw new AppError(404, "not_found", "Company not found.");
-  const count = await repo.countApplicationsForCompany(db, userId, id);
-  return toCompanyDto({ ...row, application_count: count });
+  const counts = await repo.getCompanyRelationCounts(db, userId, id);
+  return toCompanyDto({
+    ...row,
+    application_count: counts.activeApplications,
+    archived_application_count: counts.archivedApplications,
+    contact_count: counts.contacts,
+  });
 }
 
 export async function createCompany(
@@ -67,7 +80,12 @@ export async function createCompany(
     throw new AppError(409, "conflict", "A company with this name already exists.");
   }
   const created = await repo.createCompany(db, userId, input);
-  return toCompanyDto({ ...created, application_count: 0 });
+  return toCompanyDto({
+    ...created,
+    application_count: 0,
+    archived_application_count: 0,
+    contact_count: 0,
+  });
 }
 
 export async function updateCompany(
@@ -97,21 +115,43 @@ export async function updateCompany(
       ? await repo.updateCompany(db, userId, id, patch)
       : existing;
   if (!updated) throw new AppError(404, "not_found", "Company not found.");
-  const count = await repo.countApplicationsForCompany(db, userId, id);
-  return toCompanyDto({ ...updated, application_count: count });
+  const counts = await repo.getCompanyRelationCounts(db, userId, id);
+  return toCompanyDto({
+    ...updated,
+    application_count: counts.activeApplications,
+    archived_application_count: counts.archivedApplications,
+    contact_count: counts.contacts,
+  });
 }
 
-export async function deleteCompany(db: Kysely<DB>, userId: string, id: string): Promise<void> {
-  const existing = await repo.findCompanyById(db, userId, id);
-  if (!existing) throw new AppError(404, "not_found", "Company not found.");
+export async function deleteCompany(
+  db: Kysely<DB>,
+  userId: string,
+  id: string,
+  opts?: { cascade?: boolean },
+): Promise<void> {
+  await db.transaction().execute(async (trx) => {
+    const existing = await repo.findCompanyById(trx, userId, id);
+    if (!existing) throw new AppError(404, "not_found", "Company not found.");
 
-  const appCount = await repo.countApplicationsForCompany(db, userId, id);
-  if (appCount > 0) {
-    throw new AppError(
-      409,
-      "conflict",
-      "Cannot delete a company that still has applications.",
-    );
-  }
-  await repo.deleteCompany(db, userId, id);
+    const counts = await repo.getCompanyRelationCounts(trx, userId, id);
+    const totalApps = counts.activeApplications + counts.archivedApplications;
+
+    if (totalApps > 0 && !opts?.cascade) {
+      throw new AppError(
+        409,
+        "conflict",
+        "Cannot delete a company that still has applications.",
+      );
+    }
+
+    if (totalApps > 0 && opts?.cascade) {
+      // Delete applications explicitly first because applications.company_id uses ON DELETE RESTRICT;
+      // child tables (events, notes, interviews, reminders, activities, links) cascade from applications,
+      // and contacts.company_id is unlinked via ON DELETE SET NULL when the company row is deleted.
+      await repo.deleteApplicationsForCompany(trx, userId, id);
+    }
+
+    await repo.deleteCompany(trx, userId, id);
+  });
 }

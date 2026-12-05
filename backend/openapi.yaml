@@ -195,6 +195,29 @@ paths:
                       - request_id
                 required:
                   - error
+  /api/v1/auth/config:
+    get:
+      tags:
+        - Auth
+      responses:
+        "200":
+          description: Public authentication capabilities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  allow_signup:
+                    type: boolean
+                  neon_auth_enabled:
+                    type: boolean
+                  neon_auth_url:
+                    type: string
+                    nullable: true
+                required:
+                  - allow_signup
+                  - neon_auth_enabled
+                  - neon_auth_url
   /api/v1/auth/register:
     post:
       tags:
@@ -258,6 +281,11 @@ paths:
                         type: boolean
                       telegram_linked:
                         type: boolean
+                      auth_provider:
+                        type: string
+                        enum:
+                          - local
+                          - neon
                       created_at:
                         type: string
                     required:
@@ -499,6 +527,11 @@ paths:
                         type: boolean
                       telegram_linked:
                         type: boolean
+                      auth_provider:
+                        type: string
+                        enum:
+                          - local
+                          - neon
                       created_at:
                         type: string
                     required:
@@ -637,6 +670,11 @@ paths:
                         type: boolean
                       telegram_linked:
                         type: boolean
+                      auth_provider:
+                        type: string
+                        enum:
+                          - local
+                          - neon
                       created_at:
                         type: string
                     required:
@@ -1064,6 +1102,11 @@ paths:
                     type: boolean
                   telegram_linked:
                     type: boolean
+                  auth_provider:
+                    type: string
+                    enum:
+                      - local
+                      - neon
                   created_at:
                     type: string
                 required:
@@ -1135,6 +1178,11 @@ paths:
                     type: boolean
                   telegram_linked:
                     type: boolean
+                  auth_provider:
+                    type: string
+                    enum:
+                      - local
+                      - neon
                   created_at:
                     type: string
                 required:
@@ -1501,6 +1549,10 @@ paths:
                           type: string
                         application_count:
                           type: integer
+                        archived_application_count:
+                          type: integer
+                        contact_count:
+                          type: integer
                         created_at:
                           type: string
                         updated_at:
@@ -1580,6 +1632,10 @@ paths:
                   notes:
                     type: string
                   application_count:
+                    type: integer
+                  archived_application_count:
+                    type: integer
+                  contact_count:
                     type: integer
                   created_at:
                     type: string
@@ -1669,6 +1725,10 @@ paths:
                   notes:
                     type: string
                   application_count:
+                    type: integer
+                  archived_application_count:
+                    type: integer
+                  contact_count:
                     type: integer
                   created_at:
                     type: string
@@ -1782,6 +1842,10 @@ paths:
                     type: string
                   application_count:
                     type: integer
+                  archived_application_count:
+                    type: integer
+                  contact_count:
+                    type: integer
                   created_at:
                     type: string
                   updated_at:
@@ -1889,6 +1953,11 @@ paths:
           required: true
           name: id
           in: path
+        - schema:
+            type: string
+          required: false
+          name: cascade
+          in: query
       responses:
         "200":
           description: Deleted company

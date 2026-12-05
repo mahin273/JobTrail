@@ -9,6 +9,8 @@ export const CompanySchema = z.object({
   location: z.string(),
   notes: z.string(),
   application_count: z.number().int().optional(),
+  archived_application_count: z.number().int().optional(),
+  contact_count: z.number().int().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -10,6 +10,7 @@ import { ToastProvider } from "../components/Toast.js";
 import { WakingBanner } from "../components/WakingBanner.js";
 import { ApplicationFormModal } from "../features/applications/ApplicationFormModal.js";
 import { BoardPage } from "../features/board/BoardPage.js";
+import { CompaniesPage } from "../features/companies/CompaniesPage.js";
 import { TablePage } from "../features/table/TablePage.js";
 
 const sampleApp = {
@@ -186,5 +187,81 @@ describe("Web core MVP", () => {
 
     await userEvent.type(screen.getByLabelText(/Job URL/i), "https://example.com/jobs/1");
     await screen.findByText(/You already track a similar role/, {}, { timeout: 3000 });
+  });
+
+  it("deletes empty company directly and requires explicit opt-in cascade for company with applications", async () => {
+    const deleteCalls: Array<{ id: string; cascade: string | null }> = [];
+    server.use(
+      http.get(`${BASE}/api/v1/companies`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: "c1",
+              name: "EmptyCo",
+              website: "",
+              careers_url: "",
+              location: "",
+              notes: "",
+              application_count: 0,
+              archived_application_count: 0,
+              contact_count: 1,
+              created_at: "2026-12-04T09:00:00Z",
+              updated_at: "2026-12-04T09:00:00Z",
+            },
+            {
+              id: "c2",
+              name: "BusyCo",
+              website: "",
+              careers_url: "",
+              location: "",
+              notes: "",
+              application_count: 1,
+              archived_application_count: 2,
+              contact_count: 1,
+              created_at: "2026-12-04T09:00:00Z",
+              updated_at: "2026-12-04T09:00:00Z",
+            },
+          ],
+          total: 2,
+          limit: 200,
+          offset: 0,
+        }),
+      ),
+      http.delete(`${BASE}/api/v1/companies/:id`, ({ params, request }) => {
+        const url = new URL(request.url);
+        deleteCalls.push({
+          id: String(params.id),
+          cascade: url.searchParams.get("cascade"),
+        });
+        return HttpResponse.json({ ok: true });
+      }),
+    );
+
+    renderWithProviders(<CompaniesPage />);
+
+    // 0-app company deletes without cascade=true
+    const delEmptyBtn = await screen.findByRole("button", { name: "Delete EmptyCo" });
+    await userEvent.click(delEmptyBtn);
+    expect(screen.getByText(/1 linked contact will remain in Contacts without a company/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Delete company" }));
+    await waitFor(() => {
+      expect(deleteCalls).toContainEqual({ id: "c1", cascade: null });
+    });
+
+    // Company with active/archived apps blocks confirm button until cascade checkbox is checked
+    const delBusyBtn = await screen.findByRole("button", { name: "Delete BusyCo" });
+    await userEvent.click(delBusyBtn);
+    const dialog = screen.getByRole("dialog");
+    const confirmBtn = within(dialog).getByRole("button", { name: "Delete company" });
+    expect(confirmBtn).toBeDisabled();
+    expect(within(dialog).getByText(/1 active/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/2 archived/i)).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole("checkbox"));
+    expect(confirmBtn).toBeEnabled();
+    await userEvent.click(confirmBtn);
+    await waitFor(() => {
+      expect(deleteCalls).toContainEqual({ id: "c2", cascade: "true" });
+    });
   });
 });

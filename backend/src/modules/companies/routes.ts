@@ -139,7 +139,10 @@ export function registerCompanyRoutes(
     path: "/api/v1/companies/{id}",
     tags: ["Companies"],
     middleware: [authMiddleware, jwtOnly] as const,
-    request: { params: z.object({ id: UuidSchema }) },
+    request: {
+      params: z.object({ id: UuidSchema }),
+      query: z.object({ cascade: z.string().optional() }),
+    },
     responses: {
       200: {
         description: "Deleted company",
@@ -153,7 +156,8 @@ export function registerCompanyRoutes(
   app.openapi(deleteRoute, async (c) => {
     const userId = (c as unknown as Context<{ Variables: AuthVariables }>).get("userId");
     const { id } = c.req.valid("param");
-    await service.deleteCompany(deps.db, userId, id);
+    const { cascade } = c.req.valid("query");
+    await service.deleteCompany(deps.db, userId, id, { cascade: cascade === "true" });
     return c.json({ ok: true as const }, 200);
   });
 }

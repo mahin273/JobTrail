@@ -21,11 +21,30 @@ export async function listCompanies(
   const total = Number(countRow?.total ?? 0);
 
   const items = await baseQuery
-    .leftJoin("applications as a", (join) =>
-      join
-        .onRef("a.company_id", "=", "c.id")
-        .on("a.user_id", "=", userId)
-        .on("a.archived_at", "is", null),
+    .leftJoin(
+      db
+        .selectFrom("applications")
+        .select([
+          "company_id",
+          sql<string>`count(*) FILTER (WHERE archived_at IS NULL)`.as("active_count"),
+          sql<string>`count(*) FILTER (WHERE archived_at IS NOT NULL)`.as("archived_count"),
+        ])
+        .where("user_id", "=", userId)
+        .groupBy("company_id")
+        .as("app_counts"),
+      "app_counts.company_id",
+      "c.id",
+    )
+    .leftJoin(
+      db
+        .selectFrom("contacts")
+        .select(["company_id", sql<string>`count(*)`.as("contact_count")])
+        .where("user_id", "=", userId)
+        .where("company_id", "is not", null)
+        .groupBy("company_id")
+        .as("ct_counts"),
+      "ct_counts.company_id",
+      "c.id",
     )
     .select([
       "c.id",
@@ -36,9 +55,10 @@ export async function listCompanies(
       "c.notes",
       "c.created_at",
       "c.updated_at",
-      sql<string>`count(a.id)`.as("application_count"),
+      sql<string>`coalesce(app_counts.active_count, 0)`.as("application_count"),
+      sql<string>`coalesce(app_counts.archived_count, 0)`.as("archived_application_count"),
+      sql<string>`coalesce(ct_counts.contact_count, 0)`.as("contact_count"),
     ])
-    .groupBy("c.id")
     .orderBy("c.name", "asc")
     .limit(opts.limit)
     .offset(opts.offset)
@@ -130,18 +150,50 @@ export async function updateCompany(
     .executeTakeFirst();
 }
 
-export async function countApplicationsForCompany(
+export async function getCompanyRelationCounts(
+  db: DbClient,
+  userId: string,
+  companyId: string,
+): Promise<{
+  activeApplications: number;
+  archivedApplications: number;
+  contacts: number;
+}> {
+  const [appRow, contactRow] = await Promise.all([
+    db
+      .selectFrom("applications")
+      .select([
+        sql<string>`count(*) FILTER (WHERE archived_at IS NULL)`.as("active"),
+        sql<string>`count(*) FILTER (WHERE archived_at IS NOT NULL)`.as("archived"),
+      ])
+      .where("user_id", "=", userId)
+      .where("company_id", "=", companyId)
+      .executeTakeFirst(),
+    db
+      .selectFrom("contacts")
+      .select(sql<string>`count(*)`.as("c"))
+      .where("user_id", "=", userId)
+      .where("company_id", "=", companyId)
+      .executeTakeFirst(),
+  ]);
+  return {
+    activeApplications: Number(appRow?.active ?? 0),
+    archivedApplications: Number(appRow?.archived ?? 0),
+    contacts: Number(contactRow?.c ?? 0),
+  };
+}
+
+export async function deleteApplicationsForCompany(
   db: DbClient,
   userId: string,
   companyId: string,
 ): Promise<number> {
-  const row = await db
-    .selectFrom("applications")
-    .select(sql<string>`count(*)`.as("c"))
+  const res = await db
+    .deleteFrom("applications")
     .where("user_id", "=", userId)
     .where("company_id", "=", companyId)
     .executeTakeFirst();
-  return Number(row?.c ?? 0);
+  return Number(res.numDeletedRows);
 }
 
 export async function deleteCompany(

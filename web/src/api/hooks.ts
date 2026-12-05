@@ -253,6 +253,27 @@ export function useDeleteApplication() {
   });
 }
 
+export function useDeleteCompany() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; cascade?: boolean }) =>
+      apiFetch<{ ok: true }>(
+        `/api/v1/companies/${input.id}${input.cascade ? "?cascade=true" : ""}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["companies"] });
+      void qc.invalidateQueries({ queryKey: ["contacts"] });
+      void qc.invalidateQueries({ queryKey: ["applications"] });
+      void qc.invalidateQueries({ queryKey: ["interviews"] });
+      void qc.invalidateQueries({ queryKey: ["reminders"] });
+      void qc.invalidateQueries({ queryKey: ["analytics"] });
+      void qc.invalidateQueries({ queryKey: ["notifications"] });
+      void qc.invalidateQueries({ queryKey: ["me-usage"] });
+    },
+  });
+}
+
 export function useTouchApplication(id: string) {
   const qc = useQueryClient();
   return useMutation({
