@@ -5,7 +5,6 @@ import {
   InterviewModeSchema,
   type ApplicationStatus,
   type Contact,
-  type DocumentLink,
   type Interview,
   type Reminder,
 } from "@jobtrail/contracts";
@@ -37,7 +36,6 @@ import {
   useDeleteNote,
   useReplaceApplicationTags,
   useTouchApplication,
-  useUpdateApplication,
 } from "../../api/hooks.js";
 import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { ConfirmDialog } from "../../components/ConfirmDialog.js";
@@ -60,6 +58,7 @@ import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 import { isTypingTarget } from "../../lib/keyboard.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
+import { ApplicationEditModal } from "../applications/ApplicationEditModal.js";
 
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -70,7 +69,6 @@ export function ApplicationDetailPage() {
 
   const appQuery = useApplication(id);
   const changeStatus = useChangeApplicationStatus();
-  const updateApp = useUpdateApplication(id ?? "");
   const archiveApp = useArchiveApplication();
   const deleteApp = useDeleteApplication();
   const touchApp = useTouchApplication(id ?? "");
@@ -78,10 +76,6 @@ export function ApplicationDetailPage() {
   const deleteNote = useDeleteNote(id ?? "");
   const replaceTags = useReplaceApplicationTags(id ?? "");
 
-  const docsQuery = useQuery({
-    queryKey: ["documents"],
-    queryFn: () => apiFetch<{ items: DocumentLink[] }>("/api/v1/documents"),
-  });
   const contactsQuery = useQuery({
     queryKey: ["contacts", ""],
     queryFn: () => apiFetch<{ items: Contact[] }>("/api/v1/contacts?limit=200"),
@@ -96,16 +90,6 @@ export function ApplicationDetailPage() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [noteInput, setNoteInput] = useState("");
   const [tagsInput, setTagsInput] = useState("");
-
-  // Edit form fields
-  const [editTitle, setEditTitle] = useState("");
-  const [editLocation, setEditLocation] = useState("");
-  const [editUrl, setEditUrl] = useState("");
-  const [editPriority, setEditPriority] = useState(2);
-  const [editDeadline, setEditDeadline] = useState("");
-  const [editResumeId, setEditResumeId] = useState("");
-  const [editCoverId, setEditCoverId] = useState("");
-  const [editJd, setEditJd] = useState("");
 
   // Interview form fields
   const [ivRound, setIvRound] = useState(1);
@@ -124,14 +108,6 @@ export function ApplicationDetailPage() {
 
   useEffect(() => {
     if (app) {
-      setEditTitle(app.title);
-      setEditLocation(app.location);
-      setEditUrl(app.job_url);
-      setEditPriority(app.priority);
-      setEditDeadline(app.deadline_on ?? "");
-      setEditResumeId(app.resume_document_id ?? "");
-      setEditCoverId(app.cover_letter_document_id ?? "");
-      setEditJd(app.job_description);
       setTagsInput(app.tags.map((t) => t.name).join(", "));
       setIvRound(((app.interviews?.length ?? 0) + 1));
     }
@@ -181,29 +157,6 @@ export function ApplicationDetailPage() {
       pushToast({ variant: "success", message: `Status changed to ${to}` });
     } catch {
       pushToast({ variant: "error", message: "Failed to update status" });
-    }
-  };
-
-  const handleSaveEdit = async (e: FormEvent) => {
-    e.preventDefault();
-    try {
-      await updateApp.mutateAsync({
-        title: editTitle.trim(),
-        location: editLocation.trim(),
-        job_url: editUrl.trim(),
-        priority: editPriority,
-        deadline_on: editDeadline || null,
-        resume_document_id: editResumeId || null,
-        cover_letter_document_id: editCoverId || null,
-        job_description: editJd,
-      });
-      setEditing(false);
-      pushToast({ variant: "success", message: "Application updated" });
-    } catch (err) {
-      pushToast({
-        variant: "error",
-        message: err instanceof Error ? err.message : "Failed to save changes",
-      });
     }
   };
 
@@ -313,8 +266,6 @@ export function ApplicationDetailPage() {
     }
   };
 
-  const resumes = (docsQuery.data?.items ?? []).filter((d) => d.kind === "resume");
-  const coverLetters = (docsQuery.data?.items ?? []).filter((d) => d.kind === "cover_letter");
   const interviews = (app.interviews ?? []) as unknown as Interview[];
   const reminders = ((app.reminders ?? []) as unknown as Reminder[]).filter((r) => !r.done_at);
 
@@ -449,122 +400,11 @@ export function ApplicationDetailPage() {
           </div>
         </div>
 
-        {editing && (
-          <form onSubmit={handleSaveEdit} className="mt-4 space-y-3 border-t border-zinc-800 pt-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs text-zinc-400">Role title</label>
-                <Input
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  required
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400">Location</label>
-                <Input
-                  value={editLocation}
-                  onChange={(e) => setEditLocation(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs text-zinc-400">Job URL</label>
-                <Input
-                  type="url"
-                  value={editUrl}
-                  onChange={(e) => setEditUrl(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400">Priority</label>
-                <Select
-                  value={String(editPriority)}
-                  onValueChange={(v) => setEditPriority(Number(v))}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="1">P1</SelectItem>
-                    <SelectItem value="2">P2</SelectItem>
-                    <SelectItem value="3">P3</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400">Deadline</label>
-                <Input
-                  type="date"
-                  value={editDeadline}
-                  onChange={(e) => setEditDeadline(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs text-zinc-400">Resume version</label>
-                <Select
-                  value={editResumeId || "__none__"}
-                  onValueChange={(v) => setEditResumeId(v === "__none__" ? "" : v)}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="None" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">None</SelectItem>
-                    {resumes.map((r) => (
-                      <SelectItem key={r.id} value={r.id}>
-                        {r.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-xs text-zinc-400">Cover letter version</label>
-                <Select
-                  value={editCoverId || "__none__"}
-                  onValueChange={(v) => setEditCoverId(v === "__none__" ? "" : v)}
-                >
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="None" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__none__">None</SelectItem>
-                    {coverLetters.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs text-zinc-400">Job description snapshot</label>
-              <Textarea
-                rows={5}
-                value={editJd}
-                onChange={(e) => setEditJd(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditing(false)}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={updateApp.isPending}>
-                Save changes
-              </Button>
-            </div>
-          </form>
-        )}
+        <ApplicationEditModal
+          application={app}
+          open={editing}
+          onClose={() => setEditing(false)}
+        />
 
         {showAddInterview && (
           <form

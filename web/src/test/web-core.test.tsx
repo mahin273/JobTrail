@@ -264,4 +264,122 @@ describe("Web core MVP", () => {
       expect(deleteCalls).toContainEqual({ id: "c2", cascade: "true" });
     });
   });
+
+  it("opens edit modal from TablePage and updates application fields, company, status, and tags", async () => {
+    let patchBody: Record<string, unknown> | null = null;
+    let statusBody: Record<string, unknown> | null = null;
+    let tagsBody: Record<string, unknown> | null = null;
+    let createdCompanyName: string | null = null;
+
+    server.use(
+      http.get(`${BASE}/api/v1/applications/:id`, () =>
+        HttpResponse.json({
+          ...sampleApp,
+          job_description: "Initial JD text",
+          notes: [],
+          events: [],
+          contacts: [],
+        }),
+      ),
+      http.get(`${BASE}/api/v1/documents`, () => HttpResponse.json({ items: [] })),
+      http.post(`${BASE}/api/v1/companies`, async ({ request }) => {
+        const body = (await request.json()) as { name: string };
+        createdCompanyName = body.name;
+        return HttpResponse.json(
+          {
+            id: "33333333-3333-3333-3333-333333333333",
+            name: body.name,
+            website: "",
+            careers_url: "",
+            location: "",
+            notes: "",
+            created_at: "2026-12-04T09:00:00Z",
+            updated_at: "2026-12-04T09:00:00Z",
+          },
+          { status: 201 },
+        );
+      }),
+      http.patch(`${BASE}/api/v1/applications/:id`, async ({ request }) => {
+        patchBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          ...sampleApp,
+          ...patchBody,
+          job_description: String(patchBody.job_description ?? "Initial JD text"),
+        });
+      }),
+      http.post(`${BASE}/api/v1/applications/:id/status`, async ({ request }) => {
+        statusBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          ...sampleApp,
+          status: statusBody.to,
+          job_description: "Initial JD text",
+        });
+      }),
+      http.put(`${BASE}/api/v1/applications/:id/tags`, async ({ request }) => {
+        tagsBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ items: [] });
+      }),
+    );
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/applications" element={<TablePage />} />
+      </Routes>,
+      "/applications",
+    );
+
+    const editBtn = await screen.findByRole("button", {
+      name: "Edit Acme Corp Junior Backend Engineer",
+    });
+    await userEvent.click(editBtn);
+
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText("Job description snapshot")).toHaveValue(
+        "Initial JD text",
+      );
+    });
+
+    const companyInput = within(dialog).getByLabelText("Company *");
+    await userEvent.clear(companyInput);
+    await userEvent.type(companyInput, "NewCo Labs");
+
+    const titleInput = within(dialog).getByLabelText("Role title *");
+    await userEvent.clear(titleInput);
+    await userEvent.type(titleInput, "Senior Backend Engineer");
+
+    const appliedInput = within(dialog).getByLabelText("Applied date");
+    await userEvent.clear(appliedInput);
+    await userEvent.type(appliedInput, "2026-12-06");
+
+    await userEvent.type(within(dialog).getByLabelText("Salary min"), "80000");
+    await userEvent.type(within(dialog).getByLabelText("Salary max"), "100000");
+    await userEvent.type(within(dialog).getByLabelText("Currency"), "bdt");
+    await userEvent.type(within(dialog).getByLabelText("Tags (comma separated)"), "go, postgres");
+
+    const jdInput = within(dialog).getByLabelText("Job description snapshot");
+    await userEvent.clear(jdInput);
+    await userEvent.type(jdInput, "Updated JD text");
+
+    await userEvent.click(within(dialog).getByLabelText("Status"));
+    await userEvent.click(screen.getByRole("option", { name: "interviewing" }));
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(createdCompanyName).toBe("NewCo Labs");
+      expect(patchBody).toMatchObject({
+        company_id: "33333333-3333-3333-3333-333333333333",
+        title: "Senior Backend Engineer",
+        applied_on: "2026-12-06",
+        salary_min: 80000,
+        salary_max: 100000,
+        salary_currency: "BDT",
+        job_description: "Updated JD text",
+      });
+      expect(statusBody).toMatchObject({ to: "interviewing" });
+      expect(tagsBody).toEqual({ tags: ["go", "postgres"] });
+      expect(screen.getByText("Application updated")).toBeInTheDocument();
+    });
+  });
 });

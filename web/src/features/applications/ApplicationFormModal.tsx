@@ -39,6 +39,7 @@ import {
 import { Separator } from "../../components/ui/separator.js";
 import { Textarea } from "../../components/ui/textarea.js";
 import { todayIsoLocal } from "../../lib/dates.js";
+import { APPLICATION_SOURCES } from "./applicationOptions.js";
 
 const QuickAddSchema = z.object({
   company: z.string().trim().min(1, "Company is required").max(200),
@@ -319,14 +320,11 @@ export function ApplicationFormModal({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="linkedin">LinkedIn</SelectItem>
-                  <SelectItem value="company_site">Company site</SelectItem>
-                  <SelectItem value="referral">Referral</SelectItem>
-                  <SelectItem value="indeed">Indeed</SelectItem>
-                  <SelectItem value="bdjobs">BDJobs</SelectItem>
-                  <SelectItem value="glassdoor">Glassdoor</SelectItem>
-                  <SelectItem value="email">Email</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  {APPLICATION_SOURCES.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
