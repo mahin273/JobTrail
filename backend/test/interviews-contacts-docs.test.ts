@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { ApplicationDetail, Contact, DocumentLink, Interview } from "@jobtrail/contracts";
+import { createApp } from "../src/app.js";
+import { createLogger } from "../src/logger/logger.js";
+import type { DocumentStorage } from "../src/modules/documents/storage.js";
 import { createAndLoginUser, createTestHarness, resetDatabase } from "./helpers.js";
 
 describe("Interviews, contacts, and documents", () => {
@@ -183,5 +186,169 @@ describe("Interviews, contacts, and documents", () => {
       }),
     });
     expect(linkBad.status).toBe(404);
+  });
+
+  it("supports direct PDF upload presign, PDF magic-byte verification, download URL, and S3 cleanup on delete", async () => {
+    const objects = new Map<string, { sizeBytes: number; isPdf: boolean }>();
+    const deletedKeys: string[] = [];
+    const fakeStorage: DocumentStorage = {
+      isConfigured: true,
+      async ensureBucketCors() {},
+      async createPresignedPutUrl({ key }) {
+        return `https://s3.example.test/put/${encodeURIComponent(key)}`;
+      },
+      async createPresignedGetUrl({ key, fileName }) {
+        return `https://s3.example.test/get/${encodeURIComponent(key)}?name=${encodeURIComponent(fileName)}`;
+      },
+      async inspectPdfObject(key) {
+        return objects.get(key) ?? null;
+      },
+      async deleteObject(key) {
+        deletedKeys.push(key);
+        objects.delete(key);
+      },
+    };
+
+    const appWithStorage = createApp({
+      db: h.db,
+      env: h.env,
+      clock: h.clock,
+      logger: createLogger("error"),
+      limiter: h.limiter,
+      documentStorage: fakeStorage,
+    });
+
+    const userA = await createAndLoginUser(appWithStorage, "pdf-a@example.com");
+    const userB = await createAndLoginUser(appWithStorage, "pdf-b@example.com");
+
+    // 1. Default app without S3 configured reports storage_enabled: false and returns 503 on upload-url
+    const noStorageList = (await (
+      await h.app.request("/api/v1/documents", {
+        headers: { authorization: `Bearer ${userA.accessToken}` },
+      })
+    ).json()) as { storage_enabled?: boolean };
+    expect(noStorageList.storage_enabled).toBe(false);
+
+    const noStorageUpload = await h.app.request("/api/v1/documents/upload-url", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${userA.accessToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        kind: "resume",
+        label: "NoS3",
+        file_name: "cv.pdf",
+        content_type: "application/pdf",
+        size_bytes: 1024,
+      }),
+    });
+    expect(noStorageUpload.status).toBe(503);
+
+    // 2. Storage-enabled flow rejects non-PDF content after upload & deletes S3 object
+    const badPresignRes = await appWithStorage.request("/api/v1/documents/upload-url", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${userA.accessToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        kind: "resume",
+        label: "FakePDF",
+        file_name: "fake.pdf",
+        content_type: "application/pdf",
+        size_bytes: 500,
+      }),
+    });
+    expect(badPresignRes.status).toBe(201);
+    const badPresign = (await badPresignRes.json()) as {
+      document_id: string;
+      upload_url: string;
+    };
+    const badKey = decodeURIComponent(badPresign.upload_url.split("/put/")[1]!);
+    objects.set(badKey, { sizeBytes: 500, isPdf: false });
+
+    const badConfirm = await appWithStorage.request(
+      `/api/v1/documents/${badPresign.document_id}/confirm`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${userA.accessToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({}),
+      },
+    );
+    expect(badConfirm.status).toBe(400);
+    expect(deletedKeys).toContain(badKey);
+
+    // 3. Valid PDF upload stays hidden while pending, then confirms cleanly
+    const presignRes = await appWithStorage.request("/api/v1/documents/upload-url", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${userA.accessToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        kind: "resume",
+        label: "Backend-CV-v1",
+        file_name: "Backend_CV.pdf",
+        content_type: "application/pdf",
+        size_bytes: 2048,
+      }),
+    });
+    expect(presignRes.status).toBe(201);
+    const presign = (await presignRes.json()) as { document_id: string; upload_url: string };
+    const key = decodeURIComponent(presign.upload_url.split("/put/")[1]!);
+
+    const pendingList = (await (
+      await appWithStorage.request("/api/v1/documents", {
+        headers: { authorization: `Bearer ${userA.accessToken}` },
+      })
+    ).json()) as { items: DocumentLink[]; storage_enabled?: boolean };
+    expect(pendingList.storage_enabled).toBe(true);
+    expect(pendingList.items).toHaveLength(0);
+
+    objects.set(key, { sizeBytes: 2048, isPdf: true });
+    const confirmRes = await appWithStorage.request(
+      `/api/v1/documents/${presign.document_id}/confirm`,
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${userA.accessToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ is_default: true }),
+      },
+    );
+    expect(confirmRes.status).toBe(200);
+    const confirmed = (await confirmRes.json()) as DocumentLink;
+    expect(confirmed.has_file).toBe(true);
+    expect(confirmed.file_name).toBe("Backend_CV.pdf");
+    expect(confirmed.size_bytes).toBe(2048);
+    expect(confirmed.is_default).toBe(true);
+
+    // 4. Download URL works for owner and returns 404 for another user
+    const dlOk = await appWithStorage.request(
+      `/api/v1/documents/${confirmed.id}/download-url`,
+      { headers: { authorization: `Bearer ${userA.accessToken}` } },
+    );
+    expect(dlOk.status).toBe(200);
+    const dlBody = (await dlOk.json()) as { url: string };
+    expect(dlBody.url).toContain("https://s3.example.test/get/");
+
+    const dlForbidden = await appWithStorage.request(
+      `/api/v1/documents/${confirmed.id}/download-url`,
+      { headers: { authorization: `Bearer ${userB.accessToken}` } },
+    );
+    expect(dlForbidden.status).toBe(404);
+
+    // 5. Delete removes DB row and S3 object
+    const delRes = await appWithStorage.request(`/api/v1/documents/${confirmed.id}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${userA.accessToken}` },
+    });
+    expect(delRes.status).toBe(200);
+    expect(deletedKeys).toContain(key);
   });
 });

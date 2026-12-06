@@ -23,6 +23,12 @@ export const EnvSchema = z.object({
   NEON_AUTH_BASE_URL: z.string().optional().default(""),
   NEON_AUTH_JWKS_URL: z.string().optional().default(""),
 
+  S3_BUCKET: z.string().optional().default(""),
+  AWS_ENDPOINT_URL_S3: z.string().optional().default(""),
+  AWS_ACCESS_KEY_ID: z.string().optional().default(""),
+  AWS_SECRET_ACCESS_KEY: z.string().optional().default(""),
+  AWS_REGION: z.string().optional().default("us-east-2"),
+
   CRON_SECRET: z.string().min(32, "CRON_SECRET must be at least 32 characters"),
 
   TELEGRAM_BOT_TOKEN: z.string().optional().default(""),

@@ -99,11 +99,23 @@ export const ApplicationDetailSchema = ApplicationSummarySchema.extend({
   job_description: z.string(),
   warnings: z.array(ApplicationWarningSchema).optional(),
   resume_document: z
-    .object({ id: UuidSchema, label: z.string(), url: z.string() })
+    .object({
+      id: UuidSchema,
+      label: z.string(),
+      url: z.string(),
+      has_file: z.boolean().optional(),
+      file_name: z.string().nullable().optional(),
+    })
     .nullable()
     .optional(),
   cover_letter_document: z
-    .object({ id: UuidSchema, label: z.string(), url: z.string() })
+    .object({
+      id: UuidSchema,
+      label: z.string(),
+      url: z.string(),
+      has_file: z.boolean().optional(),
+      file_name: z.string().nullable().optional(),
+    })
     .nullable()
     .optional(),
   contacts: z

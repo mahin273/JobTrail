@@ -260,6 +260,7 @@ export async function verifyOwnedDocumentIds(
     .selectFrom("documents")
     .select("id")
     .where("user_id", "=", userId)
+    .where("upload_status", "=", "ready")
     .where("id", "in", unique)
     .execute();
   return rows.length === unique.length;
@@ -273,7 +274,7 @@ export async function findDocumentSummariesByIds(
   if (docIds.length === 0) return [];
   return db
     .selectFrom("documents")
-    .select(["id", "label", "url"])
+    .select(["id", "label", "url", "storage_key", "file_name"])
     .where("user_id", "=", userId)
     .where("id", "in", docIds)
     .execute();
