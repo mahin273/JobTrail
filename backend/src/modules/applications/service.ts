@@ -470,10 +470,15 @@ export async function updateApplication(
   await withTransaction(ctx.db, async (trx) => {
     const dbPatch: Record<string, unknown> = {};
 
+    let effectiveCompanyName = existing.company_name_snapshot;
     if (patch.company_id !== undefined) {
       const comp = await companyRepo.findCompanyById(trx, userId, patch.company_id);
       if (!comp) throw new AppError(404, "not_found", "Referenced company not found.");
       dbPatch.company_id = comp.id;
+      if (patch.company_id !== existing.company_id) {
+        dbPatch.company_name_snapshot = comp.name;
+        effectiveCompanyName = comp.name;
+      }
     }
 
     const docIds = [patch.resume_document_id, patch.cover_letter_document_id].filter(
@@ -524,7 +529,7 @@ export async function updateApplication(
             applicationId: id,
             interviewId: null,
             kind: "deadline",
-            title: `Application deadline — ${existing.company_name_snapshot}`,
+            title: `Application deadline — ${effectiveCompanyName}`,
             dueAt,
             autoKey: `deadline:${id}`,
           });
