@@ -586,11 +586,22 @@ export async function exportJson(
       updated_at: c.updated_at.toISOString(),
     })),
     application_contacts: appContacts,
-    documents: documents.map((d) => ({
-      ...d,
-      archived_at: d.archived_at ? d.archived_at.toISOString() : null,
-      created_at: d.created_at.toISOString(),
-    })),
+    documents: documents
+      .filter((d) => d.upload_status === "ready")
+      .map((d) => ({
+        id: d.id,
+        user_id: d.user_id,
+        kind: d.kind,
+        label: d.label,
+        url: d.url,
+        file_name: d.file_name,
+        mime_type: d.mime_type,
+        size_bytes: d.size_bytes,
+        version_note: d.version_note,
+        is_default: d.is_default,
+        archived_at: d.archived_at ? d.archived_at.toISOString() : null,
+        created_at: d.created_at.toISOString(),
+      })),
     tags,
     application_tags: appTags,
   };

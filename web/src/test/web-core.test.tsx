@@ -11,6 +11,7 @@ import { WakingBanner } from "../components/WakingBanner.js";
 import { ApplicationFormModal } from "../features/applications/ApplicationFormModal.js";
 import { BoardPage } from "../features/board/BoardPage.js";
 import { CompaniesPage } from "../features/companies/CompaniesPage.js";
+import { DocumentsPage } from "../features/documents/DocumentsPage.js";
 import { TablePage } from "../features/table/TablePage.js";
 
 const sampleApp = {
@@ -381,5 +382,84 @@ describe("Web core MVP", () => {
       expect(tagsBody).toEqual({ tags: ["go", "postgres"] });
       expect(screen.getByText("Application updated")).toBeInTheDocument();
     });
+  });
+
+  it("uploads a PDF on DocumentsPage via presigned URL and opens View PDF", async () => {
+    let uploadedBytes = 0;
+    let confirmBody: Record<string, unknown> | null = null;
+    const docs: Array<Record<string, unknown>> = [];
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    server.use(
+      http.get(`${BASE}/api/v1/documents`, () =>
+        HttpResponse.json({ items: docs, storage_enabled: true }),
+      ),
+      http.post(`${BASE}/api/v1/documents/upload-url`, async ({ request }) => {
+        const body = (await request.json()) as { size_bytes: number; label: string; file_name: string };
+        uploadedBytes = body.size_bytes;
+        return HttpResponse.json(
+          {
+            document_id: "44444444-4444-4444-4444-444444444444",
+            upload_url: "https://storage.example.test/upload-target",
+            expires_in: 300,
+          },
+          { status: 201 },
+        );
+      }),
+      http.put("https://storage.example.test/upload-target", () =>
+        new HttpResponse(null, { status: 200 }),
+      ),
+      http.post(`${BASE}/api/v1/documents/:id/confirm`, async ({ request }) => {
+        confirmBody = (await request.json()) as Record<string, unknown>;
+        const created = {
+          id: "44444444-4444-4444-4444-444444444444",
+          kind: "resume",
+          label: "Resume_2026",
+          url: "",
+          has_file: true,
+          file_name: "Resume_2026.pdf",
+          mime_type: "application/pdf",
+          size_bytes: uploadedBytes,
+          version_note: "",
+          is_default: Boolean(confirmBody.is_default),
+          archived_at: null,
+          created_at: "2026-12-06T10:00:00Z",
+        };
+        docs.splice(0, docs.length, created);
+        return HttpResponse.json(created);
+      }),
+      http.get(`${BASE}/api/v1/documents/:id/download-url`, () =>
+        HttpResponse.json({
+          url: "https://storage.example.test/signed-pdf",
+          expires_in: 300,
+          file_name: "Resume_2026.pdf",
+        }),
+      ),
+    );
+
+    renderWithProviders(<DocumentsPage />);
+
+    const fileInput = (await screen.findByLabelText("PDF file")) as HTMLInputElement;
+    const pdfFile = new File(["%PDF-1.4 sample"], "Resume_2026.pdf", {
+      type: "application/pdf",
+    });
+    await userEvent.upload(fileInput, pdfFile);
+
+    expect(screen.getByPlaceholderText("Label (e.g. CV-Backend-v3) *")).toHaveValue("Resume_2026");
+
+    await userEvent.click(screen.getByRole("button", { name: "Upload PDF" }));
+
+    await screen.findByText("PDF uploaded");
+    const viewBtn = await screen.findByRole("button", { name: "View PDF" });
+    await userEvent.click(viewBtn);
+
+    await waitFor(() => {
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://storage.example.test/signed-pdf",
+        "_blank",
+        "noopener,noreferrer",
+      );
+    });
+    openSpy.mockRestore();
   });
 });

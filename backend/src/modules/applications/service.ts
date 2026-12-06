@@ -375,7 +375,18 @@ export async function getApplicationDetail(
     reminderRows[0] ?? null,
   );
 
-  const docMap = new Map(docRows.map((d) => [d.id, d]));
+  const docMap = new Map(
+    docRows.map((d) => [
+      d.id,
+      {
+        id: d.id,
+        label: d.label,
+        url: d.url,
+        has_file: Boolean(d.storage_key),
+        file_name: d.file_name,
+      },
+    ]),
+  );
 
   return {
     ...summary,

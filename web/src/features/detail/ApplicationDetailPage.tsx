@@ -305,6 +305,31 @@ export function ApplicationDetailPage() {
     void qc.invalidateQueries({ queryKey: ["reminders"] });
   };
 
+  const openDocument = async (doc: {
+    id: string;
+    label: string;
+    url: string;
+    has_file?: boolean;
+  }) => {
+    if (doc.has_file) {
+      try {
+        const res = await apiFetch<{ url: string }>(`/api/v1/documents/${doc.id}/download-url`);
+        if (isSafeHttpUrl(res.url)) {
+          window.open(res.url, "_blank", "noopener,noreferrer");
+        }
+      } catch (err) {
+        pushToast({
+          variant: "error",
+          message: err instanceof Error ? err.message : "Failed to open PDF",
+        });
+      }
+      return;
+    }
+    if (doc.url && isSafeHttpUrl(doc.url)) {
+      window.open(doc.url, "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
     <div className="w-full space-y-6">
       {/* Header */}
@@ -512,11 +537,41 @@ export function ApplicationDetailPage() {
               </div>
               <div>
                 <span className="text-xs text-[#A1A1AA]">Resume: </span>
-                <span>{app.resume_document?.label ?? "—"}</span>
+                {app.resume_document ? (
+                  app.resume_document.has_file ||
+                  (app.resume_document.url && isSafeHttpUrl(app.resume_document.url)) ? (
+                    <button
+                      type="button"
+                      onClick={() => void openDocument(app.resume_document!)}
+                      className="text-zinc-100 underline underline-offset-2 hover:text-white"
+                    >
+                      {app.resume_document.label}
+                    </button>
+                  ) : (
+                    <span>{app.resume_document.label}</span>
+                  )
+                ) : (
+                  <span>—</span>
+                )}
               </div>
               <div>
                 <span className="text-xs text-[#A1A1AA]">Cover letter: </span>
-                <span>{app.cover_letter_document?.label ?? "—"}</span>
+                {app.cover_letter_document ? (
+                  app.cover_letter_document.has_file ||
+                  (app.cover_letter_document.url && isSafeHttpUrl(app.cover_letter_document.url)) ? (
+                    <button
+                      type="button"
+                      onClick={() => void openDocument(app.cover_letter_document!)}
+                      className="text-zinc-100 underline underline-offset-2 hover:text-white"
+                    >
+                      {app.cover_letter_document.label}
+                    </button>
+                  ) : (
+                    <span>{app.cover_letter_document.label}</span>
+                  )
+                ) : (
+                  <span>—</span>
+                )}
               </div>
             </div>
 

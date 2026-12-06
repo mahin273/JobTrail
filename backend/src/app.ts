@@ -27,6 +27,10 @@ import { registerCompanyRoutes } from "./modules/companies/routes.js";
 import { registerContactRoutes } from "./modules/contacts/routes.js";
 import { registerCronRoutes } from "./modules/cron/routes.js";
 import { registerDocumentRoutes } from "./modules/documents/routes.js";
+import {
+  createS3DocumentStorage,
+  type DocumentStorage,
+} from "./modules/documents/storage.js";
 import { registerImportExportRoutes } from "./modules/importexport/routes.js";
 import { registerInterviewRoutes } from "./modules/interviews/routes.js";
 import { registerNotificationRoutes } from "./modules/notifications/routes.js";
@@ -47,6 +51,7 @@ export interface AppDeps {
   logger?: Logger;
   limiter?: InMemoryRateLimiter;
   telegram?: TelegramSender;
+  documentStorage?: DocumentStorage;
 }
 
 export function createApp(deps: AppDeps) {
@@ -54,6 +59,7 @@ export function createApp(deps: AppDeps) {
   const clock = deps.clock ?? systemClock;
   const limiter = deps.limiter ?? new InMemoryRateLimiter(clock);
   const telegram = deps.telegram ?? createHttpTelegramSender(deps.env.TELEGRAM_BOT_TOKEN);
+  const documentStorage = deps.documentStorage ?? createS3DocumentStorage(deps.env, logger);
 
   const app = new OpenAPIHono<{ Variables: AppVariables }>({
     defaultHook: (result, c) => {
@@ -171,7 +177,14 @@ export function createApp(deps: AppDeps) {
   registerUserRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerCompanyRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerContactRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
-  registerDocumentRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerDocumentRoutes(app, {
+    db: deps.db,
+    env: deps.env,
+    clock,
+    limiter,
+    logger,
+    documentStorage,
+  });
   registerTagRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerApplicationRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerInterviewRoutes(app, { db: deps.db, env: deps.env, clock, limiter });

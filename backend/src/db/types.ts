@@ -123,10 +123,15 @@ export interface Contacts {
 export interface Documents {
   archived_at: Timestamp | null;
   created_at: Generated<Timestamp>;
+  file_name: string | null;
   id: Generated<string>;
   is_default: Generated<boolean>;
   kind: string;
   label: string;
+  mime_type: string | null;
+  size_bytes: number | null;
+  storage_key: string | null;
+  upload_status: Generated<string>;
   url: Generated<string>;
   user_id: string;
   version_note: Generated<string>;
