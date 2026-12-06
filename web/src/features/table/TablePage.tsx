@@ -1,5 +1,9 @@
-import { ApplicationStatusSchema, type ApplicationStatus } from "@jobtrail/contracts";
-import { Archive, ExternalLink, SlidersHorizontal, X } from "lucide-react";
+import {
+  ApplicationStatusSchema,
+  type ApplicationStatus,
+  type ApplicationSummary,
+} from "@jobtrail/contracts";
+import { Archive, ExternalLink, Pencil, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApplications, useBulkApplications, useTags } from "../../api/hooks.js";
@@ -29,12 +33,15 @@ import {
 } from "../../components/ui/table.js";
 import { formatShortDate } from "../../lib/dates.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
+import { ApplicationEditModal } from "../applications/ApplicationEditModal.js";
+import { APPLICATION_SOURCES } from "../applications/applicationOptions.js";
 
 export function TablePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkStatus, setBulkStatus] = useState<ApplicationStatus>("rejected");
+  const [editingApp, setEditingApp] = useState<ApplicationSummary | null>(null);
 
   const { pushToast } = useToast();
   const bulkMut = useBulkApplications();
@@ -182,12 +189,11 @@ export function TablePage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__all__">All sources</SelectItem>
-              <SelectItem value="linkedin">LinkedIn</SelectItem>
-              <SelectItem value="company_site">Company site</SelectItem>
-              <SelectItem value="referral">Referral</SelectItem>
-              <SelectItem value="indeed">Indeed</SelectItem>
-              <SelectItem value="bdjobs">BDJobs</SelectItem>
-              <SelectItem value="other">Other</SelectItem>
+              {APPLICATION_SOURCES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
 
@@ -354,7 +360,7 @@ export function TablePage() {
                   <TableHead>Priority</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Applied</TableHead>
-                  <TableHead className="px-4 text-right">Link</TableHead>
+                  <TableHead className="px-4 text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -396,19 +402,29 @@ export function TablePage() {
                         {formatShortDate(app.applied_on)}
                       </TableCell>
                       <TableCell className={`px-4 ${pad} text-right`}>
-                        {app.job_url && isSafeHttpUrl(app.job_url) ? (
-                          <a
-                            href={app.job_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open job posting for ${app.title}`}
-                            className="inline-flex rounded p-1 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
+                        <div className="inline-flex items-center justify-end gap-1">
+                          {app.job_url && isSafeHttpUrl(app.job_url) ? (
+                            <a
+                              href={app.job_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open job posting for ${app.title}`}
+                              title="Open job posting"
+                              className="inline-flex rounded p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          ) : null}
+                          <button
+                            type="button"
+                            onClick={() => setEditingApp(app)}
+                            aria-label={`Edit ${app.company_name_snapshot} ${app.title}`}
+                            title="Edit application"
+                            className="inline-flex rounded p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
                           >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-zinc-600">—</span>
-                        )}
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -420,28 +436,37 @@ export function TablePage() {
           {/* Mobile stacked rows */}
           <div className="space-y-2.5 md:hidden">
             {items.map((app) => (
-              <Link
-                key={app.id}
-                to={`/applications/${app.id}`}
-                className="jt-card block rounded-lg p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CompanyAvatar name={app.company_name_snapshot} size="md" />
-                    <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-[#FAFAFA]">
-                        {app.company_name_snapshot}
+              <div key={app.id} className="jt-card rounded-lg p-3.5">
+                <Link to={`/applications/${app.id}`} className="block">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CompanyAvatar name={app.company_name_snapshot} size="md" />
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-semibold text-[#FAFAFA]">
+                          {app.company_name_snapshot}
+                        </div>
+                        <div className="truncate text-xs text-zinc-400">{app.title}</div>
                       </div>
-                      <div className="truncate text-xs text-zinc-400">{app.title}</div>
                     </div>
+                    <StatusBadge status={app.status} compact />
                   </div>
-                  <StatusBadge status={app.status} compact />
-                </div>
+                </Link>
                 <div className="mt-2.5 flex items-center justify-between border-t border-zinc-800 pt-2 text-xs text-zinc-400 tabular-nums">
                   <PriorityDot priority={app.priority} />
-                  <span>Applied {formatShortDate(app.applied_on)}</span>
+                  <div className="flex items-center gap-3">
+                    <span>Applied {formatShortDate(app.applied_on)}</span>
+                    <button
+                      type="button"
+                      onClick={() => setEditingApp(app)}
+                      aria-label={`Edit ${app.company_name_snapshot} ${app.title} (mobile)`}
+                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </button>
+                  </div>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
 
@@ -473,6 +498,12 @@ export function TablePage() {
           )}
         </>
       )}
+
+      <ApplicationEditModal
+        application={editingApp}
+        open={Boolean(editingApp)}
+        onClose={() => setEditingApp(null)}
+      />
     </div>
   );
 }

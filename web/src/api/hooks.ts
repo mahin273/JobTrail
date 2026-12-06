@@ -171,6 +171,7 @@ export function useUpdateApplication(id: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["applications"] });
       void qc.invalidateQueries({ queryKey: ["application", id] });
+      void qc.invalidateQueries({ queryKey: ["companies"] });
     },
   });
 }

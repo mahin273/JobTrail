@@ -445,4 +445,32 @@ describe("Applications, companies, tags, notes, and lifecycle", () => {
     ).json()) as { items: Array<{ id: string; company_id: string | null }> };
     expect(contactsFinal.items.find((c) => c.id === contact.id)?.company_id).toBeNull();
   });
+
+  it("updates company_name_snapshot when reassigning company_id via PATCH /applications/:id", async () => {
+    const createdRes = await h.app.request("/api/v1/applications", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ company: "OriginalCo", title: "SWE" }),
+    });
+    expect(createdRes.status).toBe(201);
+    const created = (await createdRes.json()) as ApplicationDetail;
+
+    const targetCompRes = await h.app.request("/api/v1/companies", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ name: "TargetCo" }),
+    });
+    expect(targetCompRes.status).toBe(201);
+    const targetComp = (await targetCompRes.json()) as { id: string; name: string };
+
+    const patchRes = await h.app.request(`/api/v1/applications/${created.id}`, {
+      method: "PATCH",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ company_id: targetComp.id }),
+    });
+    expect(patchRes.status).toBe(200);
+    const patched = (await patchRes.json()) as ApplicationDetail;
+    expect(patched.company.id).toBe(targetComp.id);
+    expect(patched.company_name_snapshot).toBe("TargetCo");
+  });
 });
