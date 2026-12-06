@@ -2644,7 +2644,7 @@ paths:
           in: query
       responses:
         "200":
-          description: List document links
+          description: List documents
           content:
             application/json:
               schema:
@@ -2670,6 +2670,21 @@ paths:
                           type: string
                         url:
                           type: string
+                        has_file:
+                          type: boolean
+                          default: false
+                        file_name:
+                          type: string
+                          nullable: true
+                          default: null
+                        mime_type:
+                          type: string
+                          nullable: true
+                          default: null
+                        size_bytes:
+                          type: integer
+                          nullable: true
+                          default: null
                         version_note:
                           type: string
                         is_default:
@@ -2688,6 +2703,8 @@ paths:
                         - is_default
                         - archived_at
                         - created_at
+                  storage_enabled:
+                    type: boolean
                 required:
                   - items
     post:
@@ -2750,6 +2767,21 @@ paths:
                     type: string
                   url:
                     type: string
+                  has_file:
+                    type: boolean
+                    default: false
+                  file_name:
+                    type: string
+                    nullable: true
+                    default: null
+                  mime_type:
+                    type: string
+                    nullable: true
+                    default: null
+                  size_bytes:
+                    type: integer
+                    nullable: true
+                    default: null
                   version_note:
                     type: string
                   is_default:
@@ -2768,6 +2800,474 @@ paths:
                   - is_default
                   - archived_at
                   - created_at
+  /api/v1/documents/upload-url:
+    post:
+      tags:
+        - Documents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - resume
+                    - cover_letter
+                    - portfolio
+                    - certificate
+                    - other
+                  default: resume
+                label:
+                  type: string
+                  minLength: 1
+                  maxLength: 120
+                file_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                content_type:
+                  type: string
+                  enum:
+                    - application/pdf
+                size_bytes:
+                  type: integer
+                  minimum: 1
+                  maximum: 10485760
+                version_note:
+                  type: string
+                  maxLength: 500
+                  default: ""
+              required:
+                - label
+                - file_name
+                - content_type
+                - size_bytes
+              additionalProperties: false
+      responses:
+        "201":
+          description: Presigned S3 upload URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  document_id:
+                    type: string
+                    format: uuid
+                  upload_url:
+                    type: string
+                    format: uri
+                  expires_in:
+                    type: integer
+                required:
+                  - document_id
+                  - upload_url
+                  - expires_in
+        "503":
+          description: Object storage not configured
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/documents/{id}/confirm:
+    post:
+      tags:
+        - Documents
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_default:
+                  type: boolean
+              additionalProperties: false
+      responses:
+        "200":
+          description: Confirmed document upload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  kind:
+                    type: string
+                    enum:
+                      - resume
+                      - cover_letter
+                      - portfolio
+                      - certificate
+                      - other
+                  label:
+                    type: string
+                  url:
+                    type: string
+                  has_file:
+                    type: boolean
+                    default: false
+                  file_name:
+                    type: string
+                    nullable: true
+                    default: null
+                  mime_type:
+                    type: string
+                    nullable: true
+                    default: null
+                  size_bytes:
+                    type: integer
+                    nullable: true
+                    default: null
+                  version_note:
+                    type: string
+                  is_default:
+                    type: boolean
+                  archived_at:
+                    type: string
+                    nullable: true
+                  created_at:
+                    type: string
+                required:
+                  - id
+                  - kind
+                  - label
+                  - url
+                  - version_note
+                  - is_default
+                  - archived_at
+                  - created_at
+        "400":
+          description: Missing or invalid PDF upload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "503":
+          description: Object storage not configured
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+  /api/v1/documents/{id}/download-url:
+    get:
+      tags:
+        - Documents
+      parameters:
+        - schema:
+            type: string
+            format: uuid
+          required: true
+          name: id
+          in: path
+      responses:
+        "200":
+          description: Presigned S3 download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                  expires_in:
+                    type: integer
+                  file_name:
+                    type: string
+                    nullable: true
+                required:
+                  - url
+                  - expires_in
+                  - file_name
+        "400":
+          description: Document has no uploaded file
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "503":
+          description: Object storage not configured
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
   /api/v1/documents/{id}:
     patch:
       tags:
@@ -2811,7 +3311,7 @@ paths:
               additionalProperties: false
       responses:
         "200":
-          description: Updated document link
+          description: Updated document
           content:
             application/json:
               schema:
@@ -2832,6 +3332,21 @@ paths:
                     type: string
                   url:
                     type: string
+                  has_file:
+                    type: boolean
+                    default: false
+                  file_name:
+                    type: string
+                    nullable: true
+                    default: null
+                  mime_type:
+                    type: string
+                    nullable: true
+                    default: null
+                  size_bytes:
+                    type: integer
+                    nullable: true
+                    default: null
                   version_note:
                     type: string
                   is_default:
@@ -2904,7 +3419,7 @@ paths:
           in: path
       responses:
         "200":
-          description: Deleted document link
+          description: Deleted document
           content:
             application/json:
               schema:
@@ -4126,6 +4641,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -4141,6 +4661,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -4548,6 +5073,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -4563,6 +5093,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5012,6 +5547,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5027,6 +5567,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5574,6 +6119,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5589,6 +6139,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5948,6 +6503,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -5963,6 +6523,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -6322,6 +6887,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -6337,6 +6907,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -6696,6 +7271,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -6711,6 +7291,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -9876,6 +10461,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label
@@ -9891,6 +10481,11 @@ paths:
                         type: string
                       url:
                         type: string
+                      has_file:
+                        type: boolean
+                      file_name:
+                        type: string
+                        nullable: true
                     required:
                       - id
                       - label

@@ -11,9 +11,10 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.305",
+    "@types/node": "^22.13.10",
     "jsdom": "^26.1.0",
     "tsup": "^8.4.0",
     "typescript": "^5.8.2",
-    "vitest": "^3.0.9"
+    "vitest": "^4.1.12"
   }
 }
