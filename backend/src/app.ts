@@ -34,6 +34,8 @@ import {
 import { registerImportExportRoutes } from "./modules/importexport/routes.js";
 import { registerInterviewRoutes } from "./modules/interviews/routes.js";
 import { registerNotificationRoutes } from "./modules/notifications/routes.js";
+import { registerPushRoutes } from "./modules/push/routes.js";
+import { createWebPushSender, type PushSender } from "./modules/push/sender.js";
 import { registerReminderRoutes } from "./modules/reminders/routes.js";
 import { registerTagRoutes } from "./modules/tags/routes.js";
 import { registerTelegramRoutes } from "./modules/telegram/routes.js";
@@ -51,6 +53,7 @@ export interface AppDeps {
   logger?: Logger;
   limiter?: InMemoryRateLimiter;
   telegram?: TelegramSender;
+  push?: PushSender;
   documentStorage?: DocumentStorage;
 }
 
@@ -59,6 +62,7 @@ export function createApp(deps: AppDeps) {
   const clock = deps.clock ?? systemClock;
   const limiter = deps.limiter ?? new InMemoryRateLimiter(clock);
   const telegram = deps.telegram ?? createHttpTelegramSender(deps.env.TELEGRAM_BOT_TOKEN);
+  const push = deps.push ?? createWebPushSender(deps.env);
   const documentStorage = deps.documentStorage ?? createS3DocumentStorage(deps.env, logger);
 
   const app = new OpenAPIHono<{ Variables: AppVariables }>({
@@ -190,9 +194,10 @@ export function createApp(deps: AppDeps) {
   registerInterviewRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerReminderRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerNotificationRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
+  registerPushRoutes(app, { db: deps.db, env: deps.env, clock, limiter, push, logger });
   registerCalendarRoutes(app, { db: deps.db, env: deps.env, clock });
   registerTelegramRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram });
-  registerCronRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram, logger });
+  registerCronRoutes(app, { db: deps.db, env: deps.env, clock, limiter, telegram, push, logger });
   registerAnalyticsRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerCaptureRoutes(app, { db: deps.db, env: deps.env, clock, limiter });
   registerImportExportRoutes(app, { db: deps.db, env: deps.env, clock, limiter });

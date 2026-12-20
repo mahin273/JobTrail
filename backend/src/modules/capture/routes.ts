@@ -2,6 +2,7 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import {
   ApplicationDetailSchema,
   CaptureApplicationRequestSchema,
+  DuplicateCheckResponseSchema,
   ErrorResponseSchema,
 } from "@jobtrail/contracts";
 import type { Context } from "hono";
@@ -26,6 +27,33 @@ export function registerCaptureRoutes(
 ) {
   const authMiddleware = createAuthMiddleware(deps);
   const captureScope = requireScope("capture");
+
+  const checkRoute = createRoute({
+    method: "get",
+    path: "/api/v1/capture/check",
+    tags: ["Capture"],
+    middleware: [authMiddleware, captureScope] as const,
+    request: {
+      query: z.object({
+        job_url: z.string().trim().max(2048).optional(),
+        company: z.string().trim().max(200).optional(),
+        title: z.string().trim().max(200).optional(),
+      }),
+    },
+    responses: {
+      200: {
+        description: "Potential duplicate applications for capture",
+        content: { "application/json": { schema: DuplicateCheckResponseSchema } },
+      },
+    },
+  });
+
+  app.openapi(checkRoute, async (c) => {
+    const userId = (c as unknown as Context<{ Variables: AuthVariables }>).get("userId");
+    const query = c.req.valid("query");
+    const matches = await findDuplicateApplications(deps.db, userId, query);
+    return c.json({ matches }, 200);
+  });
 
   const captureRoute = createRoute({
     method: "post",

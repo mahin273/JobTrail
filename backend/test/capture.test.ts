@@ -69,5 +69,16 @@ describe("Quick capture endpoint (/capture)", () => {
       }),
     });
     expect(forced.status).toBe(201);
+
+    // GET /capture/check detects normalized URL duplicate with PAT scope
+    const check = await h.app.request(
+      `/api/v1/capture/check?job_url=${encodeURIComponent("https://linkedin.com/jobs/view/5551234/?ref=abc")}`,
+      { headers: { authorization: `Bearer ${pat}` } },
+    );
+    expect(check.status).toBe(200);
+    const checkBody = (await check.json()) as {
+      matches: Array<{ id: string; reason: string; company: string }>;
+    };
+    expect(checkBody.matches.some((m) => m.id === created.id && m.reason === "same_url")).toBe(true);
   });
 });

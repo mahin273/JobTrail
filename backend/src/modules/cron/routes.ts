@@ -11,6 +11,7 @@ import type { Logger } from "../../logger/logger.js";
 import type { InMemoryRateLimiter } from "../../ratelimit/limiter.js";
 import { constantTimeEqualString } from "../auth/password.js";
 import type { TelegramSender } from "../telegram/sender.js";
+import type { PushSender } from "../push/sender.js";
 import { runTick } from "./tick.js";
 
 function assertCronSecret(provided: string | undefined, expected: string) {
@@ -27,6 +28,7 @@ export function registerCronRoutes(
     clock: Clock;
     limiter: InMemoryRateLimiter;
     telegram: TelegramSender;
+    push?: PushSender;
     logger: Logger;
   },
 ) {
@@ -50,6 +52,7 @@ export function registerCronRoutes(
       db: deps.db,
       clock: deps.clock,
       telegram: deps.telegram,
+      push: deps.push,
       logger: deps.logger,
     });
     return c.json(result, 200);
