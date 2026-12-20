@@ -32,6 +32,7 @@ import { Input } from "../../components/ui/input.js";
 import { Separator } from "../../components/ui/separator.js";
 import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatDateTime, formatShortDate } from "../../lib/dates.js";
+import { StaleTriageDialog } from "./StaleTriageDialog.js";
 
 const ACTIVE_SET = new Set<string>(ACTIVE_STATUSES);
 
@@ -64,6 +65,7 @@ export function HomePage() {
   const qc = useQueryClient();
 
   const [showNewReminder, setShowNewReminder] = useState(false);
+  const [staleOpen, setStaleOpen] = useState(false);
   const [remTitle, setRemTitle] = useState("");
   const [remDue, setRemDue] = useState("");
 
@@ -148,11 +150,12 @@ export function HomePage() {
     summary?.interview_rate != null ? `${Math.round(summary.interview_rate * 100)}%` : "—";
 
   const staleThresholdMs = (user?.stale_after_days ?? 21) * 24 * 60 * 60 * 1000;
-  const staleCount = items.filter(
+  const staleApps = items.filter(
     (a) =>
       ["applied", "screening", "assessment", "interviewing"].includes(a.status) &&
       Date.now() - new Date(a.last_activity_at).getTime() > staleThresholdMs,
-  ).length;
+  );
+  const staleCount = staleApps.length;
 
   const nowMs = Date.now();
   const upcomingInterviews = (interviewsQuery.data?.items ?? []).filter((iv) => {
@@ -219,9 +222,19 @@ export function HomePage() {
                 {user?.stale_after_days ?? 21}+ days.
               </span>
             </div>
-            <Button variant="outline" size="sm" asChild className="border-amber-500/30 text-amber-300">
-              <Link to="/applications?stale=true">Review stale →</Link>
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setStaleOpen(true)}
+                className="border-amber-500/30 text-amber-200"
+              >
+                Quick triage
+              </Button>
+              <Button variant="outline" size="sm" asChild className="border-amber-500/30 text-amber-300">
+                <Link to="/applications?stale=true">View in table →</Link>
+              </Button>
+            </div>
           </Alert>
         </motion.div>
       )}
@@ -531,6 +544,12 @@ export function HomePage() {
           </Card>
         </div>
       </div>
+      <StaleTriageDialog
+        open={staleOpen}
+        onClose={() => setStaleOpen(false)}
+        staleApps={staleApps}
+        staleDays={user?.stale_after_days ?? 21}
+      />
     </div>
   );
 }

@@ -177,3 +177,167 @@ pre,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Light theme token swap (§13.7) */
+html.light {
+  --bg: #f4f4f5;
+  --surface: #ffffff;
+  --elevated: #fafafa;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text: #09090b;
+  --text-2: #52525b;
+  --muted: #71717a;
+  --accent: #09090b;
+  color-scheme: light;
+}
+
+html.light,
+html.light body,
+html.light #root {
+  background-color: #f4f4f5 !important;
+  color: #09090b !important;
+}
+
+html.light .jt-panel,
+html.light .jt-card {
+  background-color: #ffffff !important;
+  border-color: #e4e4e7 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+html.light .jt-card:hover {
+  background-color: #fafafa !important;
+  border-color: #d4d4d8 !important;
+}
+
+html.light .jt-input {
+  background-color: #ffffff !important;
+  border-color: #d4d4d8 !important;
+  color: #09090b !important;
+}
+
+html.light .jt-input:focus {
+  border-color: #09090b !important;
+  box-shadow: 0 0 0 1px rgba(9, 9, 11, 0.2) !important;
+}
+
+html.light .jt-kbd {
+  background: #f4f4f5 !important;
+  border-color: #d4d4d8 !important;
+  color: #3f3f46 !important;
+}
+
+html.light .jt-grid-bg {
+  background-color: #f4f4f5 !important;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px) !important;
+}
+
+/* Monochrome surface & text overrides for Tailwind dark utilities */
+html.light .bg-black,
+html.light .bg-black\/70,
+html.light .bg-\[\#09090B\],
+html.light .bg-zinc-950,
+html.light .bg-zinc-950\/90 {
+  background-color: #ffffff !important;
+}
+
+html.light .bg-zinc-900,
+html.light .bg-zinc-900\/90,
+html.light .bg-zinc-800 {
+  background-color: #f4f4f5 !important;
+}
+
+html.light .bg-zinc-50 {
+  background-color: #09090b !important;
+  color: #fafafa !important;
+}
+
+html.light .bg-zinc-50:hover {
+  background-color: #27272a !important;
+}
+
+html.light .text-\[\#FAFAFA\],
+html.light .text-zinc-50,
+html.light .text-zinc-100,
+html.light .text-zinc-200 {
+  color: #09090b !important;
+}
+
+html.light .bg-zinc-50.text-zinc-950,
+html.light .bg-zinc-50 .text-zinc-950,
+html.light .bg-zinc-50.text-black {
+  color: #fafafa !important;
+}
+
+html.light .text-zinc-300,
+html.light .text-zinc-400 {
+  color: #52525b !important;
+}
+
+html.light .text-zinc-500 {
+  color: #71717a !important;
+}
+
+html.light .border-zinc-800,
+html.light .border-zinc-800\/90,
+html.light .border-zinc-800\/80,
+html.light .border-zinc-700,
+html.light .border-\[\#27272A\] {
+  border-color: #e4e4e7 !important;
+}
+
+html.light .hover\:bg-zinc-900:hover,
+html.light .hover\:bg-zinc-950:hover,
+html.light .hover\:bg-zinc-800:hover {
+  background-color: #f4f4f5 !important;
+}
+
+html.light .hover\:text-zinc-100:hover,
+html.light .hover\:text-white:hover {
+  color: #09090b !important;
+}
+
+/* Status & semantic text contrast in light mode */
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-amber-200,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html.light .text-red-200,
+html.light .text-red-300,
+html.light .text-red-400 {
+  color: #b91c1c !important;
+}
+
+html.light .text-sky-400,
+html.light .text-blue-300,
+html.light .text-cyan-300,
+html.light .text-cyan-400,
+html.light .text-indigo-400 {
+  color: #0369a1 !important;
+}
+
+html.light .text-violet-300 {
+  color: #6d28d9 !important;
+}
+
+html.light .text-slate-300 {
+  color: #475569 !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+}

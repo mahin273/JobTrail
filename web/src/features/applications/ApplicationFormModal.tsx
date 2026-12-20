@@ -4,13 +4,15 @@ import {
   EmploymentTypeSchema,
   SalaryPeriodSchema,
   WorkModeSchema,
+  type DocumentLink,
 } from "@jobtrail/contracts";
+import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { z } from "zod";
-import { ApiClientError } from "../../api/client.js";
+import { ApiClientError, apiFetch } from "../../api/client.js";
 import {
   useCompanies,
   useCreateApplication,
@@ -57,9 +59,36 @@ const QuickAddSchema = z.object({
   salary_period: SalaryPeriodSchema.or(z.literal("")),
   priority: z.enum(["1", "2", "3"]),
   deadline_on: z.string().optional(),
+  resume_document_id: z.string(),
+  cover_letter_document_id: z.string(),
   job_description: z.string().max(60000),
   tags: z.string().max(300),
 });
+
+const LAST_RESUME_KEY = "jobtrail:last-resume-id";
+
+function getStoredLastResumeId(): string {
+  try {
+    return typeof window !== "undefined" && typeof window.localStorage?.getItem === "function"
+      ? (window.localStorage.getItem(LAST_RESUME_KEY) ?? "")
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+function setStoredLastResumeId(id: string): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    if (id && typeof window.localStorage.setItem === "function") {
+      window.localStorage.setItem(LAST_RESUME_KEY, id);
+    } else if (typeof window.localStorage.removeItem === "function") {
+      window.localStorage.removeItem(LAST_RESUME_KEY);
+    }
+  } catch {
+    // Ignore storage errors in private mode.
+  }
+}
 
 type QuickAddValues = z.infer<typeof QuickAddSchema>;
 
@@ -81,6 +110,14 @@ export function ApplicationFormModal({
   const { pushToast } = useToast();
   const createApp = useCreateApplication();
   const companiesQuery = useCompanies();
+  const docsQuery = useQuery({
+    queryKey: ["documents"],
+    enabled: open,
+    queryFn: () => apiFetch<{ items: DocumentLink[] }>("/api/v1/documents"),
+  });
+  const docs = docsQuery.data?.items ?? [];
+  const resumes = docs.filter((d) => d.kind === "resume");
+  const coverLetters = docs.filter((d) => d.kind === "cover_letter");
 
   const {
     register,
@@ -109,10 +146,20 @@ export function ApplicationFormModal({
       salary_period: "",
       priority: "2",
       deadline_on: "",
+      resume_document_id: "",
+      cover_letter_document_id: "",
       job_description: "",
       tags: "",
     },
   });
+
+  useEffect(() => {
+    if (!open || resumes.length === 0) return;
+    const saved = getStoredLastResumeId();
+    if (saved && resumes.some((r) => r.id === saved) && !watch("resume_document_id")) {
+      setValue("resume_document_id", saved);
+    }
+  }, [open, resumes, setValue, watch]);
 
   const watchedUrl = watch("job_url");
   const watchedCompany = watch("company");
@@ -160,6 +207,13 @@ export function ApplicationFormModal({
     if (values.salary_max) payload.salary_max = Number(values.salary_max);
     if (values.salary_currency) payload.salary_currency = values.salary_currency.toUpperCase();
     if (values.salary_period) payload.salary_period = values.salary_period;
+    if (values.resume_document_id) {
+      payload.resume_document_id = values.resume_document_id;
+      setStoredLastResumeId(values.resume_document_id);
+    }
+    if (values.cover_letter_document_id) {
+      payload.cover_letter_document_id = values.cover_letter_document_id;
+    }
     if (values.tags.trim()) {
       payload.tags = values.tags
         .split(",")
@@ -190,6 +244,8 @@ export function ApplicationFormModal({
           salary_period: "",
           priority: "2",
           deadline_on: "",
+          resume_document_id: values.resume_document_id,
+          cover_letter_document_id: "",
           job_description: "",
           tags: "",
         });
@@ -471,6 +527,53 @@ export function ApplicationFormModal({
                   <Input id="qa-tags" {...register("tags")} placeholder="typescript, backend" />
                 </div>
               </div>
+
+              {(resumes.length > 0 || coverLetters.length > 0) && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="qa-resume">Resume version</Label>
+                    <Select
+                      value={watch("resume_document_id") || "__none__"}
+                      onValueChange={(v) =>
+                        setValue("resume_document_id", v === "__none__" ? "" : v)
+                      }
+                    >
+                      <SelectTrigger id="qa-resume">
+                        <SelectValue placeholder="None" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">None</SelectItem>
+                        {resumes.map((d) => (
+                          <SelectItem key={d.id} value={d.id}>
+                            {d.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="qa-cover">Cover letter</Label>
+                    <Select
+                      value={watch("cover_letter_document_id") || "__none__"}
+                      onValueChange={(v) =>
+                        setValue("cover_letter_document_id", v === "__none__" ? "" : v)
+                      }
+                    >
+                      <SelectTrigger id="qa-cover">
+                        <SelectValue placeholder="None" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">None</SelectItem>
+                        {coverLetters.map((d) => (
+                          <SelectItem key={d.id} value={d.id}>
+                            {d.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <Label htmlFor="qa-jd">Job description snapshot</Label>

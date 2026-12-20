@@ -2,6 +2,7 @@ import { Keyboard } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog.js";
 
 const SHORTCUTS = [
+  { keys: "⌘ K", desc: "Open command palette" },
   { keys: "n", desc: "New application" },
   { keys: "/", desc: "Focus search" },
   { keys: "g h", desc: "Go to Home" },

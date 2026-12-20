@@ -16,10 +16,52 @@ const fLocation = byId<HTMLInputElement>("f-location");
 const fDesc = byId<HTMLTextAreaElement>("f-desc");
 const fApplied = byId<HTMLInputElement>("f-applied");
 const submitBtn = byId<HTMLButtonElement>("submit-btn");
+const dupBanner = byId<HTMLDivElement>("dup-banner");
 const statusMsg = byId<HTMLDivElement>("status-msg");
 const forceBtn = byId<HTMLButtonElement>("force-btn");
 
 let lastSource = "other";
+
+function checkExistingDuplicate(apiOrigin: string, token: string) {
+  if (!token || (!fUrl.value.trim() && !(fCompany.value.trim() && fTitle.value.trim()))) {
+    return;
+  }
+  chrome.runtime.sendMessage(
+    {
+      type: "JOBTRAIL_CHECK_DUPLICATE",
+      apiOrigin,
+      token,
+      jobUrl: fUrl.value.trim(),
+      company: fCompany.value.trim(),
+      title: fTitle.value.trim(),
+    },
+    (resp?: {
+      status: number;
+      data?: {
+        matches?: Array<{ id: string; company: string; title: string; applied_on: string | null }>;
+      };
+    }) => {
+      const match = resp?.status === 200 ? resp.data?.matches?.[0] : undefined;
+      if (!match) return;
+      dupBanner.replaceChildren();
+      const text = document.createTextNode(
+        `Already tracked: ${match.company} — ${match.title}${match.applied_on ? ` (${match.applied_on})` : ""}`,
+      );
+      if (/^https?:\/\//i.test(apiOrigin)) {
+        const link = document.createElement("a");
+        link.href = `${apiOrigin.replace(/\/+$/, "")}/applications/${match.id}`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "dup-link";
+        link.textContent = "Open";
+        dupBanner.append(text, link);
+      } else {
+        dupBanner.append(text);
+      }
+      dupBanner.className = "msg warn";
+    },
+  );
+}
 
 toggleSettings.addEventListener("click", (e) => {
   e.preventDefault();
@@ -65,6 +107,8 @@ async function init() {
       fTitle.value = tab.title ?? "";
     }
   }
+
+  checkExistingDuplicate(cfgOrigin.value.trim(), cfgToken.value.trim());
 }
 
 saveCfgBtn.addEventListener("click", async () => {
