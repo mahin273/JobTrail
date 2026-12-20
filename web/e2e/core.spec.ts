@@ -1,15 +1,16 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const EMAIL = process.env.E2E_USER_EMAIL!;
+let activeEmail = process.env.E2E_USER_EMAIL!;
 const PASSWORD = process.env.E2E_USER_PASSWORD!;
 const STORAGE_STATE_PATH = path.join(os.tmpdir(), `jobtrail-e2e-auth-${process.pid}.json`);
 
 async function signInAndSaveState(page: Page) {
   await page.goto("/login");
-  await page.locator("#login-email").fill(EMAIL);
+  await page.locator("#login-email").fill(activeEmail);
   await page.locator("#login-password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: /^Add/ })).toBeVisible({ timeout: 15_000 });
@@ -36,6 +37,43 @@ async function openAuthedPage(browser: Browser, viewport?: { width: number; heig
 }
 
 test.describe.serial("JobTrail core E2E journeys", () => {
+  test.beforeAll(() => {
+    const dbUrl = process.env.E2E_DATABASE_URL;
+    if (dbUrl) {
+      // Provision a clean user per attempt so Playwright retries never collide with prior run state.
+      activeEmail = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@jobtrail.local`;
+      const cliPath = path.resolve(import.meta.dirname, "../../backend/dist/cli.js");
+      execFileSync(
+        "node",
+        [
+          cliPath,
+          "create-user",
+          "--email",
+          activeEmail,
+          "--password",
+          PASSWORD,
+          "--name",
+          "E2E Tester",
+        ],
+        {
+          env: {
+            ...process.env,
+            APP_ENV: "local",
+            DATABASE_URL: dbUrl,
+            MIGRATE_DATABASE_URL: dbUrl,
+            ARGON2_MEMORY_KIB: "4096",
+            ARGON2_TIME: "1",
+            ARGON2_PARALLELISM: "1",
+          },
+          stdio: "inherit",
+        },
+      );
+    }
+    if (fs.existsSync(STORAGE_STATE_PATH)) {
+      fs.rmSync(STORAGE_STATE_PATH, { force: true });
+    }
+  });
+
   test.afterAll(() => {
     if (fs.existsSync(STORAGE_STATE_PATH)) {
       fs.rmSync(STORAGE_STATE_PATH, { force: true });
@@ -54,6 +92,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
 
     await page.getByRole("link", { name: "Board", exact: true }).click();
     await expect(page).toHaveURL(/\/board$/);
+    await expect(page.getByRole("heading", { name: "Pipeline Board" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Acme Cloud" })).toBeVisible();
   });
 
@@ -173,6 +212,8 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("button", { name: "Save application" }).click();
 
       await page.getByRole("link", { name: "Board", exact: true }).click();
+      await expect(page).toHaveURL(/\/board$/);
+      await expect(page.getByRole("heading", { name: "Pipeline Board" })).toBeVisible();
       await page.getByRole("link", { name: "Zephyr Bio" }).click();
       await expect(page.getByText("Follow up — Zephyr Bio").first()).toBeVisible();
     } finally {
@@ -209,6 +250,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await page.getByRole("button", { name: "Toggle navigation" }).click();
       await page.getByRole("link", { name: "Board", exact: true }).click();
       await expect(page).toHaveURL(/\/board$/);
+      await expect(page.getByRole("heading", { name: "Pipeline Board" })).toBeVisible();
 
       const scroller = page.locator("div.overflow-x-auto").first();
       await expect(scroller).toBeVisible();
@@ -234,7 +276,7 @@ test.describe.serial("JobTrail core E2E journeys", () => {
       await expect(page).toHaveURL(/\/calendar$/);
 
       // Month view renders weekday headers and switcher tabs
-      await expect(page.getByText("Sun")).toBeVisible();
+      await expect(page.getByText("Sun", { exact: true })).toBeVisible();
       await expect(page.getByRole("tab", { name: "Month" })).toBeVisible();
 
       // Agenda view lists scheduled interview and open reminders from earlier steps
