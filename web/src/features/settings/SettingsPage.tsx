@@ -1,4 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
+import type { PushConfigResponse } from "@jobtrail/contracts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "../../api/client.js";
@@ -13,6 +14,12 @@ import { Separator } from "../../components/ui/separator.js";
 import { Switch } from "../../components/ui/switch.js";
 import { useAuth } from "../../features/auth/AuthProvider.js";
 import { formatShortDate } from "../../lib/dates.js";
+import {
+  getActivePushSubscription,
+  isWebPushSupported,
+  serializePushSubscription,
+  subscribeToBrowserPush,
+} from "../../lib/push.js";
 
 export function SettingsPage() {
   const { user, setUser, logoutAll } = useAuth();
@@ -44,6 +51,19 @@ export function SettingsPage() {
   } | null>(null);
 
   const [confirmDeleteEmail, setConfirmDeleteEmail] = useState("");
+  const [browserPushActive, setBrowserPushActive] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+
+  const pushConfigQuery = useQuery({
+    queryKey: ["push-config"],
+    queryFn: () => apiFetch<PushConfigResponse>("/api/v1/push/config"),
+  });
+
+  useEffect(() => {
+    void getActivePushSubscription()
+      .then((sub) => setBrowserPushActive(Boolean(sub)))
+      .catch(() => setBrowserPushActive(false));
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -144,6 +164,70 @@ export function SettingsPage() {
     if (user) setUser({ ...user, telegram_linked: false });
     setTelegramCode(null);
     pushToast({ variant: "success", message: "Telegram unlinked" });
+  };
+
+  const handleEnablePush = async () => {
+    const publicKey = pushConfigQuery.data?.public_key;
+    if (!publicKey) return;
+    setPushBusy(true);
+    try {
+      const sub = await subscribeToBrowserPush(publicKey);
+      const serialized = serializePushSubscription(sub);
+      await apiFetch("/api/v1/push/subscribe", {
+        method: "POST",
+        body: JSON.stringify(serialized),
+      });
+      setBrowserPushActive(true);
+      void qc.invalidateQueries({ queryKey: ["push-config"] });
+      pushToast({ variant: "success", message: "Browser push notifications enabled" });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Could not enable push notifications",
+      });
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleDisablePush = async () => {
+    setPushBusy(true);
+    try {
+      const sub = await getActivePushSubscription();
+      if (sub) {
+        const endpoint = sub.endpoint;
+        await sub.unsubscribe();
+        await apiFetch("/api/v1/push/subscribe", {
+          method: "DELETE",
+          body: JSON.stringify({ endpoint }),
+        });
+      }
+      setBrowserPushActive(false);
+      void qc.invalidateQueries({ queryKey: ["push-config"] });
+      pushToast({ message: "Browser push disabled on this device" });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Could not disable push notifications",
+      });
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    setPushBusy(true);
+    try {
+      await apiFetch("/api/v1/push/test", { method: "POST" });
+      pushToast({ variant: "success", message: "Test push sent" });
+    } catch (err) {
+      pushToast({
+        variant: "error",
+        message: err instanceof Error ? err.message : "Failed to send test push",
+      });
+    } finally {
+      setPushBusy(false);
+    }
   };
 
   const handleDeleteAccount = async (e: FormEvent) => {
@@ -330,6 +414,52 @@ export function SettingsPage() {
                       minutes:
                     </p>
                     <code className="block font-mono text-zinc-100">/start {telegramCode.code}</code>
+                  </div>
+                )}
+              </div>
+
+              <Separator />
+
+              <div>
+                <h2 className="text-sm font-semibold">Browser Web Push (PWA)</h2>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {!isWebPushSupported()
+                    ? "Not supported in this browser."
+                    : pushConfigQuery.data && !pushConfigQuery.data.enabled
+                      ? "Not configured on server (set VAPID_PUBLIC_KEY & VAPID_PRIVATE_KEY)."
+                      : `Subscribed devices: ${pushConfigQuery.data?.subscribed_count ?? 0}${
+                          browserPushActive ? " · Active on this browser" : ""
+                        }`}
+                </p>
+                {isWebPushSupported() && pushConfigQuery.data?.enabled && (
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {!browserPushActive ? (
+                      <Button
+                        variant="outline"
+                        disabled={pushBusy}
+                        onClick={() => void handleEnablePush()}
+                      >
+                        Enable browser push
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          variant="outline"
+                          disabled={pushBusy}
+                          onClick={() => void handleTestPush()}
+                        >
+                          Send test push
+                        </Button>
+                        <Button
+                          variant="outline"
+                          disabled={pushBusy}
+                          onClick={() => void handleDisablePush()}
+                          className="border-red-500/30 text-red-300"
+                        >
+                          Disable on this browser
+                        </Button>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

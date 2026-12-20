@@ -6,6 +6,7 @@ import { addDaysToIsoDate, dateColumnToIso, formatLocalDate, localDateTimeToUtc 
 import { withTransaction } from "../../db/pool.js";
 import type { DB } from "../../db/types.js";
 import type { Logger } from "../../logger/logger.js";
+import { sendPushToUser, type PushSender } from "../push/sender.js";
 import type { TelegramSender } from "../telegram/sender.js";
 
 function getLocalHour(date: Date, timeZone: string): number {
@@ -21,11 +22,18 @@ export async function runTick(deps: {
   db: Kysely<DB>;
   clock: Clock;
   telegram: TelegramSender;
+  push?: PushSender;
   logger: Logger;
 }): Promise<CronTickResponse> {
   const startMs = Date.now();
   const now = deps.clock.now();
   let dispatched = 0;
+  let claimedRows: Array<{
+    id: string;
+    user_id: string;
+    application_id: string | null;
+    title: string;
+  }> = [];
   let telegramSent = 0;
   let digests = 0;
   let staleUsers = 0;
@@ -70,10 +78,33 @@ export async function runTick(deps: {
           )
           .execute();
       }
+      claimedRows = claimed.rows;
       return claimed.rows.length;
     });
   } catch (err) {
     deps.logger.error("tick_dispatch_failed", { error: String(err) });
+  }
+
+  // Best-effort Web Push delivery for claimed due reminders
+  if (deps.push?.isEnabled() && claimedRows.length > 0) {
+    for (const item of claimedRows) {
+      try {
+        await sendPushToUser(
+          deps.db,
+          deps.push,
+          deps.logger,
+          item.user_id,
+          {
+            title: "JobTrail reminder",
+            body: item.title,
+            url: item.application_id ? `/applications/${item.application_id}` : "/",
+          },
+          now,
+        );
+      } catch (err) {
+        deps.logger.error("tick_push_failed", { error: String(err) });
+      }
+    }
   }
 
   // Step 2: Telegram delivery (best-effort, max 3 attempts)
@@ -236,6 +267,20 @@ export async function runTick(deps: {
 
       if (u.chat_id) {
         await deps.telegram.sendMessage(u.chat_id, summaryText);
+      }
+      if (deps.push?.isEnabled()) {
+        await sendPushToUser(
+          deps.db,
+          deps.push,
+          deps.logger,
+          u.id,
+          {
+            title: `JobTrail daily digest (${localDate})`,
+            body: lines.join(" · "),
+            url: "/",
+          },
+          now,
+        );
       }
       digests += 1;
     }

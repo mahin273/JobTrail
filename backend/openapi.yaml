@@ -9569,6 +9569,252 @@ paths:
                       - request_id
                 required:
                   - error
+  /api/v1/push/config:
+    get:
+      tags:
+        - Notifications
+      responses:
+        "200":
+          description: Web Push configuration and user subscription count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  enabled:
+                    type: boolean
+                  public_key:
+                    type: string
+                    nullable: true
+                  subscribed_count:
+                    type: integer
+                    minimum: 0
+                required:
+                  - enabled
+                  - public_key
+                  - subscribed_count
+  /api/v1/push/subscribe:
+    post:
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                endpoint:
+                  type: string
+                  maxLength: 2048
+                keys:
+                  type: object
+                  properties:
+                    p256dh:
+                      type: string
+                      minLength: 16
+                      maxLength: 512
+                    auth:
+                      type: string
+                      minLength: 8
+                      maxLength: 256
+                  required:
+                    - p256dh
+                    - auth
+                  additionalProperties: false
+              required:
+                - endpoint
+                - keys
+              additionalProperties: false
+      responses:
+        "200":
+          description: Push subscription saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+        "503":
+          description: Web Push not configured on server
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+    delete:
+      tags:
+        - Notifications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                endpoint:
+                  type: string
+                  maxLength: 2048
+              required:
+                - endpoint
+              additionalProperties: false
+      responses:
+        "200":
+          description: Push subscription removed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - ok
+  /api/v1/push/test:
+    post:
+      tags:
+        - Notifications
+      responses:
+        "200":
+          description: Test push notification sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sent:
+                    type: integer
+                  removed:
+                    type: integer
+                required:
+                  - sent
+                  - removed
+        "400":
+          description: No subscriptions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
+        "503":
+          description: Push disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        enum:
+                          - bad_request
+                          - validation_failed
+                          - unauthorized
+                          - token_expired
+                          - forbidden
+                          - signup_disabled
+                          - scope_missing
+                          - not_found
+                          - duplicate_application
+                          - conflict
+                          - payload_too_large
+                          - unprocessable
+                          - rate_limited
+                          - internal
+                          - unavailable
+                      message:
+                        type: string
+                      fields:
+                        type: object
+                        additionalProperties:
+                          type: string
+                      request_id:
+                        type: string
+                    required:
+                      - code
+                      - message
+                      - request_id
+                required:
+                  - error
   /api/v1/calendar/{tokenFile}:
     get:
       tags:
@@ -10148,6 +10394,65 @@ paths:
                         - interview_rate
                 required:
                   - items
+  /api/v1/capture/check:
+    get:
+      tags:
+        - Capture
+      parameters:
+        - schema:
+            type: string
+            maxLength: 2048
+          required: false
+          name: job_url
+          in: query
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: company
+          in: query
+        - schema:
+            type: string
+            maxLength: 200
+          required: false
+          name: title
+          in: query
+      responses:
+        "200":
+          description: Potential duplicate applications for capture
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        reason:
+                          type: string
+                          enum:
+                            - same_url
+                            - possible_duplicate
+                        title:
+                          type: string
+                        company:
+                          type: string
+                        applied_on:
+                          type: string
+                          nullable: true
+                      required:
+                        - id
+                        - reason
+                        - title
+                        - company
+                        - applied_on
+                required:
+                  - matches
   /api/v1/capture:
     post:
       tags:

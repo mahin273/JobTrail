@@ -19,6 +19,7 @@ import {
   Clock,
   ExternalLink,
   Hand,
+  Mail,
   Pencil,
   Trash2,
   UserPlus,
@@ -59,6 +60,7 @@ import { formatDateTime, formatShortDate } from "../../lib/dates.js";
 import { isTypingTarget } from "../../lib/keyboard.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 import { ApplicationEditModal } from "../applications/ApplicationEditModal.js";
+import { PasteEmailDialog } from "./PasteEmailDialog.js";
 
 export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -83,6 +85,7 @@ export function ApplicationDetailPage() {
 
   const [jdOpen, setJdOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [pasteEmailOpen, setPasteEmailOpen] = useState(false);
   const [showAddInterview, setShowAddInterview] = useState(false);
   const [showAddReminder, setShowAddReminder] = useState(false);
   const [remTitle, setRemTitle] = useState("");
@@ -384,6 +387,11 @@ export function ApplicationDetailPage() {
             <Button variant="outline" onClick={() => setShowAddInterview((v) => !v)}>
               <CalendarPlus className="h-3.5 w-3.5" />
               Add interview
+            </Button>
+
+            <Button variant="outline" onClick={() => setPasteEmailOpen(true)}>
+              <Mail className="h-3.5 w-3.5" />
+              Paste email
             </Button>
 
             <Button
@@ -869,6 +877,22 @@ export function ApplicationDetailPage() {
         destructive
         onConfirm={() => void handleDeleteConfirm()}
         onCancel={() => setConfirmDeleteOpen(false)}
+      />
+
+      <PasteEmailDialog
+        open={pasteEmailOpen}
+        onClose={() => setPasteEmailOpen(false)}
+        currentStatus={app.status}
+        onApplyStatus={handleStatusChange}
+        onPrefillInterview={({ dateTimeLocal, locationOrLink }) => {
+          if (dateTimeLocal) setIvDateTime(dateTimeLocal);
+          if (locationOrLink) setIvLocationOrLink(locationOrLink);
+          setShowAddInterview(true);
+        }}
+        onSaveAsNote={async (body) => {
+          await addNote.mutateAsync(body);
+          pushToast({ variant: "success", message: "Email snippet saved as note" });
+        }}
       />
     </div>
   );

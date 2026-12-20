@@ -19,10 +19,10 @@ import {
   type ApplicationSummary,
 } from "@jobtrail/contracts";
 import { motion } from "framer-motion";
-import { Bell, ChevronDown, ChevronRight, MapPin, MoreHorizontal } from "lucide-react";
+import { Bell, ChevronDown, ChevronRight, MapPin, MoreHorizontal, Table2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useApplications, useChangeApplicationStatus } from "../../api/hooks.js";
+import { Link, useSearchParams } from "react-router-dom";
+import { useApplications, useChangeApplicationStatus, useTags } from "../../api/hooks.js";
 import { CompanyAvatar } from "../../components/CompanyAvatar.js";
 import { PriorityDot } from "../../components/PriorityDot.js";
 import { getStatusDotClass, getStatusLabel } from "../../components/StatusBadge.js";
@@ -47,19 +47,6 @@ import {
 } from "../../components/ui/select.js";
 import { daysSince } from "../../lib/dates.js";
 
-const STAGE_ORDER: Record<ApplicationStatus, number> = {
-  wishlist: 0,
-  applied: 1,
-  screening: 2,
-  assessment: 3,
-  interviewing: 4,
-  offer: 5,
-  accepted: 6,
-  rejected: 6,
-  withdrawn: 6,
-  ghosted: 6,
-};
-
 function formatCompactSalary(app: ApplicationSummary): string | null {
   if (app.salary_min == null && app.salary_max == null) return null;
   const cur = app.salary_currency ?? "";
@@ -72,20 +59,40 @@ function formatCompactSalary(app: ApplicationSummary): string | null {
 }
 
 export function BoardPage() {
-  const [sourceFilter, setSourceFilter] = useState("");
-  const [priorityFilter, setPriorityFilter] = useState("");
-  const [showClosed, setShowClosed] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sourceFilter = searchParams.get("source") ?? "";
+  const priorityFilter = searchParams.get("priority") ?? "";
+  const tagFilter = searchParams.get("tag") ?? "";
+  const showClosed = searchParams.get("closed") === "true";
   const [activeId, setActiveId] = useState<string | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
 
   const { pushToast } = useToast();
   const changeStatus = useChangeApplicationStatus();
+  const tagsQuery = useTags();
   const appsQuery = useApplications({
     archived: "exclude",
     limit: 200,
     ...(sourceFilter ? { source: sourceFilter } : {}),
     ...(priorityFilter ? { priority: priorityFilter } : {}),
+    ...(tagFilter ? { tag: tagFilter } : {}),
   });
+
+  const setFilter = (key: string, value: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next);
+  };
+
+  const tableUrl = useMemo(() => {
+    const sp = new URLSearchParams();
+    if (sourceFilter) sp.set("source", sourceFilter);
+    if (priorityFilter) sp.set("priority", priorityFilter);
+    if (tagFilter) sp.set("tag", tagFilter);
+    const qs = sp.toString();
+    return qs ? `/applications?${qs}` : "/applications";
+  }, [sourceFilter, priorityFilter, tagFilter]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -107,20 +114,17 @@ export function BoardPage() {
   const moveCard = async (app: ApplicationSummary, to: ApplicationStatus) => {
     if (app.status === to) return;
     const from = app.status;
-    const isBackward = STAGE_ORDER[to] < STAGE_ORDER[from] && STAGE_ORDER[from] <= 5;
     setLiveAnnouncement(`Moved ${app.company_name_snapshot} to ${getStatusLabel(to)}`);
 
     try {
       await changeStatus.mutateAsync({ id: app.id, to });
-      if (isBackward) {
-        pushToast({
-          message: `Moved ${app.company_name_snapshot} back to ${getStatusLabel(to)}`,
-          actionLabel: "Undo",
-          onAction: () => {
-            void changeStatus.mutateAsync({ id: app.id, to: from });
-          },
-        });
-      }
+      pushToast({
+        message: `Moved ${app.company_name_snapshot} to ${getStatusLabel(to)}`,
+        actionLabel: "Undo",
+        onAction: () => {
+          void changeStatus.mutateAsync({ id: app.id, to: from });
+        },
+      });
     } catch {
       pushToast({
         variant: "error",
@@ -165,7 +169,7 @@ export function BoardPage() {
           <div className="flex flex-wrap items-center gap-2">
             <Select
               value={sourceFilter || "__all__"}
-              onValueChange={(v) => setSourceFilter(v === "__all__" ? "" : v)}
+              onValueChange={(v) => setFilter("source", v === "__all__" ? "" : v)}
             >
               <SelectTrigger aria-label="Filter by source" className="h-8 w-[140px]">
                 <SelectValue placeholder="All sources" />
@@ -183,7 +187,7 @@ export function BoardPage() {
 
             <Select
               value={priorityFilter || "__all__"}
-              onValueChange={(v) => setPriorityFilter(v === "__all__" ? "" : v)}
+              onValueChange={(v) => setFilter("priority", v === "__all__" ? "" : v)}
             >
               <SelectTrigger aria-label="Filter by priority" className="h-8 w-[135px]">
                 <SelectValue placeholder="All priorities" />
@@ -195,17 +199,42 @@ export function BoardPage() {
                 <SelectItem value="3">P3 Low</SelectItem>
               </SelectContent>
             </Select>
+
+            <Select
+              value={tagFilter || "__all__"}
+              onValueChange={(v) => setFilter("tag", v === "__all__" ? "" : v)}
+            >
+              <SelectTrigger aria-label="Filter by tag" className="h-8 w-[130px]">
+                <SelectValue placeholder="All tags" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All tags</SelectItem>
+                {(tagsQuery.data?.items ?? []).map((t) => (
+                  <SelectItem key={t.id} value={t.name}>
+                    {t.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
-        <Button variant="outline" onClick={() => setShowClosed((v) => !v)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to={tableUrl}>
+              <Table2 className="h-3.5 w-3.5 text-zinc-400" />
+              Table view
+            </Link>
+          </Button>
+          <Button variant="outline" onClick={() => setFilter("closed", showClosed ? "" : "true")}>
           {showClosed ? (
             <ChevronDown className="h-3.5 w-3.5" />
           ) : (
             <ChevronRight className="h-3.5 w-3.5" />
           )}
           Closed ({closedCount})
-        </Button>
+          </Button>
+        </div>
       </div>
 
       {appsQuery.isLoading ? (

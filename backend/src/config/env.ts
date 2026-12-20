@@ -35,6 +35,10 @@ export const EnvSchema = z.object({
   TELEGRAM_BOT_USERNAME: z.string().optional().default(""),
   TELEGRAM_WEBHOOK_SECRET: z.string().optional().default(""),
 
+  VAPID_PUBLIC_KEY: z.string().optional().default(""),
+  VAPID_PRIVATE_KEY: z.string().optional().default(""),
+  VAPID_SUBJECT: z.string().optional().default("mailto:admin@jobtrail.local"),
+
   ARGON2_MEMORY_KIB: z.coerce.number().int().min(4096).max(262144).default(65536),
   ARGON2_TIME: z.coerce.number().int().min(1).max(16).default(3),
   ARGON2_PARALLELISM: z.coerce.number().int().min(1).max(8).default(2),

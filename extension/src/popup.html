@@ -40,7 +40,9 @@
       .secondary { background: #18181b; color: #fafafa; border: 1px solid #27272a; }
       .msg { margin-top: 8px; font-size: 12px; padding: 6px 8px; border-radius: 6px; display: none; }
       .msg.err { display: block; background: #450a0a; color: #fecaca; }
+      .msg.warn { display: block; background: #451a03; color: #fde68a; border: 1px solid #78350f; }
       .msg.ok { display: block; background: #052e16; color: #bbf7d0; }
+      .dup-link { color: #fafafa; text-decoration: underline; margin-left: 4px; }
       .row { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: #a1a1aa; }
       .row input { width: auto; margin: 0; }
       #settings-panel { display: none; border-bottom: 1px solid #27272a; padding-bottom: 10px; margin-bottom: 10px; }
@@ -59,6 +61,8 @@
       <input id="cfg-token" type="password" placeholder="jt_..." />
       <button type="button" id="save-cfg" class="secondary">Save connection</button>
     </div>
+
+    <div id="dup-banner" class="msg warn"></div>
 
     <form id="capture-form">
       <label>Company *</label>

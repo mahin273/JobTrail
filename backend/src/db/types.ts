@@ -186,6 +186,17 @@ export interface Notifications {
   user_id: string;
 }
 
+export interface PushSubscriptions {
+  auth: string;
+  created_at: Generated<Timestamp>;
+  endpoint: string;
+  id: Generated<string>;
+  last_used_at: Timestamp | null;
+  p256dh: string;
+  user_agent: Generated<string>;
+  user_id: string;
+}
+
 export interface RefreshTokens {
   created_at: Generated<Timestamp>;
   expires_at: Timestamp;
@@ -279,6 +290,7 @@ export interface DB {
   interviews: Interviews;
   notes: Notes;
   notifications: Notifications;
+  push_subscriptions: PushSubscriptions;
   refresh_tokens: RefreshTokens;
   reminders: Reminders;
   status_events: StatusEvents;

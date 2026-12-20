@@ -9,9 +9,11 @@ import {
   Kanban,
   LogOut,
   Menu,
+  Moon,
   Plus,
   Search,
   Settings,
+  Sun,
   Table2,
   Upload,
   Users,
@@ -19,6 +21,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { CommandPalette } from "../components/CommandPalette.js";
 import { NotificationBell } from "../components/NotificationBell.js";
 import { ShortcutsDialog } from "../components/ShortcutsDialog.js";
 import { WakingBanner } from "../components/WakingBanner.js";
@@ -28,6 +31,7 @@ import { Separator } from "../components/ui/separator.js";
 import { ApplicationFormModal } from "../features/applications/ApplicationFormModal.js";
 import { useAuth } from "../features/auth/AuthProvider.js";
 import { isTypingTarget } from "../lib/keyboard.js";
+import { applyTheme, getStoredTheme, type ThemeMode } from "../lib/theme.js";
 
 const NAV_GROUPS = [
   {
@@ -83,8 +87,10 @@ function BrandMark() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, isWaking, serverUnavailable, retryWake, logout } = useAuth();
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => getStoredTheme());
   const [searchValue, setSearchValue] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const gPressedAt = useRef<number>(0);
@@ -92,6 +98,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (isTypingTarget(e.target)) {
         if (e.key === "Escape") {
@@ -216,6 +227,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         </form>
 
         <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Open command palette"
+            onClick={() => setCommandOpen(true)}
+            className="sm:hidden"
+          >
+            <Search className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCommandOpen(true)}
+            className="hidden lg:inline-flex text-zinc-400"
+            title="Command palette (⌘K)"
+          >
+            <span>Jump</span>
+            <kbd className="jt-kbd font-mono">⌘K</kbd>
+          </Button>
           <Button onClick={() => setQuickAddOpen(true)} size="default">
             <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
             <span>Add</span>
@@ -225,6 +255,20 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Button>
 
           <NotificationBell />
+
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            onClick={() => {
+              const next: ThemeMode = theme === "dark" ? "light" : "dark";
+              setTheme(next);
+              applyTheme(next);
+            }}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
 
           <Button
             variant="ghost"
@@ -378,6 +422,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
       <ApplicationFormModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onOpenQuickAdd={() => setQuickAddOpen(true)}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );

@@ -3,8 +3,17 @@ import {
   type ApplicationStatus,
   type ApplicationSummary,
 } from "@jobtrail/contracts";
-import { Archive, ExternalLink, Pencil, SlidersHorizontal, X } from "lucide-react";
-import { useState } from "react";
+import {
+  Archive,
+  Bookmark,
+  ExternalLink,
+  Kanban,
+  Pencil,
+  Scale,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApplications, useBulkApplications, useTags } from "../../api/hooks.js";
 import { CompanyAvatar } from "../../components/CompanyAvatar.js";
@@ -35,6 +44,51 @@ import { formatShortDate } from "../../lib/dates.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 import { ApplicationEditModal } from "../applications/ApplicationEditModal.js";
 import { APPLICATION_SOURCES } from "../applications/applicationOptions.js";
+import { OfferCompareDialog } from "./OfferCompareDialog.js";
+
+interface SavedView {
+  id: string;
+  name: string;
+  query: string;
+}
+
+const SAVED_VIEWS_KEY = "jobtrail:saved-views";
+
+const BUILTIN_VIEWS: SavedView[] = [
+  { id: "preset-all", name: "All active", query: "" },
+  { id: "preset-p1", name: "P1 High", query: "priority=1" },
+  { id: "preset-interviewing", name: "Interviewing", query: "status=interviewing" },
+  { id: "preset-offers", name: "Offers", query: "status=offer" },
+  { id: "preset-stale", name: "Stale 21d+", query: "stale=true" },
+];
+
+function loadCustomViews(): SavedView[] {
+  try {
+    const raw =
+      typeof window !== "undefined" && typeof window.localStorage?.getItem === "function"
+        ? window.localStorage.getItem(SAVED_VIEWS_KEY)
+        : null;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (v): v is SavedView =>
+        Boolean(v && typeof v === "object" && typeof v.id === "string" && typeof v.name === "string" && typeof v.query === "string"),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomViews(views: SavedView[]): void {
+  try {
+    if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
+      window.localStorage.setItem(SAVED_VIEWS_KEY, JSON.stringify(views));
+    }
+  } catch {
+    // Ignore storage errors in private mode.
+  }
+}
 
 export function TablePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -42,10 +96,17 @@ export function TablePage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkStatus, setBulkStatus] = useState<ApplicationStatus>("rejected");
   const [editingApp, setEditingApp] = useState<ApplicationSummary | null>(null);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [customViews, setCustomViews] = useState<SavedView[]>(() => loadCustomViews());
 
   const { pushToast } = useToast();
   const bulkMut = useBulkApplications();
   const tagsQuery = useTags();
+  const offersQuery = useApplications({ status: ["offer"], archived: "exclude", limit: 50 });
+  const offers = useMemo(
+    () => (offersQuery.data?.items ?? []).filter((a) => a.status === "offer"),
+    [offersQuery.data?.items],
+  );
 
   const q = searchParams.get("q") ?? "";
   const status = searchParams.get("status") ?? "";
@@ -84,6 +145,42 @@ export function TablePage() {
 
   const clearFilters = () => {
     setSearchParams(new URLSearchParams());
+  };
+
+  const currentFilterQuery = useMemo(() => {
+    const sp = new URLSearchParams(searchParams);
+    sp.delete("page");
+    return sp.toString();
+  }, [searchParams]);
+
+  const boardUrl = useMemo(() => {
+    const sp = new URLSearchParams();
+    if (source) sp.set("source", source);
+    if (priority) sp.set("priority", priority);
+    if (tag) sp.set("tag", tag);
+    const qs = sp.toString();
+    return qs ? `/board?${qs}` : "/board";
+  }, [source, priority, tag]);
+
+  const handleSaveCurrentView = () => {
+    if (!currentFilterQuery) return;
+    const defaultName = activeChips.map((c) => c.label.split(": ")[1] ?? c.label).join(" · ");
+    const viewName = (defaultName || "Custom view").slice(0, 32);
+    const next: SavedView = {
+      id: `custom-${Date.now()}`,
+      name: viewName,
+      query: currentFilterQuery,
+    };
+    const updated = [...customViews, next];
+    setCustomViews(updated);
+    saveCustomViews(updated);
+    pushToast({ variant: "success", message: `Saved view "${viewName}"` });
+  };
+
+  const handleDeleteCustomView = (id: string) => {
+    const updated = customViews.filter((v) => v.id !== id);
+    setCustomViews(updated);
+    saveCustomViews(updated);
   };
 
   const items = appsQuery.data?.items ?? [];
@@ -142,13 +239,83 @@ export function TablePage() {
           <h1 className="text-xl font-semibold tracking-[-0.02em]">Applications</h1>
           <p className="text-xs text-zinc-500 tabular-nums">{total} tracked record(s)</p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
-        >
-          <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
-          Density: {density}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {offers.length > 0 && (
+            <Button variant="outline" onClick={() => setCompareOpen(true)}>
+              <Scale className="h-3.5 w-3.5 text-emerald-400" />
+              Compare offers ({offers.length})
+            </Button>
+          )}
+          <Button variant="outline" asChild>
+            <Link to={boardUrl}>
+              <Kanban className="h-3.5 w-3.5 text-zinc-400" />
+              Board view
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setDensity((d) => (d === "comfortable" ? "compact" : "comfortable"))}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" />
+            Density: {density}
+          </Button>
+        </div>
+      </div>
+
+      {/* Saved Views */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {BUILTIN_VIEWS.map((v) => {
+          const active = currentFilterQuery === v.query;
+          return (
+            <Button
+              key={v.id}
+              variant={active ? "secondary" : "outline"}
+              size="sm"
+              onClick={() => setSearchParams(new URLSearchParams(v.query))}
+              className="h-7 text-xs"
+            >
+              {v.name}
+            </Button>
+          );
+        })}
+        {customViews.map((v) => {
+          const active = currentFilterQuery === v.query;
+          return (
+            <div key={v.id} className="inline-flex items-center">
+              <Button
+                variant={active ? "secondary" : "outline"}
+                size="sm"
+                onClick={() => setSearchParams(new URLSearchParams(v.query))}
+                className="h-7 rounded-r-none text-xs"
+              >
+                <Bookmark className="h-3 w-3 text-zinc-400" />
+                {v.name}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                aria-label={`Remove saved view ${v.name}`}
+                onClick={() => handleDeleteCustomView(v.id)}
+                className="h-7 rounded-l-none border-l-0 px-1.5 text-zinc-500 hover:text-zinc-100"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </div>
+          );
+        })}
+        {currentFilterQuery &&
+          !BUILTIN_VIEWS.some((v) => v.query === currentFilterQuery) &&
+          !customViews.some((v) => v.query === currentFilterQuery) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSaveCurrentView}
+              className="h-7 text-xs text-zinc-300"
+            >
+              <Bookmark className="h-3 w-3" />
+              Save view
+            </Button>
+          )}
       </div>
 
       {/* FilterBar (URL-synced) */}
@@ -503,6 +670,11 @@ export function TablePage() {
         application={editingApp}
         open={Boolean(editingApp)}
         onClose={() => setEditingApp(null)}
+      />
+      <OfferCompareDialog
+        open={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        offers={offers}
       />
     </div>
   );

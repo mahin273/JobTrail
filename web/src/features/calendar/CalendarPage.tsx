@@ -24,7 +24,7 @@ import { Button } from "../../components/ui/button.js";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card.js";
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs.js";
 import { useAuth } from "../auth/AuthProvider.js";
-import { formatShortDate, todayIsoLocal } from "../../lib/dates.js";
+import { formatShortDate } from "../../lib/dates.js";
 import { isSafeHttpUrl } from "../../lib/urls.js";
 import { AddReminderDialog, ScheduleInterviewDialog } from "./CalendarDialogs.js";
 import {
@@ -76,8 +76,8 @@ export function CalendarPage() {
     viewParam === "week" || viewParam === "agenda" ? viewParam : "month";
 
   const todayKey = useMemo(() => toDayKey(new Date(), user?.timezone), [user?.timezone]);
-  const [anchorDay, setAnchorDay] = useState<string>(() => todayIsoLocal());
-  const [selectedDay, setSelectedDay] = useState<string>(() => todayIsoLocal());
+  const [anchorDay, setAnchorDay] = useState<string>(() => todayKey);
+  const [selectedDay, setSelectedDay] = useState<string>(() => todayKey);
   const [category, setCategory] = useState<CalendarCategoryFilter>("all");
   const [interviewOpen, setInterviewOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);

@@ -59,6 +59,7 @@ const server = setupServer(
   }),
   http.get(`${BASE}/api/v1/tags`, () => HttpResponse.json({ items: [] })),
   http.get(`${BASE}/api/v1/companies`, () => HttpResponse.json({ items: [], total: 0 })),
+  http.get(`${BASE}/api/v1/documents`, () => HttpResponse.json({ items: [] })),
   http.get(`${BASE}/api/v1/applications/duplicates`, () =>
     HttpResponse.json({
       matches: [
