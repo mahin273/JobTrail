@@ -7,6 +7,15 @@ jobs:
   dump:
     runs-on: ubuntu-latest
     steps:
+      - name: Verify required secrets
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          if [ -z "${DATABASE_URL_DIRECT:-}" ] || [ -z "${AGE_RECIPIENT:-}" ]; then
+            echo "::error::Missing required GitHub Actions secrets: DATABASE_URL_DIRECT and/or BACKUP_AGE_RECIPIENT"
+            exit 1
+          fi
       - name: Install age and a pg_dump matching the server major version
         run: |
           sudo apt-get update && sudo apt-get install -y curl ca-certificates age
